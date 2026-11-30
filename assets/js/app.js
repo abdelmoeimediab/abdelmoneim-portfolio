@@ -459,7 +459,16 @@
         '<h1 class="page-title"><span class="line-mask"><span data-split>' + esc(t.experienceTitle) + '</span></span></h1>' +
         '<p class="page-intro" data-rise>' + esc(t.experienceIntro) + '</p>' +
         '<div class="timeline"><span class="timeline__rail" aria-hidden="true"><span class="timeline__fill"></span></span>' + jobs + '</div>' +
-        '<div class="edu"><h2>' + esc(t.education) + '</h2><p>' + esc(p.education) + '</p></div>' +
+        '<div class="edu"><h2>' + esc(t.education) + '</h2><div class="edu__list">' +
+          (p.education || []).map(function (e) {
+            return '<article class="edu__item">' +
+              '<p class="edu__school">' + esc(e.school) + '</p>' +
+              '<p class="edu__degree">' + esc(e.degree) + '</p>' +
+              '<p class="edu__period">' + esc(e.period) + '</p>' +
+              (e.note ? '<p class="edu__note">' + esc(e.note) + '</p>' : '') +
+            '</article>';
+          }).join('') +
+        '</div></div>' +
       '</section>';
   }
 

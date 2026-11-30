@@ -9,6 +9,7 @@ Read this first, then `docs/design-brief.md` (the owner's full design brief) and
   - Home: teal hero with the cut-out portrait drawn by `assets/js/portrait-gl.js` (WebGL; print-halftone on pointer and during the scroll glide into About; the owner rejected any effect that warps the face), name masthead with italic-serif signature letters, About with info list, clients strip (18 clients, 10 logos in `assets/logos/` as colour + mono), Creative Circle strip (placeholders), footer. Mouse-wheel section snapping on Home.
   - Company pages at `#/client/<id>` (logo FLIP morph from the strip). Work page with giant WORK and a curved carousel. Full-screen menu. EN/AR. Dark mode (device setting + header toggle). Above 1600px everything scales in vw.
   - Owner workflow: show changes locally first; push/deploy only when the owner says "طبّق".
+  - Experience and education come from the owner's LinkedIn (`/in/abdelmoneimdiab`), not the brief. The brief's "B.A. in Media, Mansoura University" and "Head of Graphic Design" are outdated: the correct education is Helwan University (B. Foreign Trade, 2019–2023) and Ain Shams University (Professional Financial Accountant, 2023); the MB title is Graphic Design Specialist.
   - Placeholders still waiting for the owner: Creative Circle people, 8 client logos, roles for 8 clients, per-company deliverables and category stories, services/availability/fun-fact lines.
 
 ## Infrastructure (verified 2026-11-22)

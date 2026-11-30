@@ -20,7 +20,12 @@ window.SITE = {
         'My ambition is to grow beyond execution into creative direction, shaping ideas into strong visual identities and experiences.'
       ],
       lab: 'Visual & Motion Lab',
-      education: 'B.A. in Media, Mansoura University'
+      // Education, from the owner's LinkedIn profile (newest first).
+      education: [
+        { school: 'Ain Shams University', degree: 'Professional Financial Accountant, Accounting', period: 'Jun 2023 – Aug 2023',
+          note: 'Financial analysis and accounting principles, international trade and export/import regulations, supply chain and logistics management, business development and negotiation.' },
+        { school: 'Helwan University, Cairo', degree: 'Bachelor’s degree in Foreign Trade', period: 'Jan 2019 – Aug 2023', note: '' }
+      ]
     },
     ar: {
       name: ['عبد المنعم', 'دياب'],
@@ -37,7 +42,11 @@ window.SITE = {
         'بالنسبالي التصميم مش مجرد شكل حلو، هو فكرة وراها هدف وطريقة توصل بيها للناس. وطموحي إني أكبر في المجال، وأوصل لمرحلة أكون فيها صاحب الرؤية اللي بتبدأ منها الفكرة وبتكمل بيها.'
       ],
       lab: 'معمل بصري وموشن',
-      education: 'بكالوريوس إعلام، جامعة المنصورة'
+      education: [
+        { school: 'جامعة عين شمس', degree: 'محاسب مالي محترف، محاسبة', period: 'يونيو 2023 – أغسطس 2023',
+          note: 'التحليل المالي ومبادئ المحاسبة، التجارة الدولية ولوائح التصدير والاستيراد، إدارة سلاسل الإمداد واللوجستيات، تطوير الأعمال والتفاوض.' },
+        { school: 'جامعة حلوان، القاهرة', degree: 'بكالوريوس التجارة الخارجية', period: 'يناير 2019 – أغسطس 2023', note: '' }
+      ]
     }
   },
 
