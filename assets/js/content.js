@@ -61,8 +61,8 @@ window.SITE = {
      roleEn / roleAr: Abdelmoneim's role for that client ('' shows "To be added").
      categories: [{ key, labelEn, labelAr, introEn, introAr, items: [project ids from `projects`] }], only what was produced. */
   companies: (function () {
-    var MB_ROLE_EN = 'Visual design as Head of Graphic Design at MB Engineering Group.';
-    var MB_ROLE_AR = 'التصميم البصري من خلال رئاسة قسم التصميم في مجموعة <bdi dir="ltr">MB Engineering Group</bdi>.';
+    var MB_ROLE_EN = 'Visual design as Graphic Design Specialist at MB Engineering Group.';
+    var MB_ROLE_AR = 'التصميم البصري كأخصائي تصميم جرافيك في مجموعة <bdi dir="ltr">MB Engineering Group</bdi>.';
     function logo(id) { return { logo: 'assets/logos/' + id + '.webp', logoMono: 'assets/logos/' + id + '-mono.webp' }; }
     function co(o, l) { if (l) { o.logo = l.logo; o.logoMono = l.logoMono; } else { o.logo = null; o.logoMono = null; } o.categories = o.categories || []; return o; }
     return [
@@ -70,7 +70,7 @@ window.SITE = {
         industryEn: 'Engineering, Industrial & Electrical Holding Group', industryAr: 'مجموعة هندسية وصناعية وكهربائية',
         aboutEn: 'Founded in 1981 and listed on the Egyptian Exchange, MB Engineering Group is a leading Egyptian industrial and engineering group operating across electrical manufacturing, distribution, logistics, and EV charging, serving Egypt and over 20 export markets.',
         aboutAr: 'مجموعة هندسية وصناعية مصرية رائدة تأسست عام 1981 ومدرجة في البورصة المصرية، تعمل في تصنيع وتوزيع الأنظمة الكهربائية واللوجستيات وشحن السيارات الكهربائية، وتخدم السوق المصري وأكثر من 20 سوقاً تصديرياً.',
-        roleEn: 'Head of Graphic Design: visual execution across the group’s subsidiaries.', roleAr: 'رئيس قسم التصميم: التنفيذ البصري لكل الشركات التابعة للمجموعة.' }, logo('mb-engineering')),
+        roleEn: 'Graphic Design Specialist: visual design execution for the group’s subsidiaries and brands.', roleAr: 'أخصائي تصميم جرافيك: التنفيذ البصري لشركات المجموعة وعلاماتها التجارية.' }, logo('mb-engineering')),
       co({ id: 'sha7en', nameEn: 'Sha7en EV Solutions', nameAr: 'شاحن لحلول المركبات الكهربائية (<bdi dir="ltr">Sha7en EV Solutions</bdi>)',
         industryEn: 'EV Charging Infrastructure & E-Mobility', industryAr: 'البنية التحتية لشحن السيارات الكهربائية',
         aboutEn: 'The electric mobility arm of MB Engineering Group, operating one of Egypt’s largest EV charging networks with 270+ charging points across 14 governorates, alongside charger supply, installation, and digital out-of-home (DOOH) advertising.',
@@ -226,22 +226,122 @@ window.SITE = {
     return list;
   })(),
 
+  /* Experience, taken from the owner's LinkedIn profile (Nov 2026), newest first.
+     company: Latin brand name (shown in <bdi> in Arabic); companyName: when the name itself needs translating.
+     type / place: employment type and location; summary: paragraph; points: list items. */
   experience: [
-    { period: { en: '2026 – Present', ar: '2026 – الآن' }, company: 'MB Engineering Group', place: { en: 'Dokki, Giza', ar: 'الدقي، الجيزة' },
-      en: { role: 'Head of Graphic Design', points: ['Lead visual execution across the group’s subsidiaries.', 'Design integrated campaigns, catalogues, brochures and exhibition stands.'] },
-      ar: { role: 'رئيس قسم التصميم الجرافيكي', points: ['قيادة التنفيذ البصري للشركات التابعة للمجموعة.', 'تصميم الحملات المتكاملة والكتالوجات والبروشورات وأجنحة المعارض.'] } },
-    { period: { en: '2026 – Present', ar: '2026 – الآن' }, company: 'TRIORA', place: { en: 'Remote', ar: 'عن بعد' },
-      en: { role: 'Multimedia Specialist, part-time', points: ['Built the agency’s visual identity and its motion campaigns.'] },
-      ar: { role: 'أخصائي مالتي ميديا، دوام جزئي', points: ['بناء الهوية البصرية للوكالة وحملات الموشن الخاصة بها.'] } },
-    { period: { en: 'Jan 2026 – Present', ar: 'يناير 2026 – الآن' }, company: null, companyName: { en: 'Dr. Mohamed Maghawry Media', ar: 'د. محمد مغاوري للإنتاج الإعلامي' }, place: { en: 'Remote', ar: 'عن بعد' },
-      en: { role: 'Visual Identity & Video Specialist', points: ['Visual identity, social design, YouTube thumbnails and AI-assisted video.'] },
-      ar: { role: 'أخصائي هوية بصرية وإنتاج فيديو', points: ['الهوية البصرية وتصميمات السوشيال وصور يوتيوب المصغّرة وفيديو بمساعدة الذكاء الاصطناعي.'] } },
-    { period: { en: 'Oct 2025 – 2026', ar: 'أكتوبر 2025 – 2026' }, company: 'AN Marketing', place: { en: 'New Cairo', ar: 'القاهرة الجديدة' },
-      en: { role: 'Multimedia Specialist', points: ['Reels, motion graphics and ad designs for digital campaigns.'] },
-      ar: { role: 'أخصائي مالتي ميديا', points: ['ريلز وموشن جرافيك وتصميمات إعلانية للحملات الرقمية.'] } },
-    { period: { en: 'May 2025 – Present', ar: 'مايو 2025 – الآن' }, company: null, companyName: { en: 'Ministry of Investment and Foreign Trade', ar: 'وزارة الاستثمار والتجارة الخارجية' }, place: { en: 'Cairo', ar: 'القاهرة' },
-      en: { role: 'Visual & Multimedia Consultant', points: ['Campaigns for training programmes and international conferences, with a 75% rise in engagement.'] },
-      ar: { role: 'استشاري بصري ومالتي ميديا', points: ['حملات للبرامج التدريبية والمؤتمرات الدولية، مع زيادة في التفاعل بنسبة 75%.'] } }
+    { period: { en: 'Jul 2026 – Present', ar: 'يوليو 2026 – الآن' }, company: 'TRIORA Agency',
+      type: { en: 'Part-time', ar: 'دوام جزئي' }, place: { en: 'Cairo, Egypt · Hybrid', ar: 'القاهرة، مصر · هجين' },
+      en: { role: 'Multimedia Specialist',
+        summary: 'Working with the creative team to develop and deliver high-quality visual and multimedia content, keeping visuals consistent and aligned with each client’s objectives and brand identity.',
+        points: ['Graphic design', 'Motion graphics', 'Video editing', 'Creative visual content', 'Visual communication and content development'] },
+      ar: { role: 'أخصائي مالتي ميديا',
+        summary: 'بشتغل مع الفريق الإبداعي على تطوير وتقديم محتوى بصري ومالتي ميديا عالي الجودة، مع الحفاظ على اتساق الهوية البصرية وتوافقها مع أهداف كل عميل وهويته.',
+        points: ['تصميم جرافيك', 'موشن جرافيك', 'مونتاج فيديو', 'محتوى بصري إبداعي', 'تواصل بصري وتطوير محتوى'] } },
+
+    { period: { en: 'Jul 2026 – Present', ar: 'يوليو 2026 – الآن' }, company: 'MB Engineering Group',
+      type: { en: 'Full-time', ar: 'دوام كامل' }, place: { en: 'Giza, Egypt · On-site', ar: 'الجيزة، مصر · من المقر' },
+      en: { role: 'Graphic Design Specialist', summary: '',
+        points: [
+          'Lead the visual design execution for multiple subsidiaries and brands within MB Engineering Group.',
+          'Create and maintain consistent visual identities across the group’s companies and business units.',
+          'Design integrated marketing campaigns, social media content, print materials, catalogs, brochures, presentations, and exhibition assets.',
+          'Collaborate with marketing teams and stakeholders across different companies to deliver creative solutions aligned with each brand’s objectives.',
+          'Develop creative concepts and visual communication materials while ensuring brand consistency across all touchpoints.',
+          'Produce high-quality digital and print-ready designs using Adobe Creative Suite and AI-powered creative tools.'] },
+      ar: { role: 'أخصائي تصميم جرافيك', summary: '',
+        points: [
+          'قيادة التنفيذ البصري لعدد من الشركات والعلامات التجارية التابعة لمجموعة <bdi dir="ltr">MB Engineering Group</bdi>.',
+          'بناء هويات بصرية متسقة والحفاظ عليها في شركات المجموعة ووحداتها.',
+          'تصميم حملات تسويقية متكاملة ومحتوى سوشيال ميديا ومطبوعات وكتالوجات وبروشورات وعروض تقديمية ومواد معارض.',
+          'التعاون مع فرق التسويق وأصحاب القرار في الشركات المختلفة لتقديم حلول إبداعية تخدم أهداف كل علامة.',
+          'تطوير أفكار إبداعية ومواد تواصل بصري مع ضمان اتساق الهوية في كل نقاط التواصل.',
+          'إنتاج تصميمات رقمية وجاهزة للطباعة بجودة عالية باستخدام <bdi dir="ltr">Adobe Creative Suite</bdi> وأدوات إبداعية بالذكاء الاصطناعي.'] } },
+
+    { period: { en: 'Aug 2026 – Nov 2026', ar: 'أغسطس 2026 – نوفمبر 2026' }, company: 'TRIORA Agency',
+      type: { en: 'Freelance', ar: 'عمل حر' }, place: { en: 'Remote', ar: 'عن بعد' },
+      en: { role: 'Multimedia Specialist',
+        summary: 'Freelance multimedia support for TRIORA Agency on a project basis, especially during high-workload periods, working with the creative team on visual and multimedia projects.',
+        points: ['Graphic design', 'Motion graphics', 'Video editing', 'Creative visual content'] },
+      ar: { role: 'أخصائي مالتي ميديا',
+        summary: 'دعم مالتي ميديا بنظام العمل الحر لوكالة <bdi dir="ltr">TRIORA Agency</bdi> حسب المشروع، خصوصًا في فترات ضغط الشغل، بالتعاون مع الفريق الإبداعي في مشاريع بصرية ومالتي ميديا.',
+        points: ['تصميم جرافيك', 'موشن جرافيك', 'مونتاج فيديو', 'محتوى بصري إبداعي'] } },
+
+    { period: { en: 'Apr 2026 – Oct 2026', ar: 'أبريل 2026 – أكتوبر 2026' }, company: null,
+      companyName: { en: 'Dr. Mohamed Maghawry', ar: 'د. محمد مغاوري' },
+      type: null, place: null,
+      en: { role: 'Visual Identity & Video Production Specialist',
+        summary: 'Built a cohesive visual presence and produced video content for Dr. Mohamed Maghawry’s religious nasheed projects, turning meaningful messages into visual experiences through design, storytelling and modern production techniques.',
+        points: [] },
+      ar: { role: 'أخصائي هوية بصرية وإنتاج فيديو',
+        summary: 'بناء حضور بصري متكامل وإنتاج فيديوهات لمشاريع الأناشيد الدينية للدكتور محمد مغاوري، وتحويل الرسائل العميقة لتجارب بصرية مؤثرة من خلال التصميم والسرد القصصي وتقنيات الإنتاج الحديثة.',
+        points: [] } },
+
+    { period: { en: 'Nov 2025 – Jun 2026', ar: 'نوفمبر 2025 – يونيو 2026' }, company: 'AN Marketing Agency',
+      type: { en: 'Full-time', ar: 'دوام كامل' }, place: null,
+      en: { role: 'Multimedia Specialist', summary: '',
+        points: [
+          'Created multimedia content (videos, motion graphics, reels, digital visuals) that supports marketing campaigns and boosts brand presence.',
+          'Edited and produced high-quality content using Adobe After Effects, Premiere Pro, Photoshop and Illustrator.',
+          'Designed social media visuals and creative assets for Facebook, Instagram, TikTok and LinkedIn.',
+          'Collaborated with the creative team on strong visual storytelling and consistent brand communication.'] },
+      ar: { role: 'أخصائي مالتي ميديا', summary: '',
+        points: [
+          'إنتاج محتوى مالتي ميديا (فيديوهات، موشن جرافيك، ريلز، تصميمات رقمية) يدعم الحملات التسويقية ويقوّي حضور العلامة.',
+          'مونتاج وإنتاج محتوى عالي الجودة باستخدام <bdi dir="ltr">After Effects</bdi> و<bdi dir="ltr">Premiere Pro</bdi> و<bdi dir="ltr">Photoshop</bdi> و<bdi dir="ltr">Illustrator</bdi>.',
+          'تصميم محتوى السوشيال ميديا لفيسبوك وإنستجرام وتيك توك ولينكدإن.',
+          'التعاون مع الفريق الإبداعي لتقديم سرد بصري قوي وتواصل متسق للعلامة.'] } },
+
+    { period: { en: 'Jul 2025 – Oct 2026', ar: 'يوليو 2025 – أكتوبر 2026' }, company: null,
+      companyName: { en: 'Foreign Trade Training Centre (FTTC), Ministry of Investment and Foreign Trade', ar: 'مركز تدريب التجارة الخارجية، وزارة الاستثمار والتجارة الخارجية' },
+      type: { en: 'Part-time', ar: 'دوام جزئي' }, place: { en: 'Remote', ar: 'عن بعد' },
+      en: { role: 'Visual & Multimedia Consultant',
+        summary: 'Creative consulting and remote design support for the Foreign Trade Training Centre: visual identity, multimedia design and communication materials for official programmes and training initiatives, with consistent branding across all digital platforms.',
+        points: [] },
+      ar: { role: 'استشاري بصري ومالتي ميديا',
+        summary: 'استشارات إبداعية ودعم تصميم عن بعد لمركز تدريب التجارة الخارجية: تطوير الهوية البصرية وتصميم المالتي ميديا ومواد التواصل للبرامج الرسمية والمبادرات التدريبية، مع هوية متسقة على كل المنصات الرقمية.',
+        points: [] } },
+
+    { period: { en: 'Aug 2025 – Nov 2025', ar: 'أغسطس 2025 – نوفمبر 2025' }, company: null,
+      companyName: { en: 'Foreign Trade Training Centre (FTTC)', ar: 'مركز تدريب التجارة الخارجية' },
+      type: { en: 'Full-time', ar: 'دوام كامل' }, place: { en: 'Egypt · Hybrid', ar: 'مصر · هجين' },
+      en: { role: 'Graphic Design Specialist', summary: '',
+        points: [
+          'Designed advertising campaigns for professional training programmes, raising brand visibility.',
+          'Developed graphics for external conferences.',
+          'Created social media content that increased audience engagement by 30%.'] },
+      ar: { role: 'أخصائي تصميم جرافيك', summary: '',
+        points: [
+          'تصميم حملات إعلانية للبرامج التدريبية المهنية زوّدت من ظهور العلامة.',
+          'تصميم الجرافيك الخاص بالمؤتمرات الخارجية.',
+          'إنتاج محتوى سوشيال ميديا رفع تفاعل الجمهور بنسبة 30%.'] } },
+
+    { period: { en: 'Nov 2025', ar: 'نوفمبر 2025' }, company: null,
+      companyName: { en: 'Career break', ar: 'فترة انتقال مهني' },
+      type: null, place: null,
+      en: { role: 'Career transition',
+        summary: 'A focused shift from general graphic design to creative direction and multimedia production, through practical projects, self-learning and professional collaborations.',
+        points: [] },
+      ar: { role: 'انتقال مهني',
+        summary: 'فترة ركّزت فيها على الانتقال من التصميم الجرافيكي العام لاتجاه إبداعي وإنتاج مالتي ميديا متخصص، من خلال مشاريع عملية وتعلم ذاتي وتعاونات مهنية.',
+        points: [] } },
+
+    { period: { en: 'Aug 2022 – Aug 2025', ar: 'أغسطس 2022 – أغسطس 2025' }, company: null,
+      companyName: { en: 'Freelance, self-employed', ar: 'عمل حر' },
+      type: { en: 'Freelance', ar: 'عمل حر' }, place: { en: 'Egypt · Remote', ar: 'مصر · عن بعد' },
+      en: { role: 'Motion Graphic Designer', summary: '', points: [] },
+      ar: { role: 'مصمم موشن جرافيك', summary: '', points: [] } },
+
+    { period: { en: 'May 2021 – Jun 2026', ar: 'مايو 2021 – يونيو 2026' }, company: 'VARRO Band',
+      type: { en: 'Contract', ar: 'تعاقد' }, place: { en: 'New Cairo, Egypt · Hybrid', ar: 'القاهرة الجديدة، مصر · هجين' },
+      en: { role: 'Creative Media Lead',
+        summary: 'Built and managed the band’s visual and media presence, connecting its identity with its audience through strategic multimedia work.',
+        points: ['Social media design and visual content', 'Music cover artwork', 'Video editing and promotional reels', 'Concert media planning and creative direction',
+                 'Event visual identity and campaign preparation', 'Audience engagement content strategy', 'Backstage and live event coverage', 'Brand consistency across digital platforms'] },
+      ar: { role: 'قائد الإعلام الإبداعي',
+        summary: 'بناء وإدارة الحضور البصري والإعلامي للفرقة، وربط هويتها بجمهورها من خلال شغل مالتي ميديا مخطط.',
+        points: ['تصميم السوشيال ميديا والمحتوى البصري', 'تصميم أغلفة الأغاني', 'مونتاج الفيديو والريلز الدعائية', 'تخطيط إعلام الحفلات والتوجيه الإبداعي',
+                 'الهوية البصرية للفعاليات وتجهيز الحملات', 'استراتيجية محتوى لتفاعل الجمهور', 'تغطية الكواليس والحفلات الحية', 'اتساق الهوية على المنصات الرقمية'] } }
   ],
 
   // Contact: taken from the design brief. The old site listed different details; confirm before launch.

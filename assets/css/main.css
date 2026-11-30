@@ -831,3 +831,10 @@ html[data-theme="dark"] ::selection { color: #0B1311; }
 }
 /* Headlines break into even lines at every width ("Ideas into visuals. / Visuals into impact.") */
 .hero__tagline, .contact-title, .about__copy p:first-child, .company__about > p { text-wrap: balance; }
+
+/* Experience: employment type, summary and short skill lists */
+.job__type { display: block; margin-top: 4px; color: var(--teal-ink); font-weight: 600; }
+.job__summary { margin-top: 14px; max-width: 60ch; color: var(--ink); }
+.job__points { list-style: disc; padding-inline-start: 1.1em; }
+.job__points--tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.job__points--tags li { color: var(--ink-2); }

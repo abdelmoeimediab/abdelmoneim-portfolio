@@ -440,15 +440,18 @@
     var t = ui(), p = S.person[lang];
     var jobs = S.experience.map(function (j) {
       var company = j.company ? brand(j.company) : esc(j.companyName[lang]);
+      var d = j[lang], pts = d.points || [];
       return '' +
         '<article class="job">' +
-          '<p class="job__period">' + esc(j.period[lang]) + '</p>' +
+          '<p class="job__period">' + esc(j.period[lang]) + (j.type ? '<span class="job__type">' + esc(j.type[lang]) + '</span>' : '') + '</p>' +
           '<div>' +
-            '<h2 class="job__role">' + esc(j[lang].role) + '</h2>' +
+            '<h2 class="job__role">' + esc(d.role) + '</h2>' +
             '<p class="job__company">' + company + '</p>' +
-            '<ul class="job__points">' + j[lang].points.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+            (d.summary ? '<p class="job__summary">' + d.summary + '</p>' : '') +
+            (pts.length ? '<ul class="job__points' + (pts.every(function (x) { return x.length < 60; }) ? ' job__points--tags' : '') + '">' +
+              pts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
           '</div>' +
-          '<p class="job__place">' + esc(j.place[lang]) + '</p>' +
+          '<p class="job__place">' + (j.place ? esc(j.place[lang]) : '') + '</p>' +
         '</article>';
     }).join('');
     return '' +
