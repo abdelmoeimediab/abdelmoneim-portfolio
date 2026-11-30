@@ -484,40 +484,94 @@
       '</section>';
   }
 
-  /* Licenses & certifications: one row per credential with the issuer's logo, issuer, date and a link to the
-     original certificate; grouped certificates (Google AI) list their courses, each linking to its own credential. */
+  /* Licenses & certifications: a horizontal strip of cards (drag, arrows or swipe). Each card has the issuer's
+     logo, issuer, title, date and a link to the original certificate; a grouped certificate (Google AI) gets a
+     wider card that lists its courses, each linking to its own credential. */
   function certsHtml() {
     var t = ui(), list = S.certifications || [];
     if (!list.length) return '';
-    var logo = function (c) {
-      return '<span class="cert__logo" aria-hidden="true"><b>' + esc(c.issuer.charAt(0)) + '</b>' +
-        '<img src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(c.domain) + '&sz=128" alt="" loading="lazy" referrerpolicy="no-referrer"></span>';
-    };
-    var link = function (url, label) {
-      return url ? '<a class="u cert__link" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + '</a>' : '';
-    };
-    var rows = list.map(function (c) {
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    var cards = list.map(function (c, i) {
       var issuer = lang === 'ar' && c.issuerAr ? esc(c.issuerAr) : brand(c.issuer);
-      var meta = [issuer + (c.via ? ' ' + esc(t.via) + ' ' + brand(c.via) : '')];
-      if (c.date) meta.push(esc(c.date[lang]));
-      if (c.credentialId) meta.push(esc(t.credentialId) + ' <bdi dir="ltr">' + esc(c.credentialId) + '</bdi>');
-      var courses = (c.courses || []).length ? '<ul class="cert__courses">' + c.courses.map(function (k) {
-        var name = '<bdi dir="ltr">' + esc(k.title) + '</bdi>';
-        return '<li>' + (k.url ? '<a class="u" href="' + esc(k.url) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</li>';
-      }).join('') + '</ul>' : '';
-      return '<article class="cert">' + logo(c) +
-          '<div class="cert__body">' +
-            '<h3 class="cert__title"><bdi dir="ltr">' + esc(c.title) + '</bdi></h3>' +
-            '<p class="cert__meta">' + meta.map(function (m) { return '<span>' + m + '</span>'; }).join('<span class="cert__sep" aria-hidden="true"></span>') + '</p>' +
-            courses +
+      var courses = c.courses || [];
+      var meta = [];
+      if (c.date) meta.push('<span>' + esc(c.date[lang]) + '</span>');
+      if (c.credentialId) meta.push('<span>' + esc(t.credentialId) + ' <bdi dir="ltr">' + esc(c.credentialId) + '</bdi></span>');
+      return '<article class="cert' + (courses.length ? ' cert--wide' : '') + '">' +
+          '<div class="cert__top">' +
+            '<span class="cert__logo" aria-hidden="true"><b>' + esc(c.issuer.charAt(0)) + '</b>' +
+              '<img src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(c.domain) + '&sz=128" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false"></span>' +
+            '<span class="cert__no">' + pad(i + 1) + '<i>/' + pad(list.length) + '</i></span>' +
           '</div>' +
-          link(c.url, t.viewCredential) +
+          '<p class="cert__issuer">' + issuer + (c.via ? ' <span>' + esc(t.via) + ' ' + brand(c.via) + '</span>' : '') + '</p>' +
+          '<h3 class="cert__title"><bdi dir="ltr">' + esc(c.title) + '</bdi></h3>' +
+          (courses.length ? '<p class="cert__count">' + courses.length + ' ' + esc(t.courses) + '</p><ul class="cert__courses">' + courses.map(function (k) {
+            var name = '<bdi dir="ltr">' + esc(k.title) + '</bdi>';
+            return '<li>' + (k.url ? '<a href="' + esc(k.url) + '" target="_blank" rel="noopener" draggable="false">' + name + '</a>' : name) + '</li>';
+          }).join('') + '</ul>' : '') +
+          '<div class="cert__foot">' +
+            '<p class="cert__meta">' + meta.join('') + '</p>' +
+            (c.url ? '<a class="cert__link" href="' + esc(c.url) + '" target="_blank" rel="noopener" draggable="false">' + esc(t.viewCredential) + ' <span aria-hidden="true">↗</span></a>' : '') +
+          '</div>' +
         '</article>';
     }).join('');
     return '<section class="certs" id="certs" aria-labelledby="certsTitle">' +
-        '<div class="certs__head"><h2 id="certsTitle">' + esc(t.certsTitle) + '</h2><p>' + esc(t.certsIntro) + '</p></div>' +
-        '<div class="certs__list">' + rows + '</div>' +
+        '<div class="certs__head">' +
+          '<div><h2 id="certsTitle">' + esc(t.certsTitle) + ' <sup>' + pad(list.length) + '</sup></h2><p>' + esc(t.certsIntro) + '</p></div>' +
+          '<div class="certs__nav">' +
+            '<button class="certs__btn certs__btn--prev" type="button" aria-label="' + esc(t.prev) + '">' + arrow + '</button>' +
+            '<button class="certs__btn" type="button" aria-label="' + esc(t.next) + '">' + arrow + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="certs__track" data-cursor="' + esc(t.drag) + '" tabindex="0" role="region" aria-label="' + esc(t.certsTitle) + '">' + cards + '</div>' +
+        '<div class="certs__bar" aria-hidden="true"><i></i></div>' +
       '</section>';
+  }
+
+  /* Strip behaviour: mouse drag, arrow buttons, progress bar. Works in RTL (scrollLeft runs negative there). */
+  function bindCertsStrip() {
+    var track = $('.certs__track', view);
+    if (!track) return;
+    var bar = $('.certs__bar i', view), prev = $('.certs__btn--prev', view), next = $$('.certs__btn', view)[1];
+    var rtl = root.dir === 'rtl', sign = rtl ? -1 : 1;
+    var update = function () {
+      var max = track.scrollWidth - track.clientWidth, x = Math.abs(track.scrollLeft);
+      var k = max > 0 ? x / max : 1;
+      if (bar) bar.style.transform = 'scaleX(' + Math.max(.08, Math.min(1, track.clientWidth / track.scrollWidth + k * (1 - track.clientWidth / track.scrollWidth))) + ')';
+      prev.disabled = x < 4; next.disabled = x > max - 4;
+    };
+    var step = function () { var c = $('.cert', track); return c ? c.offsetWidth + parseFloat(getComputedStyle(track).columnGap || 0) : 300; };
+    prev.addEventListener('click', function () { track.scrollBy({ left: -sign * step(), behavior: 'smooth' }); });
+    next.addEventListener('click', function () { track.scrollBy({ left: sign * step(), behavior: 'smooth' }); });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    // Mouse drag (touch already swipes natively); a drag does not open the link under the pointer.
+    var down = false, moved = false, sx = 0, sl = 0;
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false; sx = e.clientX; sl = track.scrollLeft;
+    });
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    function onMove(e) {
+      if (!down) return;
+      var dx = e.clientX - sx;
+      if (!moved && Math.abs(dx) > 5) { moved = true; track.classList.add('is-dragging'); }
+      if (moved) track.scrollLeft = sl - dx;
+    }
+    function onUp() {
+      if (!down) return;
+      down = false;
+      track.classList.remove('is-dragging');
+    }
+    track.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    update();
+    cleanups.push(function () {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    });
   }
 
   function contactView() {
@@ -596,6 +650,7 @@
     }
     if (current.name === 'client') bindCompany();
     // Issuer logos come from the issuer's site icon; if it fails, the initial underneath stays visible.
+    bindCertsStrip();
     $$('.cert__logo img', view).forEach(function (img) {
       img.addEventListener('error', function () { img.remove(); }, { once: true });
     });
@@ -1017,9 +1072,10 @@
         scrollTrigger: { trigger: j, start: 'top 88%', once: true } });
     });
     G.from('.edu', { y: 30, autoAlpha: 0, duration: 1, ease: 'expo.out', clearProps: 'all', scrollTrigger: { trigger: '.edu', start: 'top 92%', once: true } });
-    $$('.cert', view).forEach(function (el) {
-      G.from(el, { y: 28, autoAlpha: 0, duration: .9, ease: 'expo.out', clearProps: 'all', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
-    });
+    if ($('.certs', view)) {
+      G.from('.certs__head > *', { y: 24, autoAlpha: 0, duration: .9, ease: 'expo.out', stagger: .08, clearProps: 'all', scrollTrigger: { trigger: '.certs', start: 'top 88%', once: true } });
+      G.from('.certs .cert', { x: (root.dir === 'rtl' ? -1 : 1) * 90, autoAlpha: 0, duration: 1.1, ease: 'expo.out', stagger: .07, clearProps: 'all', scrollTrigger: { trigger: '.certs__track', start: 'top 90%', once: true } });
+    }
   }
 
   // Safety net: if anything is still hidden after the entrance should have finished, show it.
@@ -1027,7 +1083,7 @@
     var t = setTimeout(function () {
       // #heroImg is hidden on purpose while the morph stands in for it.
       var figSel = root.classList.contains('is-gl') ? '.hero__copy' : '#heroImg';
-      $$('[data-rise], [data-split], [data-lines], ' + figSel + ', .job > *, .edu, .cat__head > *', view.parentNode).forEach(function (el) {
+      $$('[data-rise], [data-split], [data-lines], ' + figSel + ', .job > *, .edu, .cat__head > *, .cert, .certs__head > *', view.parentNode).forEach(function (el) {
         var cs = getComputedStyle(el);
         if (cs.visibility === 'hidden' || +cs.opacity < .05) { el.style.opacity = 1; el.style.visibility = 'visible'; el.style.transform = 'none'; }
       });
