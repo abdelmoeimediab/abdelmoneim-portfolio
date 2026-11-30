@@ -64,7 +64,7 @@
     var name = h[0] || 'home';
     if (['home', 'work', 'experience', 'contact', 'client'].indexOf(name) === -1) name = 'home';
     if (name === 'client' && !(h[1] && companyById(h[1]))) name = 'home';
-    var param = name === 'work' && h[1] && catById(h[1]) ? h[1] : name === 'client' ? h[1] : null;
+    var param = name === 'work' && h[1] && catById(h[1]) ? h[1] : name === 'client' ? h[1] : name === 'experience' && h[1] === 'certs' ? 'certs' : null;
     return { name: name, param: param };
   }
 
@@ -102,14 +102,22 @@
     view.innerHTML = html;
     window.scrollTo(0, 0);
     if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+    // #/experience/certs opens the Experience page at the certifications.
+    if (r.name === 'experience' && r.param === 'certs') returnTo = 'certs';
     // Coming back from a company page: land on the clients list, not the top.
-    if (r.name === 'home' && returnTo) {
+    if ((r.name === 'home' || r.name === 'experience') && returnTo) {
       var anchor = $('#' + returnTo);
       returnTo = null;
       if (anchor) {
-        var y = anchor.getBoundingClientRect().top + window.scrollY - 40;
-        window.scrollTo(0, y);
-        if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+        var jump = function () {
+          var y = anchor.getBoundingClientRect().top + window.scrollY - header.offsetHeight - 24;
+          window.scrollTo(0, y);
+          if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); }
+        };
+        jump();
+        // layout settles once fonts and the entrance splits are in: land on the anchor again
+        if (document.fonts) document.fonts.ready.then(function () { setTimeout(jump, 60); });
+        setTimeout(jump, 700);
       }
     }
     header.classList.remove('is-hidden');
@@ -127,6 +135,9 @@
         v = '<span class="info__num"><bdi dir="ltr" data-count="' + row.value + '" data-suffix="' + esc(row.suffix) + '">' + row.value + esc(row.suffix) + '</bdi></span>' + (d.v ? ' ' + esc(d.v) : '');
       } else if (row.type === 'clock') {
         v = esc(d.v) + ' <bdi dir="ltr" class="info__clock js-clock">--:--</bdi>';
+      } else if (row.type === 'certs') {
+        // owner copy (may contain <bdi>) + a link to the full list on the Experience page
+        v = d.v + ' <a class="u info__link" href="#/experience/certs">' + esc(t.viewAll) + '</a>';
       } else v = esc(d.v);
       return '<div class="info__row" data-reveal><dt>' + esc(d.k) + '</dt><dd>' + v + '</dd></div>';
     }).join('');
@@ -469,6 +480,43 @@
             '</article>';
           }).join('') +
         '</div></div>' +
+        certsHtml() +
+      '</section>';
+  }
+
+  /* Licenses & certifications: one row per credential with the issuer's logo, issuer, date and a link to the
+     original certificate; grouped certificates (Google AI) list their courses, each linking to its own credential. */
+  function certsHtml() {
+    var t = ui(), list = S.certifications || [];
+    if (!list.length) return '';
+    var logo = function (c) {
+      return '<span class="cert__logo" aria-hidden="true"><b>' + esc(c.issuer.charAt(0)) + '</b>' +
+        '<img src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(c.domain) + '&sz=128" alt="" loading="lazy" referrerpolicy="no-referrer"></span>';
+    };
+    var link = function (url, label) {
+      return url ? '<a class="u cert__link" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + '</a>' : '';
+    };
+    var rows = list.map(function (c) {
+      var issuer = lang === 'ar' && c.issuerAr ? esc(c.issuerAr) : brand(c.issuer);
+      var meta = [issuer + (c.via ? ' ' + esc(t.via) + ' ' + brand(c.via) : '')];
+      if (c.date) meta.push(esc(c.date[lang]));
+      if (c.credentialId) meta.push(esc(t.credentialId) + ' <bdi dir="ltr">' + esc(c.credentialId) + '</bdi>');
+      var courses = (c.courses || []).length ? '<ul class="cert__courses">' + c.courses.map(function (k) {
+        var name = '<bdi dir="ltr">' + esc(k.title) + '</bdi>';
+        return '<li>' + (k.url ? '<a class="u" href="' + esc(k.url) + '" target="_blank" rel="noopener">' + name + '</a>' : name) + '</li>';
+      }).join('') + '</ul>' : '';
+      return '<article class="cert">' + logo(c) +
+          '<div class="cert__body">' +
+            '<h3 class="cert__title"><bdi dir="ltr">' + esc(c.title) + '</bdi></h3>' +
+            '<p class="cert__meta">' + meta.map(function (m) { return '<span>' + m + '</span>'; }).join('<span class="cert__sep" aria-hidden="true"></span>') + '</p>' +
+            courses +
+          '</div>' +
+          link(c.url, t.viewCredential) +
+        '</article>';
+    }).join('');
+    return '<section class="certs" id="certs" aria-labelledby="certsTitle">' +
+        '<div class="certs__head"><h2 id="certsTitle">' + esc(t.certsTitle) + '</h2><p>' + esc(t.certsIntro) + '</p></div>' +
+        '<div class="certs__list">' + rows + '</div>' +
       '</section>';
   }
 
@@ -547,6 +595,10 @@
       });
     }
     if (current.name === 'client') bindCompany();
+    // Issuer logos come from the issuer's site icon; if it fails, the initial underneath stays visible.
+    $$('.cert__logo img', view).forEach(function (img) {
+      img.addEventListener('error', function () { img.remove(); }, { once: true });
+    });
     bindMagnetic(view);
     bindCursorTargets(view);
   }
@@ -965,6 +1017,9 @@
         scrollTrigger: { trigger: j, start: 'top 88%', once: true } });
     });
     G.from('.edu', { y: 30, autoAlpha: 0, duration: 1, ease: 'expo.out', clearProps: 'all', scrollTrigger: { trigger: '.edu', start: 'top 92%', once: true } });
+    $$('.cert', view).forEach(function (el) {
+      G.from(el, { y: 28, autoAlpha: 0, duration: .9, ease: 'expo.out', clearProps: 'all', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
+    });
   }
 
   // Safety net: if anything is still hidden after the entrance should have finished, show it.

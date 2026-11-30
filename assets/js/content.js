@@ -173,6 +173,37 @@ window.SITE = {
     ];
   })(),
 
+  /* Licenses & certifications (Experience page, linked from the About info list on Home).
+     Checked against the owner's LinkedIn (Nov 2026) plus the links he sent. domain: used for the issuer logo.
+     url: credential link (null = none yet; a Google Drive link to the PDF works too). courses: sub-certificates. */
+  certifications: [
+    { id: 'google-ai', title: 'Google AI', issuer: 'Google', via: 'Coursera', domain: 'google.com',
+      date: { en: 'May 2026', ar: 'مايو 2026' }, credentialId: 'B100XBJG17K0',
+      url: 'https://www.coursera.org/account/accomplishments/specialization/B100XBJG17K0',
+      courses: [
+        { title: 'AI Fundamentals', url: null },
+        { title: 'AI for Brainstorming and Planning', url: 'https://www.coursera.org/account/accomplishments/verify/QV5JUHT9ZYDI' },
+        { title: 'AI for Research and Insights', url: 'https://www.coursera.org/account/accomplishments/verify/XXHUYFK69TI9' },
+        { title: 'AI for Writing and Communicating', url: 'https://www.coursera.org/account/accomplishments/verify/3FL4PEQF7YHG' },
+        { title: 'AI for Content Creation', url: 'https://www.coursera.org/account/accomplishments/verify/POEKNNR4QX3J' },
+        { title: 'AI for Data Analysis', url: 'https://www.coursera.org/account/accomplishments/verify/EYU2ITZ1U8Y9' },
+        { title: 'AI for App Building', url: null }
+      ] },
+    { id: 'ai-marketing', title: 'AI for Marketing', issuer: 'almentor', domain: 'almentor.net',
+      date: { en: 'Sep 2025', ar: 'سبتمبر 2025' }, credentialId: '4g6mtv1rov', url: 'https://www.almentor.net/certificate/4g6mtv1rov' },
+    { id: 'motion-ae', title: 'Fundamentals of Motion Graphics using After Effects', issuer: 'almentor', domain: 'almentor.net',
+      date: null, credentialId: 'p82qcq7o6q', url: 'https://www.almentor.net/certificate/p82qcq7o6q' },
+    { id: 'principles-gd', title: 'Principles of Graphic Design', issuer: 'Yanfaa', issuerAr: 'ينفع', domain: 'yanfaa.com',
+      date: null, credentialId: null,
+      url: 'https://docs.google.com/viewerng/viewer?url=https://yanfaa.s3.eu-west-1.amazonaws.com/certificates/06d94edf-9076-4d14-bc37-d569975a331a.pdf' },
+    { id: 'digital-ads', title: 'Digital Advertising: Managing Paid Campaigns', issuer: 'Edraak', issuerAr: 'إدراك', domain: 'edraak.org',
+      date: null, credentialId: null, url: 'https://drive.google.com/file/d/1wxL009SEwOZbhtCs7_5RFlWYo9EPTYfa/view' },
+    { id: 'digital-marketing', title: 'Fundamentals of Digital Marketing', issuer: 'Banque Misr', issuerAr: 'بنك مصر', domain: 'banquemisr.com',
+      date: null, credentialId: null, url: null },
+    { id: 'adaptive-leadership', title: 'Adaptive Leadership & Results-Based Management', issuer: 'almentor', domain: 'almentor.net',
+      date: null, credentialId: 'pqrfq7o6q', url: 'https://www.almentor.net/certificate/pqrfq7o6q' }
+  ],
+
   // Projects shown in the curved carousel at the top of the Work page (ids from `projects`).
   featured: ['social-01', 'ag-reel-01', 'social-02', 'ag-reel-05', 'social-03', 'ag-reel-09', 'social-04', 'ag-reel-14'],
 
@@ -184,6 +215,7 @@ window.SITE = {
     { type: 'count', value: 12, suffix: '', en: { k: 'Clients', v: 'brands and companies' }, ar: { k: 'العملاء', v: 'علامة وشركة' } },
     { type: 'clock', en: { k: 'Based in', v: 'Cairo, Egypt' }, ar: { k: 'مقيم في', v: 'القاهرة، مصر' } },
     { type: 'text', en: { k: 'Availability', v: 'Open for new projects' }, ar: { k: 'التوفر', v: 'متاح لمشاريع جديدة' } },
+    { type: 'certs', en: { k: 'Certifications', v: 'Google AI and more' }, ar: { k: 'الشهادات', v: '<bdi dir="ltr">Google AI</bdi> وغيرها' } },
     { type: 'count', value: 250, suffix: 'K+', en: { k: 'Frames rendered', v: '' }, ar: { k: 'فريمات اتعملت', v: '' } }
   ],
 
@@ -415,6 +447,13 @@ window.SITE = {
       experienceTitle: 'Experience',
       experienceIntro: 'Where I have worked and what I was responsible for.',
       education: 'Education',
+      certsTitle: 'Licenses & certifications',
+      certsIntro: 'Courses and credentials, each with its original certificate.',
+      viewCredential: 'View credential',
+      via: 'via',
+      courses: 'courses',
+      credentialId: 'Credential ID',
+      viewAll: 'View all',
       contactTitle: 'Let’s make something people stop for.',
       contactIntro: 'For projects, roles and collaborations.',
       email: 'Email',
@@ -472,6 +511,13 @@ window.SITE = {
       experienceTitle: 'الخبرات',
       experienceIntro: 'الأماكن اللي اشتغلت فيها وكنت مسؤول عن إيه.',
       education: 'التعليم',
+      certsTitle: 'الرخص والشهادات',
+      certsIntro: 'كورسات وشهادات، كل واحدة بالشهادة الأصلية بتاعتها.',
+      viewCredential: 'شوف الشهادة',
+      via: 'عبر',
+      courses: 'كورسات',
+      credentialId: 'رقم الشهادة',
+      viewAll: 'شوف الكل',
       contactTitle: 'يلا نعمل حاجة توقّف اللي بيتفرج.',
       contactIntro: 'للمشاريع والوظائف والتعاون.',
       email: 'البريد الإلكتروني',
