@@ -52,16 +52,18 @@ window.SITE = {
 
 
   /* Creative Circle (home): people Abdelmoneim works with. Display only, no links.
-     PLACEHOLDERS: replace image (e.g. 'assets/circle/name.webp', square), names and roles. */
+     image: a square head-and-shoulders cut-out (480px WebP, transparent), cropped from the owner's photos. roleAr may hold <bdi>. */
   circle: [
-    { image: null, nameEn: 'Collaborator 01', nameAr: 'شريك 01', roleEn: 'Art Director', roleAr: 'مدير فني' },
-    { image: null, nameEn: 'Collaborator 02', nameAr: 'شريك 02', roleEn: 'Graphic Designer', roleAr: 'مصمم جرافيك' },
-    { image: null, nameEn: 'Collaborator 03', nameAr: 'شريك 03', roleEn: 'Motion Designer', roleAr: 'مصمم موشن' },
-    { image: null, nameEn: 'Collaborator 04', nameAr: 'شريك 04', roleEn: 'Social Media Specialist', roleAr: 'أخصائي سوشيال ميديا' },
-    { image: null, nameEn: 'Collaborator 05', nameAr: 'شريك 05', roleEn: 'Copywriter', roleAr: 'كاتب محتوى' },
-    { image: null, nameEn: 'Collaborator 06', nameAr: 'شريك 06', roleEn: 'Video Editor', roleAr: 'مونتير' },
-    { image: null, nameEn: 'Collaborator 07', nameAr: 'شريك 07', roleEn: 'Photographer', roleAr: 'مصور' },
-    { image: null, nameEn: 'Collaborator 08', nameAr: 'شريك 08', roleEn: 'Marketing Manager', roleAr: 'مدير تسويق' }
+    { image: 'assets/circle/fady-maher.webp', nameEn: 'Fady Maher', nameAr: 'فادي ماهر', roleEn: 'Creative Director, Founder of TRIORA Agency', roleAr: 'المدير الإبداعي ومؤسس <bdi dir="ltr">TRIORA Agency</bdi>' },
+    { image: 'assets/circle/salma-mamdouh.webp', nameEn: 'Salma Mamdouh', nameAr: 'سلمى ممدوح', roleEn: 'Senior Marketing Specialist', roleAr: 'أخصائية تسويق أولى' },
+    { image: 'assets/circle/mohamed-salah.webp', nameEn: 'Mohamed Salah', nameAr: 'محمد صلاح', roleEn: 'Art Director at TRIORA Agency', roleAr: 'مدير فني في <bdi dir="ltr">TRIORA Agency</bdi>' },
+    { image: 'assets/circle/doha-abdel-magead.webp', nameEn: 'Doha Abdel Magead', nameAr: 'ضحى عبد المجيد', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' },
+    { image: 'assets/circle/ahmed-mo-said.webp', nameEn: 'Ahmed Mo. Said', nameAr: 'أحمد محمد سعيد', roleEn: 'Business Developer', roleAr: 'مطوّر أعمال' },
+    { image: 'assets/circle/fatema-el-zhraa.webp', nameEn: 'Fatema El Zahraa', nameAr: 'فاطمة الزهراء', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' },
+    { image: 'assets/circle/hager-mohamed.webp', nameEn: 'Hager Mohamed', nameAr: 'هاجر محمد', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' },
+    { image: 'assets/circle/habiba-abdalraheem.webp', nameEn: 'Habiba Abdalraheem', nameAr: 'حبيبة عبد الرحيم', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' },
+    { image: 'assets/circle/shahd-ahmed.webp', nameEn: 'Shahd Ahmed', nameAr: 'شهد أحمد', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' },
+    { image: 'assets/circle/heba.webp', nameEn: 'Heba', nameAr: 'هبه', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' }
   ],
 
   /* Clients & industries (home strip) and the full-screen company view (#/client/<id>). Owner-approved copy.

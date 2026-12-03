@@ -251,7 +251,7 @@
       var name = lang === 'ar' ? p.nameAr : p.nameEn, role = lang === 'ar' ? p.roleAr : p.roleEn;
       return '<li class="peer" data-peer="' + i + '">' +
           '<span class="peer__av"><span class="peer__photo" data-peer-photo="' + i + '"></span><span class="peer__ht" data-peer-ht="' + i + '"></span></span>' +
-          '<span class="peer__name">' + esc(name) + '</span><span class="peer__role">' + esc(role) + '</span>' +
+          '<span class="peer__name">' + esc(name) + '</span><span class="peer__role">' + (lang === 'ar' ? role : esc(role)) + '</span>' +
         '</li>';
     }).join('');
     return '' +
@@ -899,7 +899,7 @@
   }
 
   function buildPeers() {
-    var SIZE = 240;
+    var SIZE = 320;
     (S.circle || []).forEach(function (p, idx) {
       var paint = function (img) {
         var c = document.createElement('canvas');
