@@ -1133,10 +1133,16 @@
     if (!p) return;
     var t = ui(), d = p[lang];
     lastFocus = from || document.activeElement;
+    // Video: the poster shows at once with a loading line; the player is added after the opening move, so the
+    // two never fight for the main thread. A self-hosted file (p.mp4) plays in a native <video>; otherwise
+    // Google Drive's player is used, with a way out to Drive if it has not started after a few seconds.
     var media = p.type === 'video'
-      ? '<div class="frame ' + rc(p.ratio) + '"><iframe src="https://drive.google.com/file/d/' + encodeURIComponent(p.drive) + '/preview" title="' + esc(d.title) + '" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>'
+      ? '<div class="frame ' + rc(p.ratio) + ' is-loading"><img class="frame__poster" src="' + esc(posterFor(p)) + '" alt="" aria-hidden="true">' +
+          '<span class="frame__load" aria-hidden="true"></span>' +
+          '<a class="frame__out" href="https://drive.google.com/file/d/' + encodeURIComponent(p.drive) + '/view" target="_blank" rel="noopener">' + esc(t.openDrive) + ' ↗</a></div>'
       : '<div class="frame ' + rc(p.ratio) + '"><img src="' + esc(p.src) + '" alt="' + esc(d.title) + '"></div>';
     $('#viewerMedia').innerHTML = media;
+    if (p.type === 'video') mountPlayer(p, d, motion ? M.long * 1000 : 0);
     $('#viewerTitle').textContent = d.title;
     var fact = function (k, v, pending) { return '<div><dt>' + esc(k) + '</dt><dd' + (pending ? ' class="is-pending"' : '') + '>' + v + '</dd></div>'; };
     $('#viewerFacts').innerHTML =
@@ -1155,7 +1161,36 @@
     $('#viewerClose').focus();
   }
 
+  var playerTimer = null, slowTimer = null;
+  function mountPlayer(p, d, delay) {
+    clearTimeout(playerTimer); clearTimeout(slowTimer);
+    playerTimer = setTimeout(function () {
+      var frame = $('#viewerMedia .frame');
+      if (!frame || viewer.hidden) return;
+      var el;
+      if (p.mp4) {
+        el = document.createElement('video');
+        el.src = p.mp4; el.poster = posterFor(p);
+        el.controls = true; el.playsInline = true; el.autoplay = true; el.preload = 'auto';
+        el.setAttribute('playsinline', '');
+        el.addEventListener('playing', function () { frame.classList.remove('is-loading', 'is-slow'); }, { once: true });
+        el.addEventListener('loadeddata', function () { frame.classList.add('is-ready'); }, { once: true });
+      } else {
+        el = document.createElement('iframe');
+        el.src = 'https://drive.google.com/file/d/' + encodeURIComponent(p.drive) + '/preview';
+        el.title = d.title;
+        el.allow = 'autoplay; fullscreen';
+        el.allowFullscreen = true;
+        el.addEventListener('load', function () { frame.classList.add('is-ready'); frame.classList.remove('is-loading', 'is-slow'); }, { once: true });
+      }
+      frame.appendChild(el);
+      // Drive can be slow or blocked (mobile Safari, quotas): after 8 s offer to open the file in Drive.
+      slowTimer = setTimeout(function () { if (frame.classList.contains('is-loading')) frame.classList.add('is-slow'); }, 8000);
+    }, delay);
+  }
+
   function closeViewer(instant) {
+    clearTimeout(playerTimer); clearTimeout(slowTimer);
     var done = function () {
       viewer.hidden = true;
       $('#viewerMedia').innerHTML = '';

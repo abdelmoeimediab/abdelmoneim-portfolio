@@ -37,7 +37,7 @@ window.SITE = {
       title: 'مصمم مالتي ميديا وتصميم بصري',
       portraitAlt: 'صورة عبد المنعم أشرف',
       about: [
-        'أنا عبد المنعم، <bdi dir="ltr">Graphic Designer</bdi> و<bdi dir="ltr">Multimedia Specialist</bdi>، بحب أحوّل الأفكار لحاجة تتشاف وتتفتكر.',
+        'أنا عبد المنعم، <bdi dir="ltr">Graphic Designer</bdi> و <bdi dir="ltr">Multimedia Specialist</bdi>، بحب أحوّل الأفكار لحاجة تتشاف وتتفتكر.',
         'شغلي بيتنوع بين التصميم، الموشن جرافيك، وصناعة المحتوى البصري. بحب أجرب، أتعلم، وأدور دايمًا على طريقة مختلفة أقدم بيها الفكرة.',
         'بالنسبالي التصميم مش مجرد شكل حلو، هو فكرة وراها هدف وطريقة توصل بيها للناس. وطموحي إني أكبر في المجال، وأوصل لمرحلة أكون فيها صاحب الرؤية اللي بتبدأ منها الفكرة وبتكمل بيها.'
       ],
@@ -108,7 +108,7 @@ window.SITE = {
       co({ id: 'ag-developers', nameEn: 'AG Developments', nameAr: 'إيه جي للتطوير العقاري (<bdi dir="ltr">AG Developments</bdi>)',
         industryEn: 'Real Estate Development', industryAr: 'التطوير العقاري',
         aboutEn: 'An Egyptian real estate developer with over 15 years of market experience, specializing in commercial, administrative, and medical mall developments in El Shorouk City including Castle Mall, Capital Mall, and East Plaza Mall.',
-        aboutAr: 'شركة تطوير عقاري مصرية بخبرة تتجاوز 15 عاماً في السوق، متخصصة في تطوير المولات التجارية والإدارية والطبية في مدينة الشروق ومن أبرز مشروعاتها <bdi dir="ltr">Castle Mall</bdi> و<bdi dir="ltr">Capital Mall</bdi> و<bdi dir="ltr">East Plaza Mall</bdi>.',
+        aboutAr: 'شركة تطوير عقاري مصرية بخبرة تتجاوز 15 عاماً في السوق، متخصصة في تطوير المولات التجارية والإدارية والطبية في مدينة الشروق ومن أبرز مشروعاتها <bdi dir="ltr">Castle Mall</bdi> و <bdi dir="ltr">Capital Mall</bdi> و <bdi dir="ltr">East Plaza Mall</bdi>.',
         roleEn: 'Video editing and motion graphics for launch and project reels.', roleAr: 'مونتاج وموشن جرافيك لريلز الإطلاق والمشاريع.',
         categories: [
           { key: 'videos', labelEn: 'Videos', labelAr: 'فيديوهات', introEn: '', introAr: '',
@@ -329,7 +329,7 @@ window.SITE = {
       ar: { role: 'أخصائي مالتي ميديا', summary: '',
         points: [
           'إنتاج محتوى مالتي ميديا (فيديوهات، موشن جرافيك، ريلز، تصميمات رقمية) يدعم الحملات التسويقية ويقوّي حضور العلامة.',
-          'مونتاج وإنتاج محتوى عالي الجودة باستخدام <bdi dir="ltr">After Effects</bdi> و<bdi dir="ltr">Premiere Pro</bdi> و<bdi dir="ltr">Photoshop</bdi> و<bdi dir="ltr">Illustrator</bdi>.',
+          'مونتاج وإنتاج محتوى عالي الجودة باستخدام <bdi dir="ltr">After Effects</bdi> و <bdi dir="ltr">Premiere Pro</bdi> و <bdi dir="ltr">Photoshop</bdi> و <bdi dir="ltr">Illustrator</bdi>.',
           'تصميم محتوى السوشيال ميديا لفيسبوك وإنستجرام وتيك توك ولينكدإن.',
           'التعاون مع الفريق الإبداعي لتقديم سرد بصري قوي وتواصل متسق للعلامة.'] } },
 
@@ -454,6 +454,7 @@ window.SITE = {
       courses: 'courses',
       credentialId: 'Credential ID',
       viewAll: 'View all',
+      openDrive: 'Open in Google Drive',
       drag: 'Drag', prev: 'Previous', next: 'Next',
       contactTitle: 'Let’s make something people stop for.',
       contactIntro: 'For projects, roles and collaborations.',
@@ -519,6 +520,7 @@ window.SITE = {
       courses: 'كورسات',
       credentialId: 'رقم الشهادة',
       viewAll: 'شوف الكل',
+      openDrive: 'افتحه على جوجل درايف',
       drag: 'اسحب', prev: 'السابق', next: 'التالي',
       contactTitle: 'يلا نعمل حاجة توقّف اللي بيتفرج.',
       contactIntro: 'للمشاريع والوظائف والتعاون.',

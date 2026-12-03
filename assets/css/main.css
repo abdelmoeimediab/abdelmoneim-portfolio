@@ -915,3 +915,33 @@ html[dir="rtl"] .certs__bar i { transform-origin: right; }
 
 /* Press feedback: controls give a little under the finger or click (scale composes with GSAP's magnetic transform). */
 .btn:active, .menu-btn:active, .certs__btn:active:not(:disabled), .theme-btn:active, .lang button:active, .co-chip:active { scale: .97; }
+
+/* Viewer media: poster first, a thin loading line, the player fades in over it; never an empty box. */
+.viewer__media .frame { overflow: hidden; }
+.frame__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.viewer__media .frame > iframe, .viewer__media .frame > video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000;
+  opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
+.viewer__media .frame.is-ready > iframe, .viewer__media .frame.is-ready > video { opacity: 1; }
+.viewer__media .frame > video { object-fit: contain; }
+.frame__load { position: absolute; inset-inline: 0; bottom: 0; height: 3px; background: var(--teal); transform-origin: left;
+  animation: frame-load 1.4s var(--ease) infinite; display: none; }
+html[dir="rtl"] .frame__load { transform-origin: right; }
+.frame.is-loading .frame__load { display: block; }
+@keyframes frame-load { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+.frame__out { position: absolute; inset-inline: 12px; bottom: 16px; z-index: 2; display: none; padding: 12px 16px; text-align: center;
+  background: var(--ink); color: var(--stone); font-weight: 600; font-size: 14px; text-decoration: none; }
+.frame.is-slow .frame__out { display: block; }
+
+/* Phones and small tablets: the video gets the screen; the details sit under it and scroll. */
+@media (max-width: 860px) {
+  .viewer { grid-template-rows: auto auto; overflow-y: auto; overscroll-behavior: contain; }
+  .viewer__media { padding: calc(var(--pad) + 52px) var(--pad) var(--pad); min-height: 100svh; place-items: center; }
+  .viewer__media .frame.r-9x16 { height: auto; width: min(100%, calc((100svh - 2 * var(--pad) - 52px) * 9 / 16)); aspect-ratio: 9 / 16; }
+  .viewer__media .frame.r-1x1 { width: 100%; height: auto; aspect-ratio: 1 / 1; }
+  .viewer__media .frame.r-4x5 { width: min(100%, calc((100svh - 2 * var(--pad) - 52px) * 4 / 5)); height: auto; aspect-ratio: 4 / 5; }
+  .viewer__media .frame.r-16x9 { width: 100%; aspect-ratio: 16 / 9; }
+  .viewer__close { position: fixed; z-index: 3; min-height: 44px; }
+}
+
+/* Arabic text: an English term inside a sentence never breaks across two lines (it would read out of order). */
+html[lang="ar"] p bdi, html[lang="ar"] li bdi { white-space: nowrap; }
