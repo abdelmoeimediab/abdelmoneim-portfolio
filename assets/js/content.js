@@ -72,7 +72,7 @@ window.SITE = {
 
   /* Clients the owner works with right now (ids from `companies`). The About list counts these as "Current clients";
      "Clients" counts every company in `companies`, so adding a company (with or without its logo) updates both numbers. */
-  currentClients: ['triora', 'mb-engineering', 'sha7en', 'mb-logistics', 'mb-industrial', 'mb-electrical', 'beta-electric'],
+  currentClients: ['triora', 'mb-engineering', 'sha7en', 'mb-logistics', 'mb-industrial', 'mb-electrical', 'beta-electric', 'hd-hyundai-electric', 'matador'],
 
   /* Clients & industries (home strip) and the full-screen company view (#/client/<id>). Owner-approved copy.
      logo: full-colour logo on transparency; logoMono: the same in one ink colour (clients strip). null = name as wordmark.
@@ -115,6 +115,15 @@ window.SITE = {
         aboutEn: 'MB Engineering Group’s dedicated low-voltage product brand and cable-manufacturing subsidiary producing building wires, power cables, and control cables with a 5,000-ton annual capacity compliant with international IEC and BS standards.',
         aboutAr: 'العلامة التجارية للمنتجات الكهربائية منخفضة الجهد ومصنع كابلات <bdi dir="ltr">BETA</bdi> التابع للمجموعة، المتخصص في إنتاج أسلاك المباني وكابلات القوى والتحكم بطاقة إنتاجية 5,000 طن سنوياً وفق المعايير الدولية.',
         roleEn: MB_ROLE_EN, roleAr: MB_ROLE_AR }, logo('beta-electric')),
+      co({ id: 'hd-hyundai-electric', nameEn: 'HD Hyundai Electric', nameAr: 'إتش دي هيونداي إلكتريك (<bdi dir="ltr">HD Hyundai Electric</bdi>)',
+        industryEn: 'Power Equipment & Electrical Systems', industryAr: 'معدات القوى والأنظمة الكهربائية',
+        aboutEn: 'The South Korean power-equipment maker of the HD Hyundai group, producing transformers, switchgear and rotating machines for utilities and industry worldwide.',
+        aboutAr: 'شركة كورية جنوبية تابعة لمجموعة <bdi dir="ltr">HD Hyundai</bdi>، تصنّع المحولات ولوحات التوزيع والماكينات الدوارة لشركات الكهرباء والمصانع حول العالم.',
+        roleEn: '', roleAr: '' }, logo('hd-hyundai-electric')),
+      co({ id: 'matador', nameEn: 'Matador', nameAr: 'ماتادور (<bdi dir="ltr">Matador</bdi>)',
+        industryEn: '', industryAr: '',
+        aboutEn: '', aboutAr: '',
+        roleEn: '', roleAr: '' }, logo('matador')),
       co({ id: 'ag-developers', nameEn: 'AG Developments', nameAr: 'إيه جي للتطوير العقاري (<bdi dir="ltr">AG Developments</bdi>)',
         industryEn: 'Real Estate Development', industryAr: 'التطوير العقاري',
         aboutEn: 'An Egyptian real estate developer with over 15 years of market experience, specializing in commercial, administrative, and medical mall developments in El Shorouk City including Castle Mall, Capital Mall, and East Plaza Mall.',
