@@ -232,13 +232,13 @@ window.SITE = {
   /* About info list (home). type: 'text' | 'count' (animated number) | 'clock' (live Cairo time).
      PLACEHOLDERS to confirm with the owner: services wording, availability, and the fun fact. */
   info: [
-    { type: 'text', en: { k: 'Services', v: 'Graphic design, motion graphics, video and AI production' }, ar: { k: 'الخدمات', v: 'تصميم جرافيك، موشن جرافيك، فيديو وإنتاج بالذكاء الاصطناعي' } },
     { type: 'count', value: 4, suffix: '+', en: { k: 'Experience', v: 'years' }, ar: { k: 'الخبرة', v: 'سنين' } },
     { type: 'count', from: 'clients', suffix: '', en: { k: 'Clients', v: 'brands and companies' }, ar: { k: 'العملاء', v: 'علامة وشركة' } },
-    { type: 'clock', en: { k: 'Based in', v: 'Cairo, Egypt' }, ar: { k: 'مقيم في', v: 'القاهرة، مصر' } },
-    { type: 'text', en: { k: 'Availability', v: 'Open for new projects' }, ar: { k: 'التوفر', v: 'متاح لمشاريع جديدة' } },
+    { type: 'count', from: 'current', suffix: '', en: { k: 'Current clients', v: 'working together now' }, ar: { k: 'العملاء الحاليين', v: 'شغالين مع بعض دلوقتي' } },
+    { type: 'text', en: { k: 'Services', v: 'Graphic design, motion graphics, video and AI production' }, ar: { k: 'الخدمات', v: 'تصميم جرافيك، موشن جرافيك، فيديو وإنتاج بالذكاء الاصطناعي' } },
     { type: 'certs', en: { k: 'Certifications', v: 'Google AI and more' }, ar: { k: 'الشهادات', v: '<bdi dir="ltr">Google AI</bdi> وغيرها' } },
-    { type: 'count', from: 'current', suffix: '', en: { k: 'Current clients', v: 'working together now' }, ar: { k: 'العملاء الحاليين', v: 'شغالين مع بعض دلوقتي' } }
+    { type: 'text', en: { k: 'Availability', v: 'Open for new projects' }, ar: { k: 'التوفر', v: 'متاح لمشاريع جديدة' } },
+    { type: 'clock', en: { k: 'Based in', v: 'Cairo, Egypt' }, ar: { k: 'مقيم في', v: 'القاهرة، مصر' } }
   ],
 
 
