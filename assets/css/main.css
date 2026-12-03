@@ -1036,3 +1036,12 @@ html[dir="rtl"] .viewer__step--prev svg { transform: none; }
   .viewer__media { padding-top: var(--pad); }
   .viewer__media .frame.r-9x16 { width: min(100%, calc((100svh - 2 * var(--pad) - 64px) * 9 / 16)); }
 }
+
+/* Clients strip: names that have no logo yet sit at logo height in a calm sans, so they never outweigh the logos. */
+.co-chip__mark:not(.has-logo) { font-family: var(--f-sans); font-weight: 700; font-size: clamp(17px, 1.45vw, 22px); letter-spacing: -.01em;
+  text-transform: uppercase; min-height: clamp(44px, 4.4vw, 64px); display: inline-flex; align-items: center; }
+html[lang="ar"] .co-chip__mark:not(.has-logo) { font-family: 'Alexandria', sans-serif; font-weight: 700; font-size: clamp(16px, 1.35vw, 21px); text-transform: none; }
+@media (min-width: 1600px) {
+  .co-chip__mark:not(.has-logo) { font-size: 1.45vw; min-height: 4.4vw; }
+  html[lang="ar"] .co-chip__mark:not(.has-logo) { font-size: 1.35vw; }
+}

@@ -277,18 +277,18 @@
       '<section class="company" data-company-page="' + esc(c.id) + '">' +
         '<div class="company__bar">' +
           '<a class="u company__back" href="#/" id="companyBack">' + esc(t.back) + '</a>' +
-          '<span class="company__tag' + (ind ? '' : ' is-pending') + '">' + STAR + esc(ind || t.pending) + '</span>' +
+          (ind ? '<span class="company__tag">' + STAR + esc(ind) + '</span>' : '') +
         '</div>' +
         '<h1 class="company__head">' + companyMark(c, 'company__mark') + '</h1>' +
         '<div class="company__profile">' +
           '<h2 class="company__h" data-rise>' + esc(t.aboutCompany) + '</h2>' +
           '<div class="company__about" data-rise>' +
             // about / role are owner copy from content.js and may contain <bdi> for brand names
-            '<p class="' + (about ? '' : 'is-pending') + '">' + (about || esc(t.pending)) + '</p>' +
-            '<dl class="info">' +
-              '<div class="info__row"><dt>' + esc(t.industry) + '</dt><dd class="' + (ind ? '' : 'is-pending') + '">' + esc(ind || t.pending) + '</dd></div>' +
-              '<div class="info__row"><dt>' + esc(t.myRole) + '</dt><dd class="' + (role ? '' : 'is-pending') + '">' + (role || esc(t.pending)) + '</dd></div>' +
-            '</dl>' +
+            (about ? '<p>' + about + '</p>' : '') +
+            (ind || role ? '<dl class="info">' +
+              (ind ? '<div class="info__row"><dt>' + esc(t.industry) + '</dt><dd>' + esc(ind) + '</dd></div>' : '') +
+              (role ? '<div class="info__row"><dt>' + esc(t.myRole) + '</dt><dd>' + role + '</dd></div>' : '') +
+            '</dl>' : '') +
           '</div>' +
         '</div>' +
         (cats.length ? '<div class="company__work">' +
@@ -301,7 +301,8 @@
   function companyCategoryHtml(c, k) {
     var t = ui(), items = (k.items || []).map(projectById).filter(Boolean), intro = L(k, 'intro');
     var ratio = items.length ? items[0].ratio : (k.key === 'videos' ? '9:16' : k.key === 'social' ? '4:5' : '16:9');
-    var body = items.length ? items.map(itemHtml).join('') : (function () {
+    var body = items.length ? items.map(function (p, i) { return i < SHOW ? itemHtml(p) : itemHtml(p).replace('class="item"', 'class="item" hidden'); }).join('') +
+      (items.length > SHOW ? '<button type="button" class="more" data-more>' + esc(t.showAll) + ' <sup>' + items.length + '</sup></button>' : '') : (function () {
       var g = '', n = ratio === '16:9' ? 2 : 3;
       for (var i = 0; i < n; i++) g += '<div class="item item--ghost" aria-hidden="true"><div class="item__media ' + rc(ratio) + '"></div></div>';
       return g + '<p class="empty-note">' + esc(t.itemsPending) + '</p>';
@@ -310,7 +311,7 @@
       '<div class="company__cat">' +
         '<div class="company__intro">' +
           '<h3 class="company__cat-title">' + esc(L(k, 'label')) + '</h3>' +
-          '<p class="' + (intro ? '' : 'is-pending') + '">' + esc(intro || t.storyPending) + '</p>' +
+          (intro ? '<p>' + esc(intro) + '</p>' : '') +
         '</div>' +
         '<div class="grid grid--' + ratio.replace(':', 'x') + '">' + body + '</div>' +
       '</div>';
@@ -328,6 +329,7 @@
         workTriggers.splice(0).forEach(function (st) { st.kill(); });
         box.innerHTML = companyCategoryHtml(c, c.categories[i]);
         bindItems(box);
+        bindMore(box);
         revealItems(box);
         moveBar(animate);
         if (ST) ST.refresh();
@@ -397,7 +399,7 @@
   function workView() {
     var t = ui();
     var filters = '<button type="button" data-filter="all">' + esc(t.all) + '<sup>' + S.projects.length + '</sup></button>' +
-      S.categories.map(function (c) {
+      S.categories.filter(function (c) { return projectsIn(c.id).length; }).map(function (c) {
         return '<button type="button" data-filter="' + c.id + '">' + esc(c[lang].name) + '<sup>' + projectsIn(c.id).length + '</sup></button>';
       }).join('');
     var reel = (S.featured || []).map(projectById).filter(Boolean).map(function (p) {
@@ -430,7 +432,19 @@
       '</section>';
   }
 
-  var SHOW = 12;    // items a Work section shows before "Show all"
+  var SHOW = 12;    // pieces a Work section or company tab shows before "Show all"
+  function bindMore(box) {
+    $$('[data-more]', box).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var rest = $$('.item[hidden]', btn.parentNode);
+        rest.forEach(function (el) { el.hidden = false; });
+        btn.parentNode.removeChild(btn);
+        if (motion) G.from(rest.slice(0, 12), { y: 24, autoAlpha: 0, duration: M.base, ease: M.out, stagger: .04, clearProps: 'all' });
+        if (ST) ST.refresh();
+        if (lenis) lenis.resize();
+      });
+    });
+  }
   function sectionHtml(c) {
     var t = ui(), items = projectsIn(c.id);
     var ratio = items.length ? items[0].ratio : c.ratio;
@@ -624,22 +638,13 @@
     var box = $('#workSections');
     if (!box) return;
     var param = current.param;
-    var cats = param ? [catById(param)] : S.categories;
+    var cats = param ? [catById(param)] : S.categories.filter(function (c) { return projectsIn(c.id).length; });
     var paint = function () {
       workTriggers.splice(0).forEach(function (st) { st.kill(); }); // only the grid's own triggers (keep the reel pin)
       cursor.classList.remove('is-label');
       box.innerHTML = cats.map(sectionHtml).join('');
       bindItems(box);
-      $$('[data-more]', box).forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          var rest = $$('.item[hidden]', btn.parentNode);
-          rest.forEach(function (el) { el.hidden = false; });
-          btn.parentNode.removeChild(btn);
-          if (motion) G.from(rest.slice(0, 12), { y: 24, autoAlpha: 0, duration: M.base, ease: M.out, stagger: .04, clearProps: 'all' });
-          if (ST) ST.refresh();
-          if (lenis) lenis.resize();
-        });
-      });
+      bindMore(box);
       setFilterState(animate);
       revealItems(box);
       if (ST) ST.refresh();
@@ -1203,10 +1208,11 @@
     if (p.slides) bindSlides(p, d, t);
     $('#viewerTitle').textContent = d.title;
     var fact = function (k, v, pending) { return '<div><dt>' + esc(k) + '</dt><dd' + (pending ? ' class="is-pending"' : '') + '>' + v + '</dd></div>'; };
+    // only facts that are written show; an empty one never appears as "To be added"
     $('#viewerFacts').innerHTML =
       fact(t.client, clientName(clientById(p.client))) +
-      fact(t.role, esc(d.role)) +
-      fact(t.decision, d.decision ? esc(d.decision) : esc(t.toAdd), !d.decision);
+      (d.role ? fact(t.role, esc(d.role)) : '') +
+      (d.decision ? fact(t.decision, esc(d.decision)) : '');
     $('#viewerClose').textContent = t.close;
     $('#viewerBack span').textContent = t.backShort;
     $('#viewerBack').setAttribute('aria-label', t.backShort);
