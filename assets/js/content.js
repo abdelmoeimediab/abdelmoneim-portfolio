@@ -125,7 +125,10 @@ window.SITE = {
         industryEn: 'Real Estate Brokerage & Consultancy', industryAr: 'التسويق والاستشارات العقارية',
         aboutEn: 'A New Cairo-based real estate brokerage and advisory platform helping buyers compare projects, compounds, and payment plans across New Cairo, North Coast, Ain Sokhna, New Capital, and Sheikh Zayed.',
         aboutAr: 'شركة استشارات وتسويق عقاري في القاهرة الجديدة تساعد العملاء على مقارنة المشروعات والكمبوندات وخطط السداد في القاهرة الجديدة والساحل الشمالي والعين السخنة والعاصمة الإدارية والشيخ زايد.',
-        roleEn: '', roleAr: '' }, logo('owl-properties')),
+        roleEn: '', roleAr: '',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['owl-reel-01', 'owl-reel-02', 'owl-reel-03', 'owl-reel-04', 'owl-reel-05', 'owl-reel-06', 'owl-reel-07', 'owl-reel-08', 'owl-reel-09', 'owl-reel-10', 'owl-reel-11', 'owl-reel-12', 'owl-reel-13', 'owl-reel-14', 'owl-reel-15', 'owl-reel-16', 'owl-reel-17', 'owl-reel-18', 'owl-reel-19', 'owl-reel-20', 'owl-reel-21', 'owl-reel-22'] }
+        ] }, logo('owl-properties')),
       co({ id: 'sky-city', nameEn: 'Sky City El Galala', nameAr: 'سكاي سيتي الجلالة (<bdi dir="ltr">Sky City El Galala</bdi>)',
         industryEn: 'Mountain Tourism Resort & Real Estate', industryAr: 'منتجع سياحي وتطوير عقاري',
         aboutEn: 'An integrated 282-acre mountain-top residential and tourism resort by Pyramids Developments on the Galala Plateau in Ain Sokhna, situated 750 meters above sea level with panoramic Red Sea views, lagoons, and terraced architecture.',
@@ -140,7 +143,11 @@ window.SITE = {
         industryEn: 'Renewable Energy & Solar Engineering', industryAr: 'الطاقة المتجددة وهندسة الطاقة الشمسية',
         aboutEn: 'An Egyptian solar energy engineering firm delivering end-to-end design, installation, and maintenance for grid-tied and off-grid solar plants, solar irrigation pumps, solar water heating, desalination, and backup UPS systems.',
         aboutAr: 'شركة مصرية متخصصة في هندسة وحلول الطاقة الشمسية، تقدم خدمات التصميم والتركيب والصيانة لمحطات الطاقة الشمسية وطلمبات الري بالطاقة الشمسية وسخانات المياه الشمسية وأنظمة التحلية والطاقة الاحتياطية.',
-        roleEn: '', roleAr: '' }),
+        roleEn: '', roleAr: '',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['essec-reel-01', 'essec-reel-02', 'essec-reel-03', 'essec-reel-04', 'essec-reel-05', 'essec-reel-06', 'essec-reel-07', 'essec-reel-08', 'essec-reel-09', 'essec-reel-10', 'essec-reel-11', 'essec-reel-12', 'essec-reel-13', 'essec-reel-14', 'essec-reel-15', 'essec-reel-16', 'essec-reel-17', 'essec-reel-18', 'essec-reel-19', 'essec-reel-20', 'essec-reel-21', 'essec-reel-22', 'essec-reel-23', 'essec-reel-24', 'essec-reel-25'] },
+          { key: 'social', labelEn: 'Social media', labelAr: 'سوشيال ميديا', introEn: '', introAr: '', items: ['essec-gif-01'] }
+        ] }),
       co({ id: 'rentex', nameEn: 'Rentex', nameAr: 'رنتكس لتأجير السيارات (<bdi dir="ltr">Rentex</bdi>)',
         industryEn: 'Car Rental & Corporate Fleet Services', industryAr: 'تأجير السيارات وخدمات الأساطيل',
         aboutEn: 'Founded in 2015 in 6th of October City, Rentex is an Egyptian car rental company providing daily, monthly, and corporate vehicle rentals with or without a driver across Greater Cairo and Giza branches.',
@@ -150,7 +157,12 @@ window.SITE = {
         industryEn: 'Digital Marketing & Branding Agency', industryAr: 'وكالة تسويق رقمي وبراندنج',
         aboutEn: 'A New Cairo-based full-service digital marketing and branding agency founded in 2020, specializing in social media campaigns, brand identity, content production, and strategy across real estate, healthcare, and media sectors.',
         aboutAr: 'وكالة تسويق رقمي وبراندنج متكاملة تأسست عام 2020 في القاهرة الجديدة، متخصصة في حملات السوشيال ميديا والهوية البصرية وصناعة المحتوى لقطاعات العقارات والرعاية الصحية والإعلام.',
-        roleEn: 'Multimedia Specialist: reels, motion graphics and ad designs for digital campaigns.', roleAr: 'أخصائي مالتي ميديا: ريلز وموشن جرافيك وتصميمات إعلانية للحملات الرقمية.' }),
+        roleEn: 'Multimedia Specialist: reels, motion graphics and ad designs for digital campaigns.', roleAr: 'أخصائي مالتي ميديا: ريلز وموشن جرافيك وتصميمات إعلانية للحملات الرقمية.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['an-reel-01', 'an-reel-02', 'an-reel-03', 'an-reel-04', 'an-reel-05', 'an-reel-06', 'an-reel-07', 'an-reel-08', 'an-reel-09', 'an-reel-10', 'an-reel-11', 'an-reel-12', 'an-reel-13', 'an-reel-14', 'an-reel-15', 'an-reel-16', 'an-reel-17', 'an-reel-18', 'an-reel-19', 'an-reel-20'] },
+          { key: 'social', labelEn: 'Social media', labelAr: 'سوشيال ميديا', introEn: '', introAr: '', items: ['an-carousel-01', 'an-carousel-02', 'an-post-01', 'an-post-02', 'an-post-03', 'an-design-01'] },
+          { key: 'commercials', labelEn: 'Videos', labelAr: 'فيديوهات', introEn: '', introAr: '', items: ['an-video-01', 'an-video-02', 'an-video-03', 'an-video-04', 'an-video-05'] }
+        ] }),
       co({ id: 'triora', nameEn: 'Triora Agency', nameAr: 'تريورا إيجنسي (<bdi dir="ltr">Triora Agency</bdi>)',
         industryEn: 'Creative & Marketing Agency', industryAr: 'وكالة إبداعية وتسويقية',
         aboutEn: 'A strategy-first creative and marketing agency based in 6th of October City, partnering with brands on social media management, content strategy, video production, brand photography, and graphic design.',
@@ -270,6 +282,124 @@ window.SITE = {
         ar: { title: s.ar, role: 'تايبوجرافي عربي وتنسيق', decision: null }
       });
     });
+
+    /* Client work on Google Drive (Nov 2026 batch). Posters: assets/posters/<driveId>.jpg (node tools/fetch-posters.js).
+       type 'video' and 'image' with a drive id open in Drive's player; 'carousel' is an Instagram carousel, one Drive file per slide. */
+    function drive(client, prefix, category, type, ratioV, ids, en, ar, roleEn, roleAr) {
+      ids.forEach(function (id, i) {
+        var n = String(i + 1).padStart(2, '0');
+        list.push({ id: prefix + '-' + n, category: category, type: type, drive: id, ratio: ratioV, client: client,
+          en: { title: ids.length > 1 ? en + ' ' + n : en, role: roleEn, decision: null },
+          ar: { title: ids.length > 1 ? ar + ' ' + n : ar, role: roleAr, decision: null } });
+      });
+    }
+    var EDIT_EN = 'Editing and motion graphics', EDIT_AR = 'مونتاج وموشن جرافيك';
+    drive('an-marketing', 'an-reel', 'reels', 'video', '9:16', [
+      '16hvs_L0v0IyBhYOBJRNFjXcfHVB-r0Tr',
+      '1qumWZI00vu-bp3F0YQcF3lGcUQK3mt_2',
+      '1ifaVs-LC5bxNpo0KfgXjqvvxNzGEcyCN',
+      '1NDfhnRdh-rVvYDfAWTrfIxzPGDUGNC1k',
+      '1qzruyGFyNFR2-iYwNWipJcFYM9PSxBXa',
+      '1hrojd42LtNjp3pvJbPfqnKfeJs0hu44P',
+      '1THR0Yjfuz6ROcbXMvinyfy1hEs03pyH8',
+      '1E3a-3lZVWbndZe9CV5w9nSfT-jiahjja',
+      '1cNDw8FqJcFXj5imfHS0RWJYvUZIKKCUN',
+      '1I2I3RMYROGuI2emLTwGvnorNPbrVt-h7',
+      '1yhMI0CUkDcFQSM3soAVpgUIF6Dy7thuy',
+      '1G8Lri_Pc_63RKmZyFXYKTb-ykibWlkd8',
+      '1foFHNQJDfIFAC0-2iY8MkSyTqFOqKacY',
+      '17P1lf6j3p7-fjp_d1wydbIBA7UfZAsXz',
+      '1ZZMXIobhp4Jf5erHngws_0SdBdTJD_mQ',
+      '1iUP-q0NVKhAOA_yENBTFQYXry3D9syU2',
+      '1Ft4lE5A_5Ji0RlFpx1WFUmx9p4GlT9l3',
+      '1pbi6Ucn2Nn2eSnIvbAPwzPVM3bPI1Jtu',
+      '1zOBigDFpzmTrUSruc7XL22hyVmpAIKbJ',
+      '13XJDvAG1Azyea_kR0Ay0UWLPkTXiA_z_'
+    ], 'Reel', 'ريلز', EDIT_EN, EDIT_AR);
+    drive('an-marketing', 'an-post', 'social', 'video', '4:5', [
+      '1jLiFZx4IhBGEFQEGl3BpH9dW4ZQ93GiV',
+      '1ku0yM3jqgAVwZrAZ6v8QgfOXZxr5l-i1',
+      '1oTtGt-S_b5dCLzZ6Tnikxu6_50NWJ4xd'
+    ], 'Motion post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('an-marketing', 'an-design', 'social', 'image', '4:5', [
+      '18-SBQ3e7P6IWJgbIDI4l6xoa5n1nlqky'
+    ], 'Social post', 'بوست سوشيال', 'Graphic design', 'تصميم جرافيك');
+    drive('an-marketing', 'an-video', 'cinematics', 'video', '16:9', [
+      '13SZFHbuhPELRH4SNwjX7CbFSko3Str4p',
+      '1_Wy_bhrV2oCXlJ-TANNYnLDQ2ax8ilnm',
+      '1yq5H7Z8SKIOkAj_iNa2zEshxMOT19Zfc',
+      '1iiB2whr3wuB0bCjRksix_oOemdrcmfhV',
+      '1XEvMI_Dqdut7edNTxhk8I5THXxDutfO6'
+    ], 'Video', 'فيديو', EDIT_EN, EDIT_AR);
+    [[
+      '1fpcodhDIXOIZU-KfL2-id2PyI0-fF8jg',
+      '1-g6rxCKRyDEqz8WKiLwDyAwPENxjiafx',
+      '1qh7TYU_UU_Als2rhgrHfsAZDPseHpast',
+      '1pzNd_w-aT062VwRKGeDky-4kA4yCbmb4'
+    ], [
+      '1nTLa3v1d8KYmNJrIDwbECbeo_ocZh0R5',
+      '14o_-DCygGDmMi3-lkWQPFVLzD1USWCs9',
+      '1BkbhyOZZtiBPo_etRJvOB4qZ6ahiZZDw'
+    ]].forEach(function (slides, i) {
+      var n = String(i + 1).padStart(2, '0');
+      list.push({ id: 'an-carousel-' + n, category: 'social', type: 'carousel', drive: slides[0], slides: slides, ratio: '4:5', client: 'an-marketing',
+        en: { title: 'Carousel ' + n, role: 'Animated Instagram carousel', decision: null },
+        ar: { title: 'كاروسيل ' + n, role: 'كاروسيل متحرك لإنستجرام', decision: null } });
+    });
+    drive('owl-properties', 'owl-reel', 'reels', 'video', '9:16', [
+      '1gW8pR20doMlYWg5JH5sw891xKE1MLE-h',
+      '1qkrrNMqOu_o43igcz2HPNJta8UvShmhD',
+      '10QOFKFwhOSF_q7q3ejb7FgyeEBct2WDI',
+      '1p15zP_P7eljAYrLadPEW4YimzV7s9OBK',
+      '18nlU3hdMcaVv_HkNVJp3kVj3hsIKo0pw',
+      '103tqLOblCod1Ji8dF8kXQMrscurDF9Di',
+      '1YKF_tuZIMyFOQzDImDikMUpBLNKGRq63',
+      '1SIyXna7VYBppEfiXOmehfSgB7Qe-2PZ_',
+      '1Kduj6pxxRoCsjKqRj_5LldZt9eCxrynH',
+      '1tj63ndYXJBDZ3Uf80rJgXI89riGdw2NG',
+      '17X-4ruxWZZ8bNlRz8kcBAuz7IRkrtoMw',
+      '1ThyAUuGzkttZvQ7qgJp3BmjNV2tY82xJ',
+      '1_NVLR7apaTK3MDgNDnqj2hu4N0p34lXD',
+      '1YsrJQ3bI-DAlD9gMswj8BdbonAERNaxV',
+      '13dtFp3R-HbNSpl7m-rJEi8a9zU0Mqttz',
+      '1lTov9zUFPqLP5t-d0udig4GOI4UHdnkp',
+      '17p9udCS8LmoBdBGGuUyQERzvaD69SfBg',
+      '1yu9GTUn5TSQ2qayvIesYc88f9QT98FGt',
+      '17ijze_XSK2NXldEFVIanzDUWY3aEEmKq',
+      '1wpE5ct8LxgnVV1jD7q93o4gEoLBQI0Bu',
+      '1uGF9n3Z80Jm95ssOzD6atrRyokL9_ANM',
+      '1ONnTXRXVsulxvwaCdBtIOluNth2GcJJ7'
+    ], 'Reel', 'ريلز', EDIT_EN, EDIT_AR);
+    drive('essec-solar', 'essec-reel', 'reels', 'video', '9:16', [
+      '13j33AnxkoAQZT42zIwx3tQsSU2t5Lou9',
+      '1WTq0cK6AAr7WalEltgqkuvWIeYpWjgTC',
+      '1ahq00NL6RT4kMqIPK6_wMdGry_IBpTVx',
+      '1PDGAcTc7Vk0a9yNNe-HNfV2y9yIxPvqK',
+      '1jGCe3WEbUB5gsbh0K_vz1eRfWpUY789Y',
+      '1aSXvrSQ3FhPBb1mzbSbpkpTZIIbKOqEZ',
+      '19U9b6201lu8ybzQ8SDZkMTyn3p71zghg',
+      '1HdDZ95YLfI7WoIatwWhLd4iywbE-IrR5',
+      '151YENFkS73HBDZ64kL-38-A-mVtglTTx',
+      '1shf10z8zv6wSKS41qTtQUeBe20PA1-03',
+      '1dKq1hrInykldjViUBj_a0TOyC7A_XABK',
+      '1sViZwjlyDDpN96qAaCMNved1leB0kKL1',
+      '1Aw7vNwqn2BZRPkvLEyj0hUnTrPoCPbd7',
+      '1TRj4-PWWR9Li2SaRsaGf34Sg79kAIq3N',
+      '1eKZPc7nlUXVV39rGDxyCnWhRXRiAOFSJ',
+      '1OEODSAHDL-UnGPE5jxneQ0WWXFAwOjrV',
+      '1U0fJ3jhytbbVYoMLq2uaVrsUuOGHvlC9',
+      '1XIlYqFoQeSrB4yJU99MZn1IQbKpm58qf',
+      '1EN_rVDX9kifpup3AvoGJlObk1WPFOWAk',
+      '1PCPIyhMfjtjVfxwTaO5YuT363F2BZVqg',
+      '1DvPzqX8wAR60X5-vwrI0GrWjKrZq2SED',
+      '1_lNTB5UFIGy4zWTwS4HTSQnbtC6NR_w9',
+      '1WhlgQpsgsY36q0CHWheX9qldJnB_w3-p',
+      '1iLc_hwULKZAg444av2p7jDAxXMsiUCF7',
+      '1xppjtNsFwxtH2ePKgfX8WcM3zzS1In-i'
+    ], 'Reel', 'ريلز', EDIT_EN, EDIT_AR);
+    drive('essec-solar', 'essec-gif', 'social', 'image', '1:1', [
+      '1SVQhhyN85WBz9kbm5Z8FSd77NPd0afgg'
+    ], 'Animated post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
     return list;
   })(),
 
@@ -461,6 +591,7 @@ window.SITE = {
       credentialId: 'Credential ID',
       viewAll: 'View all',
       openDrive: 'Open in Google Drive',
+      slides: 'slides', showAll: 'Show all',
       drag: 'Drag', prev: 'Previous', next: 'Next',
       contactTitle: 'Let’s make something people stop for.',
       contactIntro: 'For projects, roles and collaborations.',
@@ -527,6 +658,7 @@ window.SITE = {
       credentialId: 'رقم الشهادة',
       viewAll: 'شوف الكل',
       openDrive: 'افتحه على جوجل درايف',
+      slides: 'سلايدات', showAll: 'شوف الكل',
       drag: 'اسحب', prev: 'السابق', next: 'التالي',
       contactTitle: 'يلا نعمل حاجة توقّف اللي بيتفرج.',
       contactIntro: 'للمشاريع والوظائف والتعاون.',

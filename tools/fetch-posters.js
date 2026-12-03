@@ -1,4 +1,4 @@
-// Downloads a poster (the first-frame thumbnail Google Drive generates) for every Drive video in
+// Downloads a poster (the first-frame thumbnail Google Drive generates) for every Drive file (videos, images, carousel slides) in
 // assets/js/content.js and saves it to assets/posters/<driveId>.jpg. Run after adding new videos:
 //   node tools/fetch-posters.js
 // Files that already exist are skipped. Requests go one at a time to avoid Drive's rate limit.
@@ -8,7 +8,7 @@ const vm = require('vm');
 
 const ctx = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/js/content.js'), 'utf8'), ctx);
-const ids = ctx.window.SITE.projects.filter((p) => p.type === 'video' && p.drive).map((p) => p.drive);
+const ids = [...new Set(ctx.window.SITE.projects.flatMap((p) => (p.slides || (p.drive ? [p.drive] : []))))];
 const outDir = path.join(__dirname, '../assets/posters');
 fs.mkdirSync(outDir, { recursive: true });
 

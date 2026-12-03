@@ -68,7 +68,7 @@
     return n + (n === 1 ? ' project' : ' projects');
   }
   // Video posters are first-frame stills saved by tools/fetch-posters.js; Drive's own thumbnail is the fallback.
-  function posterFor(p) { return p.type === 'video' ? 'assets/posters/' + encodeURIComponent(p.drive) + '.jpg' : p.src; }
+  function posterFor(p) { return p.drive ? 'assets/posters/' + encodeURIComponent(p.drive) + '.jpg' : p.src; }
   function driveThumb(p) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.drive) + '&sz=w720'; }
 
   /* ---------- router ---------- */
@@ -427,6 +427,7 @@
       '</section>';
   }
 
+  var SHOW = 12;    // items a Work section shows before "Show all"
   function sectionHtml(c) {
     var t = ui(), items = projectsIn(c.id);
     var ratio = items.length ? items[0].ratio : c.ratio;
@@ -434,7 +435,8 @@
     var glyph = '<i aria-hidden="true" style="width:' + Math.round(rw * k) + 'px;height:' + Math.round(rh * k) + 'px"></i>';
     var body;
     if (items.length) {
-      body = items.map(itemHtml).join('');
+      body = items.map(function (p, i) { return i < SHOW ? itemHtml(p) : itemHtml(p).replace('class="item"', 'class="item" hidden'); }).join('');
+      if (items.length > SHOW) body += '<button type="button" class="more" data-more>' + esc(t.showAll) + ' <sup>' + items.length + '</sup></button>';
     } else {
       var ghosts = ratio === '16:9' ? 2 : 3, g = '';
       for (var i = 0; i < ghosts; i++) g += '<div class="item item--ghost" aria-hidden="true"><div class="item__media ' + rc(ratio) + '"></div></div>';
@@ -453,12 +455,13 @@
 
   function itemHtml(p) {
     var t = ui(), d = p[lang];
-    var isVideo = p.type === 'video';
+    var isVideo = p.type === 'video' || p.type === 'carousel';
     return '' +
       '<button type="button" class="item" data-project="' + esc(p.id) + '" data-cursor="' + esc(isVideo ? t.play : t.view) + '">' +
         '<span class="item__media ' + rc(p.ratio) + '">' +
           '<img src="' + esc(posterFor(p)) + '" alt="" loading="lazy" decoding="async">' +
           (isVideo ? '<span class="item__play" aria-hidden="true"></span>' : '') +
+          (p.slides ? '<span class="item__slides" aria-label="' + esc(p.slides.length + ' ' + t.slides) + '"><i aria-hidden="true"></i><bdi dir="ltr">1/' + p.slides.length + '</bdi></span>' : '') +
         '</span>' +
         '<span>' +
           '<span class="item__title" style="display:block">' + esc(d.title) + '</span>' +
@@ -624,6 +627,16 @@
       cursor.classList.remove('is-label');
       box.innerHTML = cats.map(sectionHtml).join('');
       bindItems(box);
+      $$('[data-more]', box).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var rest = $$('.item[hidden]', btn.parentNode);
+          rest.forEach(function (el) { el.hidden = false; });
+          btn.parentNode.removeChild(btn);
+          if (motion) G.from(rest.slice(0, 12), { y: 24, autoAlpha: 0, duration: M.base, ease: M.out, stagger: .04, clearProps: 'all' });
+          if (ST) ST.refresh();
+          if (lenis) lenis.resize();
+        });
+      });
       setFilterState(animate);
       revealItems(box);
       if (ST) ST.refresh();
@@ -651,7 +664,7 @@
 
   /* ---------- binding ---------- */
   function bindView() {
-    $$('.filters button', view).forEach(function (b) {
+    $$('.filters button[data-filter]', view).forEach(function (b) {
       b.addEventListener('click', function () {
         var f = b.getAttribute('data-filter');
         var h = f === 'all' ? '#/work' : '#/work/' + f;
@@ -686,7 +699,7 @@
     $$('.item[data-project] .item__media img', ctx).forEach(function (img) {
       var p = projectById(img.closest('.item').getAttribute('data-project'));
       img.addEventListener('error', function onErr() {
-        if (p && p.type === 'video' && img.src.indexOf('drive.google.com') === -1) { img.src = driveThumb(p); return; }
+        if (p && p.drive && img.src.indexOf('drive.google.com') === -1) { img.src = driveThumb(p); return; }
         img.removeEventListener('error', onErr);
         img.style.visibility = 'hidden';
       });
@@ -1136,13 +1149,17 @@
     // Video: the poster shows at once with a loading line; the player is added after the opening move, so the
     // two never fight for the main thread. A self-hosted file (p.mp4) plays in a native <video>; otherwise
     // Google Drive's player is used, with a way out to Drive if it has not started after a few seconds.
-    var media = p.type === 'video'
-      ? '<div class="frame ' + rc(p.ratio) + ' is-loading"><img class="frame__poster" src="' + esc(posterFor(p)) + '" alt="" aria-hidden="true">' +
-          '<span class="frame__load" aria-hidden="true"></span>' +
-          '<a class="frame__out" href="https://drive.google.com/file/d/' + encodeURIComponent(p.drive) + '/view" target="_blank" rel="noopener">' + esc(t.openDrive) + ' ↗</a></div>'
+    var media = p.drive ? driveFrame(p, p.drive, t)
       : '<div class="frame ' + rc(p.ratio) + '"><img src="' + esc(p.src) + '" alt="' + esc(d.title) + '"></div>';
+    if (p.slides) media = '<div class="slides">' + media +
+      '<div class="slides__nav">' +
+        '<button type="button" class="slides__btn slides__btn--prev" aria-label="' + esc(t.prev) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
+        '<span class="slides__count" aria-live="polite"><bdi dir="ltr"><span id="slideIdx">1</span> / ' + p.slides.length + '</bdi></span>' +
+        '<button type="button" class="slides__btn" aria-label="' + esc(t.next) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
+      '</div></div>';
     $('#viewerMedia').innerHTML = media;
-    if (p.type === 'video') mountPlayer(p, d, motion ? M.long * 1000 : 0);
+    if (p.drive) mountPlayer(p, p.drive, d, motion ? M.long * 1000 : 0);
+    if (p.slides) bindSlides(p, d, t);
     $('#viewerTitle').textContent = d.title;
     var fact = function (k, v, pending) { return '<div><dt>' + esc(k) + '</dt><dd' + (pending ? ' class="is-pending"' : '') + '>' + v + '</dd></div>'; };
     $('#viewerFacts').innerHTML =
@@ -1161,14 +1178,47 @@
     $('#viewerClose').focus();
   }
 
+  // One Drive file in the viewer: its poster at once, a loading line, a way out to Drive if it stalls.
+  function driveFrame(p, id, t) {
+    return '<div class="frame ' + rc(p.ratio) + ' is-loading"><img class="frame__poster" src="assets/posters/' + encodeURIComponent(id) + '.jpg" alt="" aria-hidden="true">' +
+      '<span class="frame__load" aria-hidden="true"></span>' +
+      '<a class="frame__out" href="https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view" target="_blank" rel="noopener">' + esc(t.openDrive) + ' ↗</a></div>';
+  }
+
+  // Carousel: one slide at a time; arrows, swipe and the arrow keys move between slides.
+  function bindSlides(p, d, t) {
+    var i = 0, n = p.slides.length, box = $('#viewerMedia .slides');
+    var rtl = root.dir === 'rtl';
+    var go = function (k) {
+      k = (k + n) % n;
+      if (k === i) return;
+      i = k;
+      var old = $('.frame', box);
+      var tmp = document.createElement('div'); tmp.innerHTML = driveFrame(p, p.slides[i], t);
+      box.replaceChild(tmp.firstChild, old);
+      $('#slideIdx').textContent = String(i + 1);
+      mountPlayer(p, p.slides[i], d, 0);
+    };
+    $('.slides__btn--prev', box).addEventListener('click', function () { go(i - 1); });
+    $$('.slides__btn', box)[1].addEventListener('click', function () { go(i + 1); });
+    var x0 = null;
+    box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (x0 == null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) go(i + ((dx < 0) !== rtl ? 1 : -1));
+    });
+    viewer._slide = function (dir) { go(i + (rtl ? -dir : dir)); };
+  }
+
   var playerTimer = null, slowTimer = null;
-  function mountPlayer(p, d, delay) {
+  function mountPlayer(p, driveId, d, delay) {
     clearTimeout(playerTimer); clearTimeout(slowTimer);
     playerTimer = setTimeout(function () {
       var frame = $('#viewerMedia .frame');
       if (!frame || viewer.hidden) return;
       var el;
-      if (p.mp4) {
+      if (p.mp4 && driveId === p.drive) {
         el = document.createElement('video');
         el.src = p.mp4; el.poster = posterFor(p);
         el.controls = true; el.playsInline = true; el.autoplay = true; el.preload = 'auto';
@@ -1177,7 +1227,7 @@
         el.addEventListener('loadeddata', function () { frame.classList.add('is-ready'); }, { once: true });
       } else {
         el = document.createElement('iframe');
-        el.src = 'https://drive.google.com/file/d/' + encodeURIComponent(p.drive) + '/preview';
+        el.src = 'https://drive.google.com/file/d/' + encodeURIComponent(driveId) + '/preview';
         el.title = d.title;
         el.allow = 'autoplay; fullscreen';
         el.allowFullscreen = true;
@@ -1192,6 +1242,7 @@
   function closeViewer(instant) {
     clearTimeout(playerTimer); clearTimeout(slowTimer);
     var done = function () {
+      viewer._slide = null;
       viewer.hidden = true;
       $('#viewerMedia').innerHTML = '';
       if (lenis) lenis.start();
@@ -1206,7 +1257,13 @@
   document.addEventListener('keydown', function (e) {
     if (viewer.hidden) return;
     if (e.key === 'Escape') closeViewer();
-    if (e.key === 'Tab') { e.preventDefault(); $('#viewerClose').focus(); }
+    if (viewer._slide && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) viewer._slide(e.key === 'ArrowRight' ? 1 : -1);
+    if (e.key === 'Tab') {
+      var f = $$('#viewer button, #viewer a[href]').filter(function (el) { return el.offsetParent !== null; });
+      var k = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
   });
 
   /* ---------- header, language ---------- */

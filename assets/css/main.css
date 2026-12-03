@@ -619,7 +619,7 @@ html[lang="ar"] .company__cat-title { font-weight: 600; line-height: 1.35; }
 
 /* =====================================================================
    Dark mode: follows the device (prefers-color-scheme) unless the visitor picks one with the header button.
-   Deep green-black (never pure #000), flat like the light theme: one deep teal for the hero and footer.
+   Deep green-black (never pure #000) with soft teal glows and a glossy header (the owner's choice, kept on purpose).
    ===================================================================== */
 .theme-btn { display: grid; place-items: center; width: 32px; height: 32px; color: inherit; }
 .theme-btn i {
@@ -646,31 +646,63 @@ html[data-theme="dark"] {
   --halftone: #3FD9B0;
   color-scheme: dark;
 }
-html[data-theme="dark"] body { background: var(--stone); }
-/* sections sit on the page colour */
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(1100px 680px at 88% -8%, rgba(0, 170, 131, .16), transparent 62%),
+    radial-gradient(900px 620px at -12% 108%, rgba(0, 170, 131, .10), transparent 60%),
+    linear-gradient(180deg, #0D1412 0%, #0A0F0D 100%) fixed;
+  background-attachment: fixed;
+}
+/* sections let the page gradient through */
 html[data-theme="dark"] .about,
 html[data-theme="dark"] .clients-show,
 html[data-theme="dark"] .circle { background: transparent; }
 
-/* header: solid page colour once scrolled, transparent over the hero */
-html[data-theme="dark"] .site-header { background: var(--stone); }
-html[data-theme="dark"] .site-header.on-hero, html[data-theme="dark"].menu-open .site-header { background: transparent; }
+/* glossy header */
+html[data-theme="dark"] .site-header { background: rgba(12, 18, 16, .66); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3); }
+html[data-theme="dark"] .site-header.on-hero, html[data-theme="dark"].menu-open .site-header { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
-/* hero and footer: one flat deep teal (the brand teal at night), no glow behind the portrait */
-html[data-theme="dark"] .hero { background: #0B3D31; }
+/* hero: dark with a teal glow behind the portrait and a soft sheen */
+html[data-theme="dark"] .hero {
+  background:
+    radial-gradient(52% 62% at 70% 66%, rgba(0, 170, 131, .42) 0%, rgba(0, 170, 131, .12) 45%, rgba(0, 170, 131, 0) 72%),
+    radial-gradient(40% 50% at 8% 0%, rgba(63, 217, 176, .10), transparent 70%),
+    linear-gradient(180deg, #0F1B18 0%, #0A110F 100%);
+}
+html[data-theme="dark"][dir="rtl"] .hero {
+  background:
+    radial-gradient(52% 62% at 30% 66%, rgba(0, 170, 131, .42) 0%, rgba(0, 170, 131, .12) 45%, rgba(0, 170, 131, 0) 72%),
+    radial-gradient(40% 50% at 92% 0%, rgba(63, 217, 176, .10), transparent 70%),
+    linear-gradient(180deg, #0F1B18 0%, #0A110F 100%);
+}
+html[data-theme="dark"] .hero::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, .06) 0%, rgba(255, 255, 255, 0) 38%);
+}
 html[data-theme="dark"] .hero__name { color: var(--ink); }
 html[data-theme="dark"][lang="ar"] .sig { color: var(--teal-ink); }
-html[data-theme="dark"] .about__plate { background: var(--teal); }
+html[data-theme="dark"] .about__plate {
+  background: radial-gradient(80% 70% at 50% 75%, #13C99A 0%, #00AA83 45%, #007A5E 100%);
+}
 
 /* curtain, menu, footer */
-html[data-theme="dark"] .curtain { color: #0B1311; background: var(--teal); }
-html[data-theme="dark"] .menu { background: #0B110F; }
-html[data-theme="dark"] .foot { background: #0B3D31; color: var(--ink); }
+html[data-theme="dark"] .curtain { color: #0B1311; background: linear-gradient(160deg, #13C99A 0%, #00AA83 50%, #00785C 100%); }
+html[data-theme="dark"] .menu {
+  background:
+    radial-gradient(70% 60% at 50% 40%, rgba(0, 170, 131, .16), transparent 70%),
+    #0B110F;
+}
+html[data-theme="dark"] .foot {
+  background:
+    radial-gradient(60% 90% at 50% 120%, rgba(0, 170, 131, .45), transparent 70%),
+    linear-gradient(180deg, #0F1B18 0%, #0A110F 100%);
+  color: var(--ink);
+}
 html[data-theme="dark"] .foot__name { color: var(--teal-ink); }
 html[data-theme="dark"] .foot__track .star { color: var(--ink); }
 
 /* strips and logos: one light ink colour, teal on hover */
-html[data-theme="dark"] .co-strip { background: var(--stone-2); }
+html[data-theme="dark"] .co-strip { background: rgba(255, 255, 255, .03); }
 html[data-theme="dark"] .co-chip__mark.has-logo img { opacity: 0 !important; }
 html[data-theme="dark"] .co-chip__mark .logo-mask, html[data-theme="dark"] .company__mark .logo-mask { display: block; }
 html[data-theme="dark"] .co-chip__mark.has-logo { color: var(--ink); }
@@ -945,3 +977,27 @@ html[dir="rtl"] .frame__load { transform-origin: right; }
 
 /* Arabic text: an English term inside a sentence never breaks across two lines (it would read out of order). */
 html[lang="ar"] p bdi, html[lang="ar"] li bdi { white-space: nowrap; }
+
+/* Carousel posts: a slide count on the card; in the viewer one slide at a time with arrows under it. */
+.item__slides { position: absolute; top: 10px; inset-inline-end: 10px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 8px; background: rgba(12, 18, 16, .72); color: #ECEAE3; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.item__slides i { width: 10px; height: 10px; border: 1.5px solid currentColor; box-shadow: 3px -3px 0 -1.5px currentColor; }
+.slides { display: grid; justify-items: center; gap: 14px; width: 100%; }
+.slides__nav { display: flex; align-items: center; gap: 18px; }
+.slides__btn { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--ink); }
+.slides__btn svg { width: 20px; height: 20px; }
+.slides__btn--prev svg { transform: scaleX(-1); }
+html[dir="rtl"] .slides__btn svg { transform: scaleX(-1); }
+html[dir="rtl"] .slides__btn--prev svg { transform: none; }
+.slides__btn:hover { background: var(--ink); color: var(--stone); border-color: var(--ink); }
+.slides__count { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 4ch; text-align: center; }
+.viewer__media .slides .frame.r-4x5 { height: min(calc(100svh - 2 * var(--pad) - 62px), 82vw); }
+
+/* Work page: long sections show 12 pieces, then a button for the rest. */
+.item[hidden] { display: none; }
+.more { grid-column: 1 / -1; justify-self: center; margin-top: 12px; padding: 14px 26px; border: 1px solid var(--line); font-weight: 600; }
+.more sup { color: var(--teal-ink); }
+.more:hover { background: var(--ink); color: var(--stone); border-color: var(--ink); }
+@media (max-width: 860px) {
+  .viewer__media .slides .frame.r-4x5 { width: min(100%, calc((100svh - 2 * var(--pad) - 52px - 62px) * 4 / 5)); height: auto; }
+}
