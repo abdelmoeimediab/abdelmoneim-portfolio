@@ -1144,11 +1144,47 @@
 
   /* ---------- viewer ---------- */
   var lastFocus = null;
+  var viewerList = [], viewerIdx = 0, viewerPushed = false;
+
+  /* The viewer is a step in the browser history: the phone's back swipe or the browser's Back button closes it
+     and leaves the visitor where they were, instead of leaving the page. Prev / next walk the list it was opened from. */
   function openViewer(id, from) {
     var p = projectById(id);
     if (!p) return;
-    var t = ui(), d = p[lang];
     lastFocus = from || document.activeElement;
+    var box = from && from.closest ? from.closest('.grid, .reel__track') : null;
+    viewerList = box ? $$('[data-project]', box).map(function (el) { return el.getAttribute('data-project'); }) : [id];
+    viewerIdx = Math.max(0, viewerList.indexOf(id));
+    fillViewer(p);
+    viewer.hidden = false;
+    cursor.classList.remove('is-label');
+    if (lenis) lenis.stop();
+    document.body.style.overflow = 'hidden';
+    if (!viewerPushed) { history.pushState({ viewer: id }, '', location.href); viewerPushed = true; }
+    if (motion) {
+      G.fromTo(viewer, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: M.long, ease: M.move, clearProps: 'clipPath' });
+      G.from('.viewer__info > *, .viewer__bar', { y: 24, autoAlpha: 0, duration: M.long, stagger: .06, ease: M.out, delay: .4, clearProps: 'all' });
+    }
+    $('#viewerBack').focus();
+  }
+
+  // Next / previous piece in the same list: the media and details cross-fade, the viewer stays open.
+  function stepViewer(dir) {
+    if (viewerList.length < 2) return;
+    viewerIdx = (viewerIdx + dir + viewerList.length) % viewerList.length;
+    var p = projectById(viewerList[viewerIdx]);
+    if (!p) return;
+    var parts = '#viewerMedia, .viewer__info';
+    if (motion) G.to(parts, { autoAlpha: 0, duration: M.fast, ease: M.exit, onComplete: function () {
+      fillViewer(p, true);
+      G.to(parts, { autoAlpha: 1, duration: M.short, ease: M.ui, clearProps: 'opacity,visibility' });
+    } });
+    else fillViewer(p, true);
+  }
+
+  function fillViewer(p, quick) {
+    var t = ui(), d = p[lang];
+    viewer._slide = null;
     // Video: the poster shows at once with a loading line; the player is added after the opening move, so the
     // two never fight for the main thread. A self-hosted file (p.mp4) plays in a native <video>; otherwise
     // Google Drive's player is used, with a way out to Drive if it has not started after a few seconds.
@@ -1161,7 +1197,7 @@
         '<button type="button" class="slides__btn" aria-label="' + esc(t.next) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
       '</div></div>';
     $('#viewerMedia').innerHTML = media;
-    if (p.drive) mountPlayer(p, p.drive, d, motion ? M.long * 1000 : 0);
+    if (p.drive) mountPlayer(p, p.drive, d, motion && !quick ? M.long * 1000 : 0);
     if (p.slides) bindSlides(p, d, t);
     $('#viewerTitle').textContent = d.title;
     var fact = function (k, v, pending) { return '<div><dt>' + esc(k) + '</dt><dd' + (pending ? ' class="is-pending"' : '') + '>' + v + '</dd></div>'; };
@@ -1170,16 +1206,22 @@
       fact(t.role, esc(d.role)) +
       fact(t.decision, d.decision ? esc(d.decision) : esc(t.toAdd), !d.decision);
     $('#viewerClose').textContent = t.close;
-    viewer.hidden = false;
-    cursor.classList.remove('is-label');
-    if (lenis) lenis.stop();
-    document.body.style.overflow = 'hidden';
-    if (motion) {
-      G.fromTo(viewer, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: M.long, ease: M.move, clearProps: 'clipPath' });
-      G.from('.viewer__info > *', { y: 24, autoAlpha: 0, duration: M.long, stagger: .06, ease: M.out, delay: .4, clearProps: 'all' });
-    }
-    $('#viewerClose').focus();
+    $('#viewerBack span').textContent = t.backShort;
+    $('#viewerBack').setAttribute('aria-label', t.backShort);
+    var many = viewerList.length > 1;
+    $('#viewerPager').hidden = !many;
+    if (many) $('#viewerPos').innerHTML = '<bdi dir="ltr">' + (viewerIdx + 1) + ' / ' + viewerList.length + '</bdi>';
+    $('#viewerPrev').setAttribute('aria-label', t.prevWork);
+    $('#viewerNext').setAttribute('aria-label', t.nextWork);
   }
+
+  // Close through history when the viewer added a step, so Back, the close button and Escape all behave the same.
+  function requestClose() {
+    if (viewerPushed) history.back(); else closeViewer();
+  }
+  window.addEventListener('popstate', function () {
+    if (viewerPushed && !viewer.hidden) { viewerPushed = false; closeViewer(); }
+  });
 
   // One Drive file in the viewer: its poster at once, a loading line, a way out to Drive if it stalls.
   function driveFrame(p, id, t) {
@@ -1244,6 +1286,7 @@
 
   function closeViewer(instant) {
     clearTimeout(playerTimer); clearTimeout(slowTimer);
+    if (instant) viewerPushed = false;   // a route change took over; the extra history step is left as is
     var done = function () {
       viewer._slide = null;
       viewer.hidden = true;
@@ -1256,11 +1299,18 @@
     else done();
   }
 
-  document.getElementById('viewerClose').addEventListener('click', function () { closeViewer(); });
+  document.getElementById('viewerClose').addEventListener('click', requestClose);
+  document.getElementById('viewerBack').addEventListener('click', requestClose);
+  document.getElementById('viewerPrev').addEventListener('click', function () { stepViewer(root.dir === 'rtl' ? 1 : -1); });
+  document.getElementById('viewerNext').addEventListener('click', function () { stepViewer(root.dir === 'rtl' ? -1 : 1); });
   document.addEventListener('keydown', function (e) {
     if (viewer.hidden) return;
-    if (e.key === 'Escape') closeViewer();
-    if (viewer._slide && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) viewer._slide(e.key === 'ArrowRight' ? 1 : -1);
+    if (e.key === 'Escape') requestClose();
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      var right = e.key === 'ArrowRight';
+      if (viewer._slide) viewer._slide(right ? 1 : -1);          // a carousel: arrows move its slides
+      else stepViewer((right ? 1 : -1) * (root.dir === 'rtl' ? -1 : 1));
+    }
     if (e.key === 'Tab') {
       var f = $$('#viewer button, #viewer a[href]').filter(function (el) { return el.offsetParent !== null; });
       var k = f.indexOf(document.activeElement);

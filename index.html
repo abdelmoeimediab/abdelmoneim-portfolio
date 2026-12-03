@@ -78,6 +78,14 @@
 
   <!-- Project viewer -->
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" hidden>
+    <div class="viewer__bar">
+      <button type="button" class="viewer__back" id="viewerBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span></span></button>
+      <div class="viewer__pager" id="viewerPager">
+        <button type="button" class="viewer__step viewer__step--prev" id="viewerPrev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <span class="viewer__pos" id="viewerPos"></span>
+        <button type="button" class="viewer__step" id="viewerNext"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      </div>
+    </div>
     <div class="viewer__media" id="viewerMedia" data-lenis-prevent></div>
     <aside class="viewer__info">
       <h2 class="viewer__title" id="viewerTitle"></h2>

@@ -1001,3 +1001,38 @@ html[dir="rtl"] .slides__btn--prev svg { transform: none; }
 @media (max-width: 860px) {
   .viewer__media .slides .frame.r-4x5 { width: min(100%, calc((100svh - 2 * var(--pad) - 52px - 62px) * 4 / 5)); height: auto; }
 }
+
+/* Viewer bar: Back (closes, same as the phone's back swipe) and previous / next piece of the same list. */
+.viewer__media { grid-column: 1; grid-row: 1; }
+.viewer__info { grid-column: 2; grid-row: 1; }
+.viewer__bar { grid-column: 1; grid-row: 1; align-self: start; z-index: 3; display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; padding: 14px var(--pad) 0; pointer-events: none; }
+.viewer__bar > * { pointer-events: auto; }
+.viewer__back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; background: var(--stone); color: var(--ink);
+  font-weight: 600; font-size: 15px; transition: background-color var(--dur-fast), color var(--dur-fast); }
+.viewer__back svg { width: 20px; height: 20px; transform: scaleX(-1); }
+html[dir="rtl"] .viewer__back svg { transform: none; }
+.viewer__back:hover { background: var(--ink); color: var(--stone); }
+.viewer__pager { display: flex; align-items: center; gap: 6px; background: var(--stone); padding: 2px; }
+.viewer__pager[hidden] { display: none; }
+.viewer__step { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); transition: background-color var(--dur-fast), color var(--dur-fast); }
+.viewer__step svg { width: 20px; height: 20px; }
+.viewer__step--prev svg { transform: scaleX(-1); }
+html[dir="rtl"] .viewer__step svg { transform: scaleX(-1); }
+html[dir="rtl"] .viewer__step--prev svg { transform: none; }
+.viewer__step:hover { background: var(--ink); color: var(--stone); }
+.viewer__pos { min-width: 7ch; text-align: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.viewer__back:active, .viewer__step:active { scale: .97; }
+/* room for the bar above the picture */
+@media (min-width: 861px) {
+  .viewer__media { padding-top: calc(var(--pad) + 48px); }
+  .viewer__media .frame { max-height: calc(100svh - 2 * var(--pad) - 48px); }
+  .viewer__media .frame.r-9x16 { height: calc(100svh - 2 * var(--pad) - 48px); }
+}
+@media (max-width: 860px) {
+  .viewer__info { grid-column: 1; grid-row: 2; }
+  .viewer__bar { position: sticky; top: 0; padding: 10px var(--pad); }
+  .viewer__close { display: none; }      /* Back in the bar does this on phones */
+  .viewer__media { padding-top: var(--pad); }
+  .viewer__media .frame.r-9x16 { width: min(100%, calc((100svh - 2 * var(--pad) - 64px) * 9 / 16)); }
+}

@@ -237,7 +237,7 @@ window.SITE = {
   ],
 
   // Projects shown in the curved carousel at the top of the Work page (ids from `projects`).
-  featured: ['social-01', 'ag-reel-01', 'social-02', 'ag-reel-05', 'social-03', 'ag-reel-09', 'social-04', 'ag-reel-14'],
+  featured: ['an-carousel-01', 'ag-reel-01', 'an-post-01', 'owl-reel-01', 'an-carousel-02', 'ag-reel-05', 'essec-reel-01', 'an-reel-01'],
 
   /* About info list (home). type: 'text' | 'count' (animated number) | 'clock' (live Cairo time).
      PLACEHOLDERS to confirm with the owner: services wording, availability, and the fun fact. */
@@ -282,19 +282,6 @@ window.SITE = {
         en: { title: 'Reel ' + n, role: 'Editing and motion graphics', decision: null },
         ar: { title: 'ريلز ' + n, role: 'مونتاج وموشن جرافيك', decision: null }
       };
-    });
-    var social = [
-      { file: 'social-01', en: 'Life is commitment', ar: 'الحياة التزام' },
-      { file: 'social-02', en: 'Mastery and discipline', ar: 'السيادة والانضباط' },
-      { file: 'social-03', en: 'Ambition and speed', ar: 'الطموح والسرعة' },
-      { file: 'social-04', en: 'Action and hope', ar: 'العمل والأمل' }
-    ];
-    social.forEach(function (s) {
-      list.push({
-        id: s.file, category: 'social', type: 'image', src: 'assets/work/' + s.file + '.webp', ratio: '1:1', client: null,
-        en: { title: s.en, role: 'Arabic typography and layout', decision: null },
-        ar: { title: s.ar, role: 'تايبوجرافي عربي وتنسيق', decision: null }
-      });
     });
 
     /* Client work on Google Drive (Nov 2026 batch). Posters: assets/posters/<driveId>.jpg (node tools/fetch-posters.js).
@@ -606,6 +593,7 @@ window.SITE = {
       viewAll: 'View all',
       openDrive: 'Open in Google Drive',
       slides: 'slides', showAll: 'Show all',
+      backShort: 'Back', prevWork: 'Previous piece', nextWork: 'Next piece',
       drag: 'Drag', prev: 'Previous', next: 'Next',
       contactTitle: 'Let’s make something people stop for.',
       contactIntro: 'For projects, roles and collaborations.',
@@ -673,6 +661,7 @@ window.SITE = {
       viewAll: 'شوف الكل',
       openDrive: 'افتحه على جوجل درايف',
       slides: 'سلايدات', showAll: 'شوف الكل',
+      backShort: 'رجوع', prevWork: 'الشغل اللي قبله', nextWork: 'الشغل اللي بعده',
       drag: 'اسحب', prev: 'السابق', next: 'التالي',
       contactTitle: 'يلا نعمل حاجة توقّف اللي بيتفرج.',
       contactIntro: 'للمشاريع والوظائف والتعاون.',
