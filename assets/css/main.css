@@ -1045,3 +1045,36 @@ html[lang="ar"] .co-chip__mark:not(.has-logo) { font-family: 'Alexandria', sans-
   .co-chip__mark:not(.has-logo) { font-size: 1.45vw; min-height: 4.4vw; }
   html[lang="ar"] .co-chip__mark:not(.has-logo) { font-size: 1.35vw; }
 }
+
+/* Carousel in the viewer: Instagram-style bars over the top of the picture, small arrows on its sides. */
+.slides { position: relative; display: block; width: auto; }
+.slides__nav { display: none; }
+.slides__bars { position: absolute; top: 10px; inset-inline: 10px; z-index: 3; display: flex; gap: 4px; pointer-events: none; }
+.slides__bars i { flex: 1; height: 3px; background: rgba(255, 255, 255, .38); transition: background-color var(--dur-fast); }
+.slides__bars i.is-on { background: #fff; }
+.slides__btn { position: absolute; top: 50%; z-index: 3; width: 40px; height: 40px; margin-top: -20px; border: 0; border-radius: 50%;
+  background: rgba(12, 18, 16, .55); color: #fff; }
+.slides__btn--prev { inset-inline-start: 10px; }
+.slides__btn--next { inset-inline-end: 10px; }
+.slides__btn:hover { background: rgba(12, 18, 16, .8); color: #fff; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Viewer: one exit. Back in the bar (and the phone's back gesture) closes it; the old Close link is gone. */
+.viewer__close { display: none; }
+
+/* Work: a small client label over each client's group of pieces */
+.grid__group { grid-column: 1 / -1; margin-top: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  font-size: 13px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+html[lang="ar"] .grid__group { letter-spacing: 0; text-transform: none; }
+.grid__group:first-child { margin-top: 0; }
+.grid__group[hidden] { display: none; }
+
+/* Experience: the toggle only exists on phones; on wider screens every list stays open */
+.job__more { display: none; }
+@media (max-width: 860px) {
+  .job__more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-weight: 600; font-size: 15px; color: var(--teal-ink); }
+  .job:not(.is-open) .job__points { display: none; }
+}
+@media (min-width: 1600px) {
+  .grid__group { font-size: .9vw; }
+}

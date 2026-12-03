@@ -437,7 +437,7 @@
     $$('[data-more]', box).forEach(function (btn) {
       btn.addEventListener('click', function () {
         var rest = $$('.item[hidden]', btn.parentNode);
-        rest.forEach(function (el) { el.hidden = false; });
+        $$('[hidden]', btn.parentNode).forEach(function (el) { el.hidden = false; });
         btn.parentNode.removeChild(btn);
         if (motion) G.from(rest.slice(0, 12), { y: 24, autoAlpha: 0, duration: M.base, ease: M.out, stagger: .04, clearProps: 'all' });
         if (ST) ST.refresh();
@@ -452,7 +452,23 @@
     var glyph = '<i aria-hidden="true" style="width:' + Math.round(rw * k) + 'px;height:' + Math.round(rh * k) + 'px"></i>';
     var body;
     if (items.length) {
-      body = items.map(function (p, i) { return i < SHOW ? itemHtml(p) : itemHtml(p).replace('class="item"', 'class="item" hidden'); }).join('');
+      // several clients in one section: keep each client's pieces together, in the clients' own order
+      var order = (S.companies || []).map(function (co) { return co.id; });
+      var clients = items.reduce(function (a, p) { if (a.indexOf(p.client) === -1) a.push(p.client); return a; }, []);
+      var grouped = clients.length > 1;
+      if (grouped) items = items.slice().sort(function (a, b) {
+        var x = order.indexOf(a.client), y = order.indexOf(b.client);
+        return (x === -1 ? 999 : x) - (y === -1 ? 999 : y);
+      });
+      var last = null;
+      body = items.map(function (p, i) {
+        var hide = i >= SHOW, head = '';
+        if (grouped && p.client !== last) {
+          last = p.client;
+          head = '<p class="grid__group"' + (hide ? ' hidden' : '') + '>' + clientName(clientById(p.client)) + '</p>';
+        }
+        return head + (hide ? itemHtml(p).replace('class="item"', 'class="item" hidden') : itemHtml(p));
+      }).join('');
       if (items.length > SHOW) body += '<button type="button" class="more" data-more>' + esc(t.showAll) + ' <sup>' + items.length + '</sup></button>';
     } else {
       var ghosts = ratio === '16:9' ? 2 : 3, g = '';
@@ -501,7 +517,8 @@
             '<p class="job__company">' + company + '</p>' +
             (d.summary ? '<p class="job__summary">' + d.summary + '</p>' : '') +
             (pts.length ? '<ul class="job__points' + (pts.every(function (x) { return x.length < 60; }) ? ' job__points--tags' : '') + '">' +
-              pts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : '') +
+              pts.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+              '<button type="button" class="job__more" aria-expanded="false">' + esc(t.moreDetails) + '</button>' : '') +
           '</div>' +
           '<p class="job__place">' + (j.place ? esc(j.place[lang]) : '') + '</p>' +
         '</article>';
@@ -680,6 +697,7 @@
       });
     });
     if (current.name === 'work') { bindWork(); if (motion) workMotion(); updateWork(false); }
+    if (current.name === 'experience') bindJobs();
     if (current.name === 'home') {
       bindHome();
       buildPeers();
@@ -1106,6 +1124,21 @@
     cleanups.push(function () { tw.kill(); reel.classList.remove('is-pinned'); });
   }
 
+  function bindJobs() {
+    var t = ui();
+    $$('.job__more', view).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var job = b.closest('.job'), open = !job.classList.contains('is-open');
+        job.classList.toggle('is-open', open);
+        b.setAttribute('aria-expanded', String(open));
+        b.textContent = open ? t.lessDetails : t.moreDetails;
+        if (open && motion) G.from($('.job__points', job).children, { y: 10, autoAlpha: 0, duration: M.short, ease: M.out, stagger: .04, clearProps: 'all' });
+        if (ST) ST.refresh();
+        if (lenis) lenis.resize();
+      });
+    });
+  }
+
   function experienceMotion() {
     var fill = $('.timeline__fill', view);
     if (fill) {
@@ -1198,11 +1231,11 @@
     var media = p.drive ? driveFrame(p, p.drive, t)
       : '<div class="frame ' + rc(p.ratio) + '"><img src="' + esc(p.src) + '" alt="' + esc(d.title) + '"></div>';
     if (p.slides) media = '<div class="slides">' + media +
-      '<div class="slides__nav">' +
-        '<button type="button" class="slides__btn slides__btn--prev" aria-label="' + esc(t.prev) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
-        '<span class="slides__count" aria-live="polite"><bdi dir="ltr"><span id="slideIdx">1</span> / ' + p.slides.length + '</bdi></span>' +
-        '<button type="button" class="slides__btn" aria-label="' + esc(t.next) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
-      '</div></div>';
+      '<div class="slides__bars" aria-hidden="true">' + p.slides.map(function (s, i) { return '<i' + (i ? '' : ' class="is-on"') + '></i>'; }).join('') + '</div>' +
+      '<button type="button" class="slides__btn slides__btn--prev" aria-label="' + esc(t.prevSlide) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
+      '<button type="button" class="slides__btn slides__btn--next" aria-label="' + esc(t.nextSlide) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
+      '<span class="sr-only" aria-live="polite" id="slideLive">' + esc(t.slideOf) + ' 1 / ' + p.slides.length + '</span>' +
+      '</div>';
     $('#viewerMedia').innerHTML = media;
     if (p.drive) mountPlayer(p, p.drive, d, motion && !quick ? M.long * 1000 : 0);
     if (p.slides) bindSlides(p, d, t);
@@ -1249,11 +1282,12 @@
       var old = $('.frame', box);
       var tmp = document.createElement('div'); tmp.innerHTML = driveFrame(p, p.slides[i], t);
       box.replaceChild(tmp.firstChild, old);
-      $('#slideIdx').textContent = String(i + 1);
+      $$('.slides__bars i', box).forEach(function (b, k) { b.classList.toggle('is-on', k <= i); });
+      $('#slideLive').textContent = t.slideOf + ' ' + (i + 1) + ' / ' + n;
       mountPlayer(p, p.slides[i], d, 0);
     };
     $('.slides__btn--prev', box).addEventListener('click', function () { go(i - 1); });
-    $$('.slides__btn', box)[1].addEventListener('click', function () { go(i + 1); });
+    $('.slides__btn--next', box).addEventListener('click', function () { go(i + 1); });
     var x0 = null;
     box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     box.addEventListener('touchend', function (e) {
