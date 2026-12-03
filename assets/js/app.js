@@ -1041,7 +1041,9 @@
   function fitWide(el, maxH) {
     if (!el) return;
     el.style.setProperty('--fit', '100px');
-    var avail = el.parentNode.clientWidth;
+    // the room inside the page margins (clientWidth includes the padding), so the word never runs off the screen
+    var cs = getComputedStyle(el.parentNode);
+    var avail = el.parentNode.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var natural = el.firstElementChild.offsetWidth;
     el.style.setProperty('--fit', Math.min(100 * avail / natural * .99, maxH) + 'px');
   }
