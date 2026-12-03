@@ -58,11 +58,15 @@ window.SITE = {
     { image: 'assets/circle/salma-mamdouh.webp', nameEn: 'Salma Mamdouh', nameAr: 'سلمى ممدوح', roleEn: 'Senior Marketing Specialist', roleAr: 'أخصائية تسويق أولى' },
     { image: 'assets/circle/mohamed-salah.webp', nameEn: 'Mohamed Salah', nameAr: 'محمد صلاح', roleEn: 'Art Director at TRIORA Agency', roleAr: 'مدير فني في <bdi dir="ltr">TRIORA Agency</bdi>' },
     { image: 'assets/circle/doha-abdel-magead.webp', nameEn: 'Doha Abdel Magead', nameAr: 'ضحى عبد المجيد', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' },
-    { image: 'assets/circle/ahmed-mo-said.webp', nameEn: 'Ahmed Mo. Said', nameAr: 'أحمد محمد سعيد', roleEn: 'Business Developer', roleAr: 'مطوّر أعمال' },
+    { image: 'assets/circle/tarek-bakr.webp', nameEn: 'Tarek Bakr', nameAr: 'طارق بكر', roleEn: 'Creative Lead & Senior Graphic Designer, MB Engineering Group', roleAr: 'القائد الإبداعي ومصمم جرافيك أول في <bdi dir="ltr">MB Engineering Group</bdi>' },
     { image: 'assets/circle/fatema-el-zhraa.webp', nameEn: 'Fatema El Zahraa', nameAr: 'فاطمة الزهراء', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' },
+    { image: 'assets/circle/makarios-essam.webp', nameEn: 'Makarios Essam', nameAr: 'مكاريوس عصام', roleEn: 'Senior Marketing Specialist, Ministry of Investment and Foreign Trade', roleAr: 'أخصائي تسويق أول في وزارة الاستثمار والتجارة الخارجية' },
     { image: 'assets/circle/hager-mohamed.webp', nameEn: 'Hager Mohamed', nameAr: 'هاجر محمد', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' },
+    { image: 'assets/circle/nour-tamer.webp', nameEn: 'Nour Tamer', nameAr: 'نور تامر', roleEn: 'Marketing Team Lead, MB Engineering Group', roleAr: 'قائد فريق التسويق في <bdi dir="ltr">MB Engineering Group</bdi>' },
     { image: 'assets/circle/habiba-abdalraheem.webp', nameEn: 'Habiba Abdalraheem', nameAr: 'حبيبة عبد الرحيم', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' },
+    { image: 'assets/circle/ahmed-mo-said.webp', nameEn: 'Ahmed Mo. Said', nameAr: 'أحمد محمد سعيد', roleEn: 'Business Developer', roleAr: 'مطوّر أعمال' },
     { image: 'assets/circle/shahd-ahmed.webp', nameEn: 'Shahd Ahmed', nameAr: 'شهد أحمد', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' },
+    { image: 'assets/circle/mohammed-gamal.webp', nameEn: 'Mohammed Gamal', nameAr: 'محمد جمال', roleEn: 'Operations Executive, Events & Activations', roleAr: 'مسؤول عمليات، الفعاليات والتفعيلات' },
     { image: 'assets/circle/heba.webp', nameEn: 'Heba', nameAr: 'هبه', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' }
   ],
 
