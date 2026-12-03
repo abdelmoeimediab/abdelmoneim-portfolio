@@ -70,6 +70,10 @@ window.SITE = {
     { image: 'assets/circle/heba.webp', nameEn: 'Heba', nameAr: 'هبه', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' }
   ],
 
+  /* Clients the owner works with right now (ids from `companies`). The About list counts these as "Current clients";
+     "Clients" counts every company in `companies`, so adding a company (with or without its logo) updates both numbers. */
+  currentClients: ['triora', 'mb-engineering', 'sha7en', 'mb-logistics', 'mb-industrial', 'mb-electrical', 'beta-electric'],
+
   /* Clients & industries (home strip) and the full-screen company view (#/client/<id>). Owner-approved copy.
      logo: full-colour logo on transparency; logoMono: the same in one ink colour (clients strip). null = name as wordmark.
      nameAr / aboutAr may contain <bdi dir="ltr"> for Latin brand names (HTML allowed).
@@ -230,11 +234,11 @@ window.SITE = {
   info: [
     { type: 'text', en: { k: 'Services', v: 'Graphic design, motion graphics, video and AI production' }, ar: { k: 'الخدمات', v: 'تصميم جرافيك، موشن جرافيك، فيديو وإنتاج بالذكاء الاصطناعي' } },
     { type: 'count', value: 4, suffix: '+', en: { k: 'Experience', v: 'years' }, ar: { k: 'الخبرة', v: 'سنين' } },
-    { type: 'count', value: 12, suffix: '', en: { k: 'Clients', v: 'brands and companies' }, ar: { k: 'العملاء', v: 'علامة وشركة' } },
+    { type: 'count', from: 'clients', suffix: '', en: { k: 'Clients', v: 'brands and companies' }, ar: { k: 'العملاء', v: 'علامة وشركة' } },
     { type: 'clock', en: { k: 'Based in', v: 'Cairo, Egypt' }, ar: { k: 'مقيم في', v: 'القاهرة، مصر' } },
     { type: 'text', en: { k: 'Availability', v: 'Open for new projects' }, ar: { k: 'التوفر', v: 'متاح لمشاريع جديدة' } },
     { type: 'certs', en: { k: 'Certifications', v: 'Google AI and more' }, ar: { k: 'الشهادات', v: '<bdi dir="ltr">Google AI</bdi> وغيرها' } },
-    { type: 'count', value: 250, suffix: 'K+', en: { k: 'Frames rendered', v: '' }, ar: { k: 'فريمات اتعملت', v: '' } }
+    { type: 'count', from: 'current', suffix: '', en: { k: 'Current clients', v: 'working together now' }, ar: { k: 'العملاء الحاليين', v: 'شغالين مع بعض دلوقتي' } }
   ],
 
 

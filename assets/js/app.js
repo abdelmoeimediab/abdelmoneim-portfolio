@@ -153,7 +153,10 @@
     var info = S.info.map(function (row) {
       var d = row[lang], v;
       if (row.type === 'count') {
-        v = '<span class="info__num"><bdi dir="ltr" data-count="' + row.value + '" data-suffix="' + esc(row.suffix) + '">' + row.value + esc(row.suffix) + '</bdi></span>' + (d.v ? ' ' + esc(d.v) : '');
+        // counts that follow the content: every company, or the ones the owner works with now
+        var n = row.from === 'clients' ? (S.companies || []).length
+          : row.from === 'current' ? (S.currentClients || []).filter(companyById).length : row.value;
+        v = '<span class="info__num"><bdi dir="ltr" data-count="' + n + '" data-suffix="' + esc(row.suffix) + '">' + n + esc(row.suffix) + '</bdi></span>' + (d.v ? ' ' + esc(d.v) : '');
       } else if (row.type === 'clock') {
         v = esc(d.v) + ' <bdi dir="ltr" class="info__clock js-clock">--:--</bdi>';
       } else if (row.type === 'certs') {
