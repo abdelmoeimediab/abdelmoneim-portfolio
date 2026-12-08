@@ -19,11 +19,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     if (fs.existsSync(file)) { console.log('skip', id); continue; }
     let ok = false;
     for (let attempt = 1; attempt <= 4 && !ok; attempt++) {
-      const res = await fetch('https://drive.google.com/thumbnail?id=' + id + '&sz=w720', { redirect: 'follow' });
+      const res = await fetch('https://drive.google.com/thumbnail?id=' + id + '&sz=w540', { redirect: 'follow' });
       const type = res.headers.get('content-type') || '';
       if (res.ok && type.startsWith('image/')) {
         fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
-        console.log('saved', id);
+        // Drive answers GIFs and PNGs in their own format (a GIF poster can be 20 MB): those must be re-saved as a
+        // 540px JPEG still before committing (first frame).
+        console.log('saved', id, type === 'image/jpeg' ? '' : '-> ' + type + ': convert to a 540px JPEG still before committing');
         ok = true;
       } else {
         console.log('retry', id, res.status);
