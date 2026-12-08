@@ -68,14 +68,15 @@
     return n + (n === 1 ? ' project' : ' projects');
   }
   // Video posters are first-frame stills saved by tools/fetch-posters.js; Drive's own thumbnail is the fallback.
-  function posterFor(p) { return p.drive ? 'assets/posters/' + encodeURIComponent(p.drive) + '.jpg' : p.src; }
+  function ytThumb(id) { return 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/hqdefault.jpg'; }
+  function posterFor(p) { if (p.youtube) return ytThumb(p.youtube); return p.drive ? 'assets/posters/' + encodeURIComponent(p.drive) + '.jpg' : p.src; }
   function driveThumb(p) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.drive) + '&sz=w720'; }
 
   /* ---------- router ---------- */
   function parse() {
     var h = (location.hash || '').replace(/^#\/?/, '').split('/');
     var name = h[0] || 'home';
-    if (['home', 'work', 'experience', 'contact', 'client'].indexOf(name) === -1) name = 'home';
+    if (['home', 'work', 'experience', 'contact', 'client', 'rig'].indexOf(name) === -1) name = 'home';
     if (name === 'client' && !(h[1] && companyById(h[1]))) name = 'home';
     var param = name === 'work' && h[1] && catById(h[1]) ? h[1] : name === 'client' ? h[1] : name === 'experience' && h[1] === 'certs' ? 'certs' : null;
     return { name: name, param: param };
@@ -94,7 +95,7 @@
   }
 
   // How deep a page sits: the curtain rises going deeper and drops going back.
-  function depth(r) { return r ? ({ home: 0, work: 1, experience: 1, contact: 1, client: 2 })[r.name] + (r.param ? .5 : 0) : 0; }
+  function depth(r) { return r ? ({ home: 0, work: 1, experience: 1, contact: 1, rig: 1, client: 2 })[r.name] + (r.param ? .5 : 0) : 0; }
 
   function transition(r) {
     if (busy) { show(r); enter(r); return; }
@@ -114,7 +115,7 @@
   function show(r) {
     runCleanups();
     current = r;
-    var html = r.name === 'work' ? workView() : r.name === 'experience' ? experienceView() : r.name === 'contact' ? contactView()
+    var html = r.name === 'work' ? workView() : r.name === 'experience' ? experienceView() : r.name === 'contact' ? contactView() : r.name === 'rig' ? rigView()
       : r.name === 'client' ? companyView(companyById(r.param)) : homeView();
     view.innerHTML = html;
     window.scrollTo(0, 0);
@@ -202,9 +203,304 @@
             '</div>' +
           '</div>' +
         '</section>' +
+        kitSection() +
+        freshSection() +
         clientsShowcase() +
         circleStrip() +
       '</div>';
+  }
+
+  /* Toolkit: two compact buttons (software, AI tools). Pressing one opens an orbit: the tools' icon tiles spin out
+     around a hub and settle in a circle with their names; the hub shows what the pointed-at tool is for. Pressing
+     again spins them back in. Tiles are flat two-letter marks in the site colours, not brand logos. */
+  function kitSection() {
+    var t = ui(), T = S.tools;
+    if (!T) return '';
+    var sets = [['apps', t.toolsApps, T.apps], ['ai', t.toolsAi, T.ai]];
+    var btn = function (x) {
+      return '<button class="kit__btn" type="button" data-kit="' + x[0] + '" aria-expanded="false" aria-controls="kitStage">' +
+          '<span class="kit__stack" aria-hidden="true">' + x[2].slice(0, 3).map(function (it) { return '<span class="kit__mini">' + esc(it.mark) + '</span>'; }).join('') + '</span>' +
+          '<span class="kit__btn-label">' + esc(x[1]) + '</span><span class="kit__btn-count">' + x[2].length + '</span>' +
+          '<span class="kit__btn-plus" aria-hidden="true"></span>' +
+        '</button>';
+    };
+    var orbit = function (x) {
+      return '<div class="kit__orbit" data-orbit="' + x[0] + '" hidden>' +
+          '<div class="kit__hub"><span class="kit__hub-k">' + esc(x[1]) + '</span><span class="kit__hub-v" aria-live="polite">' + esc(t.kitHint) + '</span></div>' +
+          '<ul class="kit__nodes" aria-label="' + esc(x[1]) + '">' + x[2].map(function (it) {
+            return '<li class="kit__node" tabindex="0" data-use="' + esc(it.use[lang]) + '"><span class="kit__tile kit__tile--' + x[0] + '" aria-hidden="true">' + esc(it.mark) + '</span><span class="kit__nm" dir="ltr">' + esc(it.name) + '</span></li>';
+          }).join('') + '</ul>' +
+        '</div>';
+    };
+    return '' +
+      '<section class="kit" id="kit" aria-labelledby="kitTitle">' +
+        '<div class="kit__head">' +
+          '<h2 class="kit__title" id="kitTitle" data-reveal>' + esc(t.kitTitle) + '</h2>' +
+          '<p class="kit__lead" data-reveal>' + t.kitLead + '</p>' +
+        '</div>' +
+        '<div class="kit__dock" data-reveal>' + sets.map(btn).join('') + '</div>' +
+        '<div class="kit__stage" id="kitStage">' + sets.map(orbit).join('') + '</div>' +
+      '</section>';
+  }
+
+  function bindKit() {
+    var stage = $('#kitStage', view);
+    if (!stage) return;
+    var btns = $$('.kit__btn', view), open = null, busy = false;
+    var R = function () { var w = stage.clientWidth; return Math.max(112, Math.min(250, w * .36)); };
+    var place = function (orb, f, spin) {
+      // f: 0 (gathered in the hub) .. 1 (on the circle); spin turns the whole ring as it opens
+      var nodes = $$('.kit__node', orb), n = nodes.length, r = R() * f;
+      nodes.forEach(function (el, i) {
+        var a = (-90 + i * 360 / n + spin * (1 - f)) * Math.PI / 180;
+        el.style.transform = 'translate(-50%, -50%) translate(' + (Math.cos(a) * r).toFixed(1) + 'px,' + (Math.sin(a) * r).toFixed(1) + 'px) scale(' + (.35 + .65 * f).toFixed(3) + ')';
+        el.style.opacity = Math.min(1, f * 1.6).toFixed(3);
+      });
+    };
+    var size = function (orb) { stage.style.height = (R() * 2 + 150) + 'px'; place(orb, 1, 0); };
+    var show = function (key, done) {
+      var orb = $('[data-orbit="' + key + '"]', stage);
+      orb.hidden = false; open = key;
+      btns.forEach(function (b) { var on = b.getAttribute('data-kit') === key; b.setAttribute('aria-expanded', on); b.classList.toggle('is-on', on); });
+      var h = R() * 2 + 150;
+      if (!motion) { stage.style.height = h + 'px'; place(orb, 1, 0); if (done) done(); return; }
+      var st = { f: 0 };
+      G.timeline({ onComplete: done })
+        .to(stage, { height: h, duration: M.base, ease: M.out })
+        .fromTo($('.kit__hub', orb), { scale: .6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: M.short, ease: M.out }, .05)
+        .to(st, { f: 1, duration: M.long, ease: 'back.out(1.25)', onUpdate: function () { place(orb, st.f, -150); } }, .1);
+      // bring the whole circle into view while it opens
+      var r = stage.getBoundingClientRect(), vh = window.innerHeight;
+      if (r.top + h > vh - 16) {
+        var y = window.scrollY + r.top + h / 2 - vh / 2 + 30;
+        if (lenis) lenis.scrollTo(y, { duration: M.long }); else window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    };
+    var hide = function (done) {
+      var orb = open && $('[data-orbit="' + open + '"]', stage);
+      btns.forEach(function (b) { b.setAttribute('aria-expanded', 'false'); b.classList.remove('is-on'); });
+      open = null;
+      if (!orb) { if (done) done(); return; }
+      var end = function () { orb.hidden = true; if (done) done(); };
+      if (!motion) { stage.style.height = '0px'; end(); return; }
+      var st = { f: 1 };
+      G.timeline({ onComplete: end })
+        .to(st, { f: 0, duration: M.base, ease: M.exit, onUpdate: function () { place(orb, st.f, 150); } })
+        .to($('.kit__hub', orb), { scale: .6, autoAlpha: 0, duration: M.fast, ease: M.exit }, .1)
+        .to(stage, { height: 0, duration: M.base, ease: M.exit }, .2);
+    };
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (busy) return;
+        var key = b.getAttribute('data-kit');
+        busy = true;
+        var free = function () { busy = false; if (ST) ST.refresh(); };
+        if (open === key) hide(free);
+        else if (open) hide(function () { show(key, free); });
+        else show(key, free);
+      });
+    });
+    // the hub says what the tool under the pointer (or keyboard focus) is for
+    $$('.kit__orbit', stage).forEach(function (orb) {
+      var v = $('.kit__hub-v', orb), hint = v.textContent;
+      $$('.kit__node', orb).forEach(function (el) {
+        var on = function () { v.textContent = el.getAttribute('data-use'); el.classList.add('is-hot'); };
+        var off = function () { v.textContent = hint; el.classList.remove('is-hot'); };
+        el.addEventListener('pointerenter', on); el.addEventListener('focus', on);
+        el.addEventListener('pointerleave', off); el.addEventListener('blur', off);
+        el.addEventListener('click', on);
+      });
+    });
+    var onResize = function () { if (open) size($('[data-orbit="' + open + '"]', stage)); };
+    window.addEventListener('resize', onResize);
+    cleanups.push(function () { window.removeEventListener('resize', onResize); });
+    document.addEventListener('keydown', function esc(e) {
+      if (e.key === 'Escape' && open && !busy) { busy = true; hide(function () { busy = false; }); }
+      if (!document.body.contains(stage)) document.removeEventListener('keydown', esc);
+    });
+  }
+
+
+  // Fresh off the timeline: the newest pieces in a horizontal, draggable strip.
+  function freshSection() {
+    var t = ui();
+    var list = (S.fresh || []).map(function (f) { var p = projectById(f.id); return p ? { p: p, f: f } : null; }).filter(Boolean);
+    if (!list.length) return '';
+    var cards = list.map(function (o, i) {
+      var p = o.p, isVideo = p.type === 'video' || p.type === 'carousel';
+      return '<button type="button" class="fresh__card" data-project="' + esc(p.id) + '" data-cursor="' + esc(isVideo ? t.play : t.view) + '">' +
+          '<span class="fresh__media ' + rc(p.ratio) + '"><img src="' + esc(posterFor(p)) + '" alt="" loading="lazy" decoding="async" draggable="false">' +
+          (isVideo ? '<span class="item__play" aria-hidden="true"></span>' : '') + '</span>' +
+          '<span class="fresh__meta">' + (i < 3 ? '<span class="fresh__tag">' + esc(t.freshNew) + '</span>' : '') + '<span class="fresh__date">' + esc(o.f.date[lang]) + '</span></span>' +
+          '<span class="fresh__name">' + esc(p[lang].title) + '</span>' +
+          '<span class="fresh__client">' + clientName(clientById(p.client)) + '</span>' +
+        '</button>';
+    }).join('');
+    return '' +
+      '<section class="fresh" id="fresh" aria-labelledby="freshTitle">' +
+        '<div class="fresh__head">' +
+          '<h2 class="fresh__title" id="freshTitle" data-reveal>' + sig(t.freshTitle) + '</h2>' +
+          '<p class="fresh__intro" data-reveal>' + esc(t.freshIntro) + '</p>' +
+          '<div class="fresh__nav" data-reveal>' +
+            '<button type="button" class="fresh__step fresh__step--prev" data-step="-1" aria-label="' + esc(t.prev) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
+            '<button type="button" class="fresh__step" data-step="1" aria-label="' + esc(t.next) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="fresh__track" id="freshTrack" data-lenis-prevent-touch>' + cards + '</div>' +
+        '<div class="fresh__bar" aria-hidden="true"><i id="freshBar"></i></div>' +
+      '</section>';
+  }
+
+  /* ---------- the rig ---------- */
+  function rigView() {
+    var t = ui();
+    var rows = (S.rig || []).map(function (r, i) {
+      var d = r[lang];
+      return '<li><button type="button" class="rig__part" data-part="' + esc(r.part) + '" aria-pressed="false">' +
+          '<span class="rig__no"><bdi dir="ltr">' + String(i + 1).padStart(2, '0') + '</bdi></span>' +
+          '<span class="rig__k">' + esc(d.k) + '</span>' +
+          '<span class="rig__v" dir="ltr">' + esc(d.v) + '</span>' +
+          '<span class="rig__d">' + esc(d.d) + '</span>' +
+        '</button></li>';
+    }).join('');
+    return '' +
+      '<section class="rig">' +
+        '<div class="rig-top">' +
+          '<h1 class="rig-giant" aria-label="' + esc(t.nav.rig) + '"><span class="hero__word"><span data-split>' + sig(t.rigGiant) + '</span></span></h1>' +
+          '<p class="page-intro" data-rise>' + esc(t.rigIntro) + '</p>' +
+        '</div>' +
+        '<div class="rig__stage">' +
+          '<div class="rig__view" id="rigView" data-rise>' +
+            '<p class="rig__hint" id="rigHint">' + esc(t.rigHint) + '</p>' +
+            '<p class="rig__tip" id="rigTip" hidden></p>' +
+            '<button type="button" class="rig__whole" id="rigWhole" hidden>' + esc(t.rigWhole) + '</button>' +
+          '</div>' +
+          '<ol class="rig__list" id="rigList">' + rows + '</ol>' +
+        '</div>' +
+        '<div class="rig__uses">' +
+          '<h2 class="rig__uses-title" data-reveal>' + esc(t.rigUse) + '</h2>' +
+          '<ul>' + t.rigUses.map(function (u) { return '<li data-reveal>' + u + '</li>'; }).join('') + '</ul>' +
+        '</div>' +
+      '</section>';
+  }
+
+  function bindRig() {
+    var stage = $('#rigView'), list = $('#rigList'), tip = $('#rigTip'), whole = $('#rigWhole'), hint = $('#rigHint');
+    if (!stage) return;
+    var btns = $$('.rig__part', list), scene = null, dead = false, open = null;
+    var byPart = function (id) { for (var i = 0; i < S.rig.length; i++) if (S.rig[i].part === id) return S.rig[i][lang]; return null; };
+    var mark = function (id) {
+      open = id;
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-part') === id)); });
+      whole.hidden = !id;
+      stage.classList.toggle('is-open', !!id);
+    };
+    var select = function (id) {
+      if (id === open) id = null;
+      mark(id);
+      if (scene) scene.focus(id);
+      if (id) {
+        var b = $('.rig__part[data-part="' + id + '"]', list);
+        // on phones the list sits under the 3D view: bring the chosen row into sight
+        if (b && window.innerWidth <= 900) b.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+      }
+    };
+    btns.forEach(function (b) {
+      var id = b.getAttribute('data-part');
+      b.addEventListener('click', function () { select(id); });
+      b.addEventListener('pointerenter', function () { if (scene) scene.hover(id); });
+      b.addEventListener('pointerleave', function () { if (scene) scene.hover(open); });
+      b.addEventListener('focus', function () { if (scene) scene.hover(id); });
+    });
+    whole.addEventListener('click', function () { select(null); });
+
+    var cs = getComputedStyle(root), v = function (n) { return cs.getPropertyValue(n).trim(); };
+    var dark = root.getAttribute('data-theme') === 'dark';
+    var colors = dark
+      ? { shell: '#1A2420', inner: '#26322D', board: '#0F1714', part: '#3A4742', metal: '#566660', accent: v('--teal-ink') || '#3FD9B0', dark: true }
+      : { shell: '#DAD7CD', inner: '#CBC7BA', board: '#1C2320', part: '#565C57', metal: '#8E928A', accent: v('--teal') || '#00AA83', dark: false };
+    if (!window.RigScene) { stage.classList.add('is-flat'); hint.textContent = ui().rigFallback; return; }
+    window.RigScene.mount(stage, {
+      reduce: reduce, colors: colors,
+      onHover: function (id, x, y) {
+        if (!id) { tip.hidden = true; return; }
+        var d = byPart(id), r = stage.getBoundingClientRect();
+        tip.innerHTML = '<b>' + esc(d.k) + '</b><span dir="ltr">' + esc(d.v) + '</span>';
+        tip.hidden = false;
+        tip.style.transform = 'translate(' + Math.round(x - r.left + 16) + 'px,' + Math.round(y - r.top + 16) + 'px)';
+      },
+      onSelect: function (id) { tip.hidden = true; select(id); }
+    }).then(function (s) {
+      if (dead || current.name !== 'rig') { s.destroy(); return; }
+      scene = s;
+      stage.classList.add('is-ready');
+    }).catch(function () {
+      stage.classList.add('is-flat');
+      hint.textContent = ui().rigFallback;
+    });
+    cleanups.push(function () { dead = true; if (scene) scene.destroy(); scene = null; });
+  }
+
+  // Fresh strip: drag with the mouse, step with the arrows, a thin bar shows how far along it is.
+  function bindFresh() {
+    var track = $('#freshTrack'), bar = $('#freshBar');
+    if (!track) return;
+    var sign = root.dir === 'rtl' ? -1 : 1;
+    var update = function () {
+      var max = track.scrollWidth - track.clientWidth;
+      var p = max > 0 ? Math.abs(track.scrollLeft) / max : 1;
+      if (bar) bar.style.transform = 'scaleX(' + Math.max(.08, p).toFixed(3) + ')';
+    };
+    track.addEventListener('scroll', update, { passive: true });
+    update();
+    var step = function () { var c = $('.fresh__card', track); return c ? c.offsetWidth + 24 : 320; };
+    $$('[data-step]', $('#fresh')).forEach(function (b) {
+      b.addEventListener('click', function () { track.scrollBy({ left: sign * +b.getAttribute('data-step') * step(), behavior: reduce ? 'auto' : 'smooth' }); });
+    });
+    // mouse drag (touch scrolls natively)
+    var down = null, moved = false;
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      down = { x: e.clientX, s: track.scrollLeft }; moved = false;
+    });
+    var onMove = function (e) {
+      if (!down) return;
+      var dx = e.clientX - down.x;
+      if (Math.abs(dx) > 5) { moved = true; track.classList.add('is-drag'); }
+      if (moved) track.scrollLeft = down.s - dx;
+    };
+    var onUp = function () { down = null; track.classList.remove('is-drag'); };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    track.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    $$('.fresh__card', track).forEach(function (el) {
+      el.addEventListener('click', function () { openViewer(el.getAttribute('data-project'), el); });
+    });
+    $$('[data-jump]', view).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var target = $('#' + b.getAttribute('data-jump'));
+        if (!target) return;
+        if (lenis) lenis.scrollTo(target, { offset: -header.offsetHeight - 32, duration: M.hero, force: true });
+        else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      });
+    });
+    cleanups.push(function () { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); });
+  }
+
+  // Fresh cards: each card's frame opens upward as the strip arrives, the image settles from a slight zoom.
+  function freshMotion() {
+    var cards = $$('.fresh__card', view);
+    if (!cards.length) return;
+    var medias = cards.map(function (c) { return $('.fresh__media', c); });
+    G.set(medias, { clipPath: 'inset(100% 0% 0% 0%)' });
+    medias.forEach(function (m) { m.setAttribute('data-pending', ''); });
+    var st = ST.create({ trigger: '#freshTrack', start: 'top 85%', once: true, onEnter: function () {
+      medias.forEach(function (m) { m.removeAttribute('data-pending'); });
+      G.to(medias, { clipPath: 'inset(0% 0% 0% 0%)', duration: M.slow, ease: M.out, stagger: .08, clearProps: 'clipPath' });
+      G.from(medias.map(function (m) { return m.querySelector('img'); }), { scale: 1.25, duration: M.hero, ease: M.out, stagger: .08, clearProps: 'transform' });
+      G.from(cards.map(function (c) { return [$('.fresh__meta', c), $('.fresh__name', c), $('.fresh__client', c)]; }).flat(), { y: 16, autoAlpha: 0, duration: M.base, ease: M.out, stagger: .03, delay: .3, clearProps: 'all' });
+    } });
+    cleanups.push(function () { st.kill(); });
   }
 
   // Company names: plain text for labels, and the wordmark shown when there is no logo yet.
@@ -223,20 +519,43 @@
     else if (c.logo) inner = '<img src="' + esc(c.logo) + '" alt="' + esc(coName(c)) + '">' + mask;
     else if (strip && c.short) inner = brand(c.short);   // long names use their short form in the strip only
     else inner = lang === 'ar' ? esc(coName(c)) : esc(c.nameEn);
-    return '<span class="' + cls + (c.logo ? ' has-logo' : '') + '" data-mark="' + esc(c.id) + '">' + inner + '</span>';
+    return '<span class="' + cls + (c.logo ? ' has-logo' : '') + (c.tall ? ' is-tall' : '') + '" data-mark="' + esc(c.id) + '">' + inner + '</span>';
   }
   // Clients: an auto-scrolling strip of logos (wordmarks until the logos arrive), each one opens its company page.
+  function groupOf(id) { var g = S.groups || []; for (var i = 0; i < g.length; i++) if (g[i].members.indexOf(id) !== -1) return g[i]; return null; }
   function clientsShowcase() {
     var t = ui();
+    var chip = function (c, copy, extra) {
+      var ind = L(c, 'industry');
+      return '<button type="button" class="co-chip" data-company="' + esc(c.id) + '" data-cursor="' + esc(t.open) + '" aria-label="' + esc(coName(c)) + '"' + (copy ? ' tabindex="-1"' : '') + (extra || '') + '>' +
+          companyMark(c, 'co-chip__mark', true) +
+          '<span class="co-chip__ind' + (ind ? '' : ' is-pending') + '">' + esc(ind || t.pending) + '</span>' +
+        '</button>';
+    };
+    // the strip: one entry per company, except group members, which stand behind their parent
     var items = function (copy) {
       return (S.companies || []).map(function (c) {
-        var ind = L(c, 'industry');
-        return '<li><button type="button" class="co-chip" data-company="' + esc(c.id) + '" data-cursor="' + esc(t.open) + '" aria-label="' + esc(coName(c)) + '"' + (copy ? ' tabindex="-1"' : '') + '>' +
-            companyMark(c, 'co-chip__mark', true) +
-            '<span class="co-chip__ind' + (ind ? '' : ' is-pending') + '">' + esc(ind || t.pending) + '</span>' +
-          '</button></li>';
+        var g = groupOf(c.id);
+        if (g && g.parent !== c.id) return '';
+        if (g) {
+          return '<li><button type="button" class="co-chip co-chip--group" data-group="' + esc(g.id) + '" data-cursor="' + esc(t.groupOpen) + '" aria-expanded="false" aria-controls="coGroup"' + (copy ? ' tabindex="-1"' : '') + '>' +
+              companyMark(c, 'co-chip__mark', true) +
+              '<span class="co-chip__ind"><b class="co-chip__count"><bdi dir="ltr">' + g.members.length + '</bdi> ' + esc(t.groupCount) + '</b><i class="co-chip__plus" aria-hidden="true"></i></span>' +
+            '</button></li>';
+        }
+        return '<li>' + chip(c, copy) + '</li>';
       }).join('');
     };
+    var panels = (S.groups || []).map(function (g) {
+      var parent = companyById(g.parent);
+      return '<div class="co-group" id="coGroup" data-panel="' + esc(g.id) + '" hidden>' +
+          '<div class="co-group__head">' +
+            '<p class="co-group__title">' + clientName(parent) + ' <span><bdi dir="ltr">' + g.members.length + '</bdi> ' + esc(t.groupCount) + '</span></p>' +
+            '<button type="button" class="co-group__close" data-group-close>' + esc(t.groupClose) + '</button>' +
+          '</div>' +
+          '<ul class="co-group__grid">' + g.members.map(companyById).filter(Boolean).map(function (c) { return '<li>' + chip(c, false) + '</li>'; }).join('') + '</ul>' +
+        '</div>';
+    }).join('');
     return '' +
       '<section class="clients-show" id="clients" aria-labelledby="clientsTitle">' +
         '<div class="clients-show__head">' +
@@ -244,7 +563,42 @@
           '<p class="clients-show__intro" data-reveal>' + esc(t.clientsIntro) + '</p>' +
         '</div>' +
         '<div class="co-strip" id="coStrip"><ul class="co-track">' + items(false) + '</ul><ul class="co-track" aria-hidden="true">' + items(true) + '</ul></div>' +
+        panels +
       '</section>';
+  }
+
+  // A group in the clients strip unfolds its companies in a panel under the strip.
+  function bindGroups() {
+    var panel = $('#coGroup');
+    if (!panel) return;
+    var chips = $$('.co-chip--group', view), grid = $('.co-group__grid', panel);
+    var open = false;
+    var set = function (on) {
+      if (on === open) return;
+      open = on;
+      chips.forEach(function (c) { c.setAttribute('aria-expanded', String(on)); });
+      if (on) {
+        panel.hidden = false;
+        if (motion) {
+          G.fromTo(panel, { height: 0 }, { height: 'auto', duration: M.long, ease: M.out, clearProps: 'height' });
+          G.from($$('li', grid), { y: 24, autoAlpha: 0, duration: M.base, ease: M.out, stagger: .05, delay: .1, clearProps: 'all' });
+        }
+        // bring the panel into view if it opened below the fold
+        var r = panel.getBoundingClientRect();
+        if (r.top > window.innerHeight * .7) {
+          var y = window.scrollY + r.top - window.innerHeight * .35;
+          if (lenis) lenis.scrollTo(y, { duration: M.slow }); else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+        }
+      } else if (motion) {
+        G.to(panel, { height: 0, duration: M.base, ease: M.exit, onComplete: function () { panel.hidden = true; G.set(panel, { clearProps: 'height' }); if (ST) ST.refresh(); } });
+      } else panel.hidden = true;
+      if (ST) setTimeout(function () { ST.refresh(); if (lenis) lenis.resize(); }, (M.long + .1) * 1000);
+    };
+    chips.forEach(function (c) { c.addEventListener('click', function () { set(!open); }); });
+    $('[data-group-close]', panel).addEventListener('click', function () { set(false); chips[0].focus({ preventScroll: true }); });
+    var onKey = function (e) { if (e.key === 'Escape' && open && viewer.hidden && !menuOpen) set(false); };
+    document.addEventListener('keydown', onKey);
+    cleanups.push(function () { document.removeEventListener('keydown', onKey); });
   }
 
   // Creative Circle: an auto-scrolling strip of collaborators (display only).
@@ -643,7 +997,8 @@
         '<p class="page-intro" data-rise>' + esc(t.contactIntro) + '</p>' +
         '<div class="contact-grid">' +
           '<div class="contact-block" data-rise><h2>' + esc(t.email) + '</h2><a class="contact-big u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a></div>' +
-          '<div class="contact-block" data-rise><h2>' + esc(t.phone) + '</h2><a class="contact-big u" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><bdi dir="ltr">' + esc(c.phone) + '</bdi></a></div>' +
+          '<div class="contact-block" data-rise><h2>' + esc(t.phone) + '</h2><a class="contact-big u" href="' + esc(c.tel) + '"><bdi dir="ltr">' + esc(c.phone) + '</bdi></a>' +
+            '<h2 class="contact-sub">' + esc(t.whatsappLabel) + '</h2><a class="contact-big u" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><bdi dir="ltr">' + esc(c.whatsappNumber) + '</bdi></a></div>' +
           '<div class="contact-block" data-rise><h2>' + esc(t.elsewhere) + '</h2><ul class="contact-list">' + socials + '</ul></div>' +
         '</div>' +
         '<div class="contact-foot"><span>' + esc(t.based) + '</span><span>' + esc(S.person[lang].lab) + '</span></div>' +
@@ -701,7 +1056,8 @@
     if (current.name === 'home') {
       bindHome();
       buildPeers();
-      $$('.co-chip', view).forEach(function (row) {
+      bindGroups();
+      $$('.co-chip[data-company]', view).forEach(function (row) {
         row.addEventListener('click', function () {
           startMorph(row);
           location.hash = '#/client/' + row.getAttribute('data-company');
@@ -709,6 +1065,9 @@
       });
     }
     if (current.name === 'client') bindCompany();
+    if (current.name === 'home') { bindFresh(); bindKit(); }
+    bindPreviews(view);
+    if (current.name === 'rig') bindRig();
     // Issuer logos come from the issuer's site icon; if it fails, the initial underneath stays visible.
     bindCertsStrip();
     $$('.cert__logo img', view).forEach(function (img) {
@@ -718,7 +1077,88 @@
     bindCursorTargets(view);
   }
 
+
+  /* YouTube previews: a card whose piece is on YouTube plays it muted and looping while it is on screen
+     (at most 4 at once, never with reduced motion or data saver); off screen the player is removed and the
+     poster stays. Clicking the card opens the viewer, which plays it from the start with sound. */
+  var previewIO = null, previewOn = [];
+  var MAX_PREVIEWS = 4;
+  var previewsAllowed = !reduce && !(navigator.connection && navigator.connection.saveData);
+  // The YouTube player API is loaded only when the first preview is needed.
+  var ytReady = null;
+  function loadYT() {
+    if (ytReady) return ytReady;
+    ytReady = new Promise(function (res, rej) {
+      if (window.YT && window.YT.Player) { res(window.YT); return; }
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () { if (prev) prev(); res(window.YT); };
+      var sc = document.createElement('script');
+      sc.src = 'https://www.youtube.com/iframe_api';
+      sc.onerror = function () { ytReady = null; rej(); };
+      document.head.appendChild(sc);
+    });
+    return ytReady;
+  }
+  function previewStop(media) {
+    clearTimeout(media._ytShow);
+    if (media._yt) { try { media._yt.destroy(); } catch (e) {} media._yt = null; }
+    var f = media.querySelector('.yt-preview');
+    if (f) f.parentNode.removeChild(f);
+    media.classList.remove('is-previewing');
+    previewOn = previewOn.filter(function (m) { return m !== media; });
+  }
+  function previewStart(media, id) {
+    previewOn = previewOn.filter(function (m) { return document.contains(m); });
+    if (media._yt || previewOn.length >= MAX_PREVIEWS) return;
+    previewOn.push(media);
+    loadYT().then(function (YT) {
+      if (!document.contains(media) || previewOn.indexOf(media) === -1 || media._yt) return;
+      var slot = document.createElement('div');
+      slot.className = 'yt-preview';
+      media.appendChild(slot);
+      media._yt = new YT.Player(slot, {
+        videoId: id, host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: id, controls: 0, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0 },
+        events: {
+          onReady: function (e) {
+            var f = e.target.getIframe();
+            f.classList.add('yt-preview'); f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+            e.target.mute(); e.target.playVideo();
+          },
+          // reveal only once it is really playing, after YouTube's own title overlay has faded
+          onStateChange: function (e) {
+            if (e.data === 1 && !media.classList.contains('is-previewing')) {
+              clearTimeout(media._ytShow);
+              media._ytShow = setTimeout(function () { media.classList.add('is-previewing'); }, 2600);
+            }
+          },
+          onError: function () { previewStop(media); }
+        }
+      });
+    }).catch(function () { previewOn = previewOn.filter(function (m) { return m !== media; }); });
+  }
+  function bindPreviews(ctx) {
+    if (!previewsAllowed || !('IntersectionObserver' in window)) return;
+    if (!previewIO) {
+      previewIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          var media = en.target, id = media.getAttribute('data-yt');
+          if (en.isIntersecting && en.intersectionRatio >= .5) previewStart(media, id); else previewStop(media);
+        });
+      }, { threshold: [0, .5] });
+      cleanups.push(function () { previewIO.disconnect(); previewIO = null; previewOn = []; });
+    }
+    $$('[data-project]', ctx || view).forEach(function (card) {
+      var p = projectById(card.getAttribute('data-project'));
+      var media = card.querySelector('.item__media, .fresh__media, .reel__media');
+      if (!p || !p.youtube || !media || media.hasAttribute('data-yt')) return;
+      media.setAttribute('data-yt', p.youtube);
+      previewIO.observe(media);
+    });
+  }
+
   function bindItems(ctx) {
+    bindPreviews(ctx);
     $$('.item[data-project]', ctx).forEach(function (el) {
       el.addEventListener('click', function () { openViewer(el.getAttribute('data-project'), el); });
     });
@@ -831,10 +1271,15 @@
       var ls = lang === 'en' ? new Split(lead, { type: 'words,chars' }) : null;
       if (ls) cleanups.push(function () { ls.revert(); });
       var units = ls ? ls.chars : [lead];
-      var ftl = G.timeline({ scrollTrigger: { trigger: lead, start: 'top 82%', end: 'bottom 42%', scrub: .5 } });
+      // It writes itself once About arrives (no need to keep scrolling): a light, time-based sweep, about 2.4 s for
+      // the English sentence whatever its length; Arabic, one block, fades through teal to ink.
       var cv = getComputedStyle(root);
-      ftl.fromTo(units, { color: cv.getPropertyValue('--fill-from').trim() }, { color: cv.getPropertyValue('--teal').trim(), stagger: .03, duration: M.fast, ease: 'none' })
-        .to(units, { color: cv.getPropertyValue('--ink').trim(), stagger: .03, duration: M.fast, ease: 'none' }, .18);
+      var each = Math.max(.012, Math.min(.04, 2.2 / units.length));
+      var ftl = G.timeline({ paused: true, onComplete: function () { G.set(units, { clearProps: 'color' }); } });
+      ftl.fromTo(units, { color: cv.getPropertyValue('--fill-from').trim() }, { color: cv.getPropertyValue('--teal').trim(), stagger: each, duration: M.fast, ease: 'none' })
+        .to(units, { color: cv.getPropertyValue('--ink').trim(), stagger: each, duration: M.short, ease: 'none' }, M.fast * 1.4);
+      G.set(units, { color: cv.getPropertyValue('--fill-from').trim() });
+      ST.create({ trigger: '#about', start: 'top 55%', once: true, onEnter: function () { ftl.play(); } });
     }
 
     var nums = $$('[data-count]', view);
@@ -847,6 +1292,7 @@
       } });
     }
     // Both strips (clients, Creative Circle) run on their own and ease to a stop on hover.
+    freshMotion();
     stripMotion($('#coStrip'), '.co-track', 80);
     circleMotion();
     sectionSnap();
@@ -977,7 +1423,7 @@
      wheel scrolls normally until its end. Touch scrolling is left alone. */
   function sectionSnap() {
     if (!lenis) return;
-    var secs = ['#hero', '#about', '#clients', '#circle'].map(function (s) { return $(s, view); }).filter(Boolean);
+    var secs = ['#hero', '#about', '#kit', '#fresh', '#clients', '#circle'].map(function (s) { return $(s, view); }).filter(Boolean);
     var foot = $('#foot');
     if (foot) secs.push(foot);
     var snapping = false;
@@ -985,6 +1431,8 @@
     var topOf = function (el) { return el.getBoundingClientRect().top + window.scrollY; };
     var onWheel = function (e) {
       if (menuOpen || !viewer.hidden || e.ctrlKey || current.name !== 'home') return;
+      // the wheel belongs to a clients / Creative Circle strip while the pointer rests on it
+      if (e.target.closest && e.target.closest('.is-armed')) return;
       if (snapping) { e.preventDefault(); e.stopImmediatePropagation(); return; }
       var dy = e.deltaY;
       if (Math.abs(dy) < 1) return;
@@ -1014,16 +1462,90 @@
     cleanups.push(function () { window.removeEventListener('wheel', onWheel, { capture: true }); });
   }
 
+  /* Auto-scrolling strips (clients, Creative Circle). They run on their own and ease to a stop on hover.
+     While the pointer rests on a strip, the mouse wheel (or a trackpad swipe) runs through it, and it can be
+     dragged with the mouse or a finger. The loop never ends, so the wheel never gets stuck at an edge. */
   function stripMotion(strip, trackSel, dur) {
     if (!strip) return;
     strip.classList.add('is-js');
     var tracks = $$(trackSel, strip);
     var tw = G.to(tracks, { xPercent: root.dir === 'rtl' ? 100 : -100, ease: 'none', duration: dur, repeat: -1 });
-    var slow = function () { G.to(tw, { timeScale: 0, duration: M.base, ease: M.ui, overwrite: true }); };
-    var go = function () { G.to(tw, { timeScale: 1, duration: M.long, ease: M.exit, overwrite: true }); };
-    strip.addEventListener('pointerenter', slow);
-    strip.addEventListener('pointerleave', go);
-    cleanups.push(function () { tw.kill(); });
+    var wrap = function (p) { return ((p % 1) + 1) % 1; };
+    var width = function () { return tracks[0].offsetWidth || 1; };
+    var proxy = { p: 0 }, moving = null;
+    // move the strip by px pixels (positive = forward, the way it runs on its own)
+    var nudge = function (px, smooth) {
+      if (!moving) proxy.p = tw.progress();
+      var to = proxy.p + px / width();
+      if (moving) moving.kill();
+      if (smooth && !reduce) {
+        moving = G.to(proxy, { p: to, duration: M.base, ease: M.ui, onUpdate: function () { tw.progress(wrap(proxy.p)); },
+          onComplete: function () { moving = null; } });
+      } else { proxy.p = to; tw.progress(wrap(to)); moving = null; }
+    };
+    var armed = false, armT = 0;
+    var slow = function () {
+      G.to(tw, { timeScale: 0, duration: M.base, ease: M.ui, overwrite: true });
+      // a page scroll that only passes over the strip keeps scrolling the page; resting on it arms the wheel
+      clearTimeout(armT);
+      armT = setTimeout(function () { armed = true; strip.classList.add('is-armed'); strip.setAttribute('data-lenis-prevent-wheel', ''); }, 220);
+    };
+    var go = function () {
+      clearTimeout(armT); armed = false; strip.classList.remove('is-armed'); strip.removeAttribute('data-lenis-prevent-wheel');
+      if (!drag) G.to(tw, { timeScale: 1, duration: M.long, ease: M.exit, overwrite: true });
+    };
+    strip.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') slow(); });
+    strip.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') go(); });
+    strip.addEventListener('wheel', function (e) {
+      var horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      if (!armed && !horizontal) return;          // let the page scroll
+      e.preventDefault();
+      var d = horizontal ? e.deltaX : e.deltaY;
+      if (e.deltaMode === 1) d *= 32;            // lines -> pixels
+      if (root.dir === 'rtl' && horizontal) d = -d;
+      nudge(d * 1.6, true);
+    }, { passive: false });
+
+    // drag (mouse or finger); vertical finger moves still scroll the page
+    var drag = null, dragged = false;
+    strip.style.touchAction = 'pan-y';
+    strip.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      drag = { x: e.clientX, y: e.clientY, last: e.clientX, id: e.pointerId, on: false };
+      dragged = false;
+      G.to(tw, { timeScale: 0, duration: M.fast, overwrite: true });
+    });
+    var onMove = function (e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { endDrag(e); return; }
+        if (Math.abs(dx) < 6) return;
+        drag.on = dragged = true;
+        strip.classList.add('is-drag');
+      }
+      var step = e.clientX - drag.last;
+      drag.last = e.clientX;
+      nudge(root.dir === 'rtl' ? step : -step, false);
+    };
+    var endDrag = function (e) {
+      if (!drag || (e && drag.id !== e.pointerId)) return;
+      drag = null;
+      strip.classList.remove('is-drag');
+      if (!strip.matches(':hover') || (e && e.pointerType !== 'mouse')) G.to(tw, { timeScale: 1, duration: M.long, ease: M.exit, overwrite: true });
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    // a drag is not a click on the logo under the pointer
+    strip.addEventListener('click', function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+    $$('img', strip).forEach(function (img) { img.draggable = false; });
+    cleanups.push(function () {
+      tw.kill(); if (moving) moving.kill(); clearTimeout(armT);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
+    });
   }
 
   function linesMotion(tl) {
@@ -1168,7 +1690,8 @@
         var cs = getComputedStyle(el);
         if (el.getBoundingClientRect().top < window.innerHeight && (+cs.opacity < .05 || cs.visibility === 'hidden')) { el.style.opacity = 1; el.style.visibility = 'visible'; el.style.transform = 'none'; }
       });
-      $$('.item__media[data-pending]', view).forEach(function (m) {
+      $$('.fresh__meta, .fresh__name, .fresh__client', view).forEach(function (el) { var cs = getComputedStyle(el); if (+cs.opacity < .05 || cs.visibility === 'hidden') { el.style.opacity = 1; el.style.visibility = 'visible'; el.style.transform = 'none'; } });
+      $$('.item__media[data-pending], .fresh__media[data-pending]', view).forEach(function (m) {
         var top = m.getBoundingClientRect().top;
         if (top < window.innerHeight) { m.style.clipPath = 'none'; m.removeAttribute('data-pending'); }
       });
@@ -1192,7 +1715,7 @@
     var p = projectById(id);
     if (!p) return;
     lastFocus = from || document.activeElement;
-    var box = from && from.closest ? from.closest('.grid, .reel__track') : null;
+    var box = from && from.closest ? from.closest('.grid, .reel__track, .fresh__track') : null;
     viewerList = box ? $$('[data-project]', box).map(function (el) { return el.getAttribute('data-project'); }) : [id];
     viewerIdx = Math.max(0, viewerList.indexOf(id));
     fillViewer(p);
@@ -1228,7 +1751,9 @@
     // Video: the poster shows at once with a loading line; the player is added after the opening move, so the
     // two never fight for the main thread. A self-hosted file (p.mp4) plays in a native <video>; otherwise
     // Google Drive's player is used, with a way out to Drive if it has not started after a few seconds.
-    var media = p.drive ? driveFrame(p, p.drive, t)
+    var media = p.youtube ? '<div class="frame ' + rc(p.ratio) + ' is-loading"><img class="frame__poster" src="' + esc(ytThumb(p.youtube)) + '" alt="" aria-hidden="true"><span class="frame__load" aria-hidden="true"></span>' +
+        '<a class="frame__out" href="https://youtu.be/' + encodeURIComponent(p.youtube) + '" target="_blank" rel="noopener">YouTube ↗</a></div>'
+      : p.drive ? driveFrame(p, p.drive, t)
       : '<div class="frame ' + rc(p.ratio) + '"><img src="' + esc(p.src) + '" alt="' + esc(d.title) + '"></div>';
     if (p.slides) media = '<div class="slides">' + media +
       '<div class="slides__bars" aria-hidden="true">' + p.slides.map(function (s, i) { return '<i' + (i ? '' : ' class="is-on"') + '></i>'; }).join('') + '</div>' +
@@ -1237,7 +1762,7 @@
       '<span class="sr-only" aria-live="polite" id="slideLive">' + esc(t.slideOf) + ' 1 / ' + p.slides.length + '</span>' +
       '</div>';
     $('#viewerMedia').innerHTML = media;
-    if (p.drive) mountPlayer(p, p.drive, d, motion && !quick ? M.long * 1000 : 0);
+    if (p.drive || p.youtube) mountPlayer(p, p.drive || p.youtube, d, motion && !quick ? M.long * 1000 : 0);
     if (p.slides) bindSlides(p, d, t);
     $('#viewerTitle').textContent = d.title;
     var fact = function (k, v, pending) { return '<div><dt>' + esc(k) + '</dt><dd' + (pending ? ' class="is-pending"' : '') + '>' + v + '</dd></div>'; };
@@ -1305,7 +1830,15 @@
       var frame = $('#viewerMedia .frame');
       if (!frame || viewer.hidden) return;
       var el;
-      if (p.mp4 && driveId === p.drive) {
+      if (p.youtube) {
+        // opened on purpose: from the start, with sound and the player's controls
+        el = document.createElement('iframe');
+        el.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(p.youtube) + '?autoplay=1&playsinline=1&rel=0&modestbranding=1';
+        el.title = d.title;
+        el.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        el.allowFullscreen = true;
+        el.addEventListener('load', function () { frame.classList.add('is-ready'); frame.classList.remove('is-loading', 'is-slow'); }, { once: true });
+      } else if (p.mp4 && driveId === p.drive) {
         el = document.createElement('video');
         el.src = p.mp4; el.poster = posterFor(p);
         el.controls = true; el.playsInline = true; el.autoplay = true; el.preload = 'auto';
@@ -1375,7 +1908,7 @@
 
   function renderMenu() {
     var t = ui(), c = S.contact;
-    $('#menuNav').innerHTML = ['home', 'work', 'experience', 'contact'].map(function (r) {
+    $('#menuNav').innerHTML = ['home', 'work', 'experience', 'rig', 'contact'].map(function (r) {
       var label = sig(t.navSig[r]);
       return '<a class="menu__link" href="#/' + (r === 'home' ? '' : r) + '" data-route="' + r + '" aria-label="' + esc(t.nav[r]) + '">' +
         '<span class="menu__roll"><span class="menu__word">' + label + '</span><span class="menu__word" aria-hidden="true">' + label + '</span></span></a>';
@@ -1441,7 +1974,8 @@
       '<div class="foot__top"><span>' + esc(p.name.join(' ')) + '</span>' + STAR + '<span>' + esc(t.edition) + '</span></div>' +
       '<div class="foot__grid">' +
         '<div class="foot__col">' +
-          '<p class="foot__k">' + esc(t.phone) + '</p><a class="u" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><bdi dir="ltr">' + esc(c.phone) + '</bdi></a>' +
+          '<p class="foot__k">' + esc(t.phone) + '</p><a class="u" href="' + esc(c.tel) + '"><bdi dir="ltr">' + esc(c.phone) + '</bdi></a>' +
+          '<p class="foot__k">' + esc(t.whatsappLabel) + '</p><a class="u" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><bdi dir="ltr">' + esc(c.whatsappNumber) + '</bdi></a>' +
           '<p class="foot__k">' + esc(t.email) + '</p><a class="u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a>' +
         '</div>' +
         '<div class="foot__col foot__col--end">' +
@@ -1511,6 +2045,60 @@
     if (!saved) setTheme(e.matches ? 'dark' : 'light', false);   // follow the device unless the visitor chose
   };
   if (mqDark.addEventListener) mqDark.addEventListener('change', onSystem);
+
+  /* ---------- background music (assets/audio/ambient.mp3, optional) ----------
+     Quiet and looping. Browsers allow sound only after the visitor interacts, so it fades in on the first click,
+     tap or key press. The file is fetched only then (preload none). The header button mutes it (remembered), and
+     it steps aside while the tab is hidden or a video with sound is open in the viewer. */
+  (function () {
+    var btn = document.getElementById('soundBtn'), SRC = 'assets/audio/ambient.mp3', VOL = .18;
+    if (!btn || !window.fetch) return;
+    fetch(SRC, { method: 'HEAD' }).then(function (r) { if (r.ok && /audio|mpeg|octet/.test(r.headers.get('content-type') || 'audio')) init(); }, function () {});
+    function init() {
+      var audio = new Audio(); audio.loop = true; audio.preload = 'none'; audio.volume = 0;
+      var want = true, unlocked = false, fade = null;
+      try { want = localStorage.getItem('sound') !== 'off'; } catch (e) {}
+      var blocked = function () { return document.hidden || (viewer && !viewer.hidden); };
+      var to = function (v, done) {
+        if (fade) cancelAnimationFrame(fade);
+        var from = audio.volume, t0 = performance.now(), dur = 1400;
+        var step = function (now) {
+          var k = Math.min(1, (now - t0) / dur); audio.volume = from + (v - from) * (k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+          if (k < 1) fade = requestAnimationFrame(step); else { fade = null; if (done) done(); }
+        };
+        fade = requestAnimationFrame(step);
+      };
+      var sync = function () {
+        if (!unlocked) return;
+        if (want && !blocked()) { if (!audio.src) audio.src = SRC; var p = audio.play(); if (p && p.catch) p.catch(function () {}); to(VOL); }
+        else to(0, function () { audio.pause(); });
+      };
+      var chrome = function () {
+        var on = want;
+        btn.classList.toggle('is-on', on && unlocked && !audio.paused);
+        var label = lang === 'ar' ? (on ? 'اقفل الموسيقى' : 'شغّل الموسيقى') : (on ? 'Mute music' : 'Play music');
+        btn.setAttribute('aria-label', label); btn.setAttribute('title', label); btn.setAttribute('aria-pressed', String(on));
+      };
+      audio.addEventListener('playing', chrome); audio.addEventListener('pause', chrome);
+      var unlock = function (e) {
+        if (unlocked) return;
+        if (e && e.target && e.target.closest && e.target.closest('#soundBtn')) return;   // the button handles itself
+        unlocked = true; sync(); chrome();
+        ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { document.removeEventListener(ev, unlock, true); });
+      };
+      ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
+      btn.addEventListener('click', function () {
+        want = !(want && unlocked && !audio.paused) ;
+        try { localStorage.setItem('sound', want ? 'on' : 'off'); } catch (e) {}
+        unlocked = true; sync(); chrome();
+      });
+      document.addEventListener('visibilitychange', sync);
+      if (viewer && window.MutationObserver) new MutationObserver(sync).observe(viewer, { attributes: true, attributeFilter: ['hidden'] });
+      btn.hidden = false; chrome();
+      var langBtns = document.querySelectorAll('#lang button');
+      for (var i = 0; i < langBtns.length; i++) langBtns[i].addEventListener('click', function () { setTimeout(chrome, 0); });
+    }
+  })();
 
   var lastY = 0;
   function onScroll(y) {

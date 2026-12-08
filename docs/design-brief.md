@@ -22,8 +22,9 @@ Do NOT copy or assume any previous color palette or visual layout. Instead, I wa
 - **Portfolio Links & Contact:**
   - Behance: https://www.behance.net/bodadiab
   - Video Reel (Google Drive): https://drive.google.com/drive/folders/1jIKtJWc1zTp2mR-sIEPpgVQG-CTPOdEz?usp=sharing
-  - Email: abdelmoneim.ashraf.diab@gmail.com
-  - Phone / WhatsApp: +20 112 202 6078
+  - Email: abdelmoneimashrafdiab@gmail.com (corrected by the owner 2026-12-08, no dots)
+  - WhatsApp Business: +20 120 803 0992 (phone stays +20 115 074 1729)
+  - Phone / WhatsApp: +20 115 074 1729 (corrected by the owner 2026-12-08; the old 0112 202 6078 is not his)
   - Hosting Target: GitHub + Vercel static deployment (previously deployed at https://abdelmoneim-portfolio-pink.vercel.app/).
 
 ---

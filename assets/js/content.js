@@ -67,12 +67,19 @@ window.SITE = {
     { image: 'assets/circle/ahmed-mo-said.webp', nameEn: 'Ahmed Mo. Said', nameAr: 'أحمد محمد سعيد', roleEn: 'Business Developer', roleAr: 'مطوّر أعمال' },
     { image: 'assets/circle/shahd-ahmed.webp', nameEn: 'Shahd Ahmed', nameAr: 'شهد أحمد', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' },
     { image: 'assets/circle/mohammed-gamal.webp', nameEn: 'Mohammed Gamal', nameAr: 'محمد جمال', roleEn: 'Operations Executive, Events & Activations', roleAr: 'مسؤول عمليات، الفعاليات والتفعيلات' },
-    { image: 'assets/circle/heba.webp', nameEn: 'Heba', nameAr: 'هبه', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' }
+    { image: 'assets/circle/heba.webp', nameEn: 'Heba', nameAr: 'هبه', roleEn: 'Marketing Specialist', roleAr: 'أخصائية تسويق' },
+    { image: 'assets/circle/menna-allah-mahmoud.webp', nameEn: 'Menna Allah Mahmoud', nameAr: 'منة الله محمود', roleEn: 'Junior Graphic Designer', roleAr: 'مصممة جرافيك جونيور' }
   ],
 
   /* Clients the owner works with right now (ids from `companies`). The About list counts these as "Current clients";
      "Clients" counts every company in `companies`, so adding a company (with or without its logo) updates both numbers. */
-  currentClients: ['triora', 'mb-engineering', 'sha7en', 'mb-logistics', 'mb-industrial', 'mb-electrical', 'beta-electric', 'hd-hyundai-electric', 'matador'],
+  /* Client groups: in the clients strip a group shows as its parent's logo; opening it unfolds every member
+     (parent first) in a panel under the strip. Members other than the parent leave the strip. */
+  groups: [
+    { id: 'mb', parent: 'mb-engineering', members: ['mb-engineering', 'sha7en', 'mb-logistics', 'mb-industrial', 'mb-electrical', 'beta-electric', 'hd-hyundai-electric', 'matador'] }
+  ],
+
+  currentClients: ['maher-waleed', 'triora', 'mb-engineering', 'sha7en', 'mb-logistics', 'mb-industrial', 'mb-electrical', 'beta-electric', 'hd-hyundai-electric', 'matador'],
 
   /* Clients & industries (home strip) and the full-screen company view (#/client/<id>). Owner-approved copy.
      logo: full-colour logo on transparency; logoMono: the same in one ink colour (clients strip). null = name as wordmark.
@@ -85,6 +92,15 @@ window.SITE = {
     function logo(id) { return { logo: 'assets/logos/' + id + '.webp', logoMono: 'assets/logos/' + id + '-mono.webp' }; }
     function co(o, l) { if (l) { o.logo = l.logo; o.logoMono = l.logoMono; } else { o.logo = null; o.logoMono = null; } o.categories = o.categories || []; return o; }
     return [
+      co({ id: 'maher-waleed', nameEn: 'Beauty Center Maher & Waleed', nameAr: 'بيوتي سنتر ماهر ووليد (<bdi dir="ltr">Maher &amp; Waleed</bdi>)', short: 'Maher & Waleed', tall: true,
+        industryEn: 'Beauty Center: Skin & Hair Care', industryAr: 'مركز تجميل وعناية بالبشرة والشعر',
+        aboutEn: 'A beauty center offering skin and hair treatments, from HydraFacial and OxyGeneo to Dermapen.',
+        aboutAr: 'مركز تجميل بيقدّم جلسات العناية بالبشرة والشعر، من <bdi dir="ltr">HydraFacial</bdi> و <bdi dir="ltr">OxyGeneo</bdi> لحد <bdi dir="ltr">Dermapen</bdi>.',
+        roleEn: 'Editing and motion graphics for the center’s reels.', roleAr: 'مونتاج وموشن جرافيك لريلز المركز.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '',
+            items: ['mw-reel-01', 'mw-reel-02', 'mw-reel-03', 'mw-reel-04', 'mw-reel-05', 'mw-reel-06', 'mw-reel-07', 'mw-reel-08', 'mw-reel-09', 'mw-reel-10'] }
+        ] }, logo('maher-waleed')),
       co({ id: 'mb-engineering', nameEn: 'MB Engineering Group', nameAr: 'مجموعة إم بي للهندسة (<bdi dir="ltr">MB Engineering Group</bdi>)',
         industryEn: 'Engineering, Industrial & Electrical Holding Group', industryAr: 'مجموعة هندسية وصناعية وكهربائية',
         aboutEn: 'Founded in 1981 and listed on the Egyptian Exchange, MB Engineering Group is a leading Egyptian industrial and engineering group operating across electrical manufacturing, distribution, logistics, and EV charging, serving Egypt and over 20 export markets.',
@@ -119,12 +135,12 @@ window.SITE = {
         industryEn: 'Power Equipment & Electrical Systems', industryAr: 'معدات القوى والأنظمة الكهربائية',
         aboutEn: 'The South Korean power-equipment maker of the HD Hyundai group, producing transformers, switchgear and rotating machines for utilities and industry worldwide.',
         aboutAr: 'شركة كورية جنوبية تابعة لمجموعة <bdi dir="ltr">HD Hyundai</bdi>، تصنّع المحولات ولوحات التوزيع والماكينات الدوارة لشركات الكهرباء والمصانع حول العالم.',
-        roleEn: '', roleAr: '' }, logo('hd-hyundai-electric')),
+        roleEn: MB_ROLE_EN, roleAr: MB_ROLE_AR }, logo('hd-hyundai-electric')),
       co({ id: 'matador', nameEn: 'E-Matador', nameAr: 'إي ماتادور (<bdi dir="ltr">E-Matador</bdi>)',
         industryEn: 'Electrical Products Marketplace', industryAr: 'منصة بيع المنتجات الكهربائية',
         aboutEn: 'An Egyptian online marketplace for the electrical industry, founded in 2022 in Dokki, Giza, where buyers and sellers trade electrical products with fast delivery and flexible payment options.',
         aboutAr: 'منصة مصرية للبيع والشراء أونلاين في قطاع الكهرباء، تأسست عام 2022 في الدقي بالجيزة، بتجمع البائعين والمشترين للمنتجات الكهربائية مع توصيل سريع وطرق دفع مرنة.',
-        roleEn: '', roleAr: '' }, logo('matador')),
+        roleEn: MB_ROLE_EN, roleAr: MB_ROLE_AR }, logo('matador')),
       co({ id: 'ag-developers', nameEn: 'AG Developments', nameAr: 'إيه جي للتطوير العقاري (<bdi dir="ltr">AG Developments</bdi>)',
         industryEn: 'Real Estate Development', industryAr: 'التطوير العقاري',
         aboutEn: 'An Egyptian real estate developer with over 15 years of market experience, specializing in commercial, administrative, and medical mall developments in El Shorouk City including Castle Mall, Capital Mall, and East Plaza Mall.',
@@ -143,30 +159,45 @@ window.SITE = {
         categories: [
           { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['owl-reel-01', 'owl-reel-02', 'owl-reel-03', 'owl-reel-04', 'owl-reel-05', 'owl-reel-06', 'owl-reel-07', 'owl-reel-08', 'owl-reel-09', 'owl-reel-10', 'owl-reel-11', 'owl-reel-12', 'owl-reel-13', 'owl-reel-14', 'owl-reel-15', 'owl-reel-16', 'owl-reel-17', 'owl-reel-18', 'owl-reel-19', 'owl-reel-20', 'owl-reel-21', 'owl-reel-22'] }
         ] }, logo('owl-properties')),
-      co({ id: 'sky-city', nameEn: 'Sky City El Galala', nameAr: 'سكاي سيتي الجلالة (<bdi dir="ltr">Sky City El Galala</bdi>)',
-        industryEn: 'Mountain Tourism Resort & Real Estate', industryAr: 'منتجع سياحي وتطوير عقاري',
-        aboutEn: 'An integrated 282-acre mountain-top residential and tourism resort by Pyramids Developments on the Galala Plateau in Ain Sokhna, situated 750 meters above sea level with panoramic Red Sea views, lagoons, and terraced architecture.',
-        aboutAr: 'منتجع سياحي وسكني متكامل على مساحة 282 فداناً من تطوير <bdi dir="ltr">Pyramids Developments</bdi> على هضبة الجلالة بالعين السخنة بارتفاع 750 متراً فوق سطح البحر بإطلالات بانورامية على البحر الأحمر وبحيرات صناعية ومصاطب متدرجة.',
-        roleEn: '', roleAr: '' }, logo('sky-city')),
-      co({ id: 'whwm', short: 'WHWM', nameEn: 'World Hotel World Management (WHWM)', nameAr: 'وورلد هوتيل وورلد مانجمنت (<bdi dir="ltr">WHWM</bdi>)',
+      co({ id: 'sky-hub', nameEn: 'Sky Hub El Galala', nameAr: 'سكاي هاب الجلالة (<bdi dir="ltr">Sky Hub El Galala</bdi>)', short: 'Sky Hub', tall: true,
+        industryEn: 'Hospitality & Leisure Destination', industryAr: 'وجهة سياحية وترفيهية',
+        aboutEn: 'A leisure and hospitality destination on the Galala Plateau in Ain Sokhna, with pools, dining and stays overlooking the Red Sea.',
+        aboutAr: 'وجهة سياحية وترفيهية على هضبة الجلالة بالعين السخنة، فيها حمامات سباحة ومطاعم وإقامة بإطلالة على البحر الأحمر.',
+        roleEn: 'Reels, travel stories and motion posts.', roleAr: 'ريلز وستوريز سفر وبوستات متحركة.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['skyhub-reel-01', 'skyhub-reel-02', 'skyhub-reel-03', 'skyhub-reel-04', 'skyhub-reel-05'] },
+          { key: 'social', labelEn: 'Social media', labelAr: 'سوشيال ميديا', introEn: '', introAr: '', items: ['skyhub-post-01', 'skyhub-mpost-01'] }
+        ] }, logo('sky-hub')),
+      co({ id: 'whwm', short: 'WHWM', tall: true, nameEn: 'World Hotel World Management (WHWM)', nameAr: 'وورلد هوتيل وورلد مانجمنت (<bdi dir="ltr">WHWM</bdi>)',
         industryEn: 'Hospitality & Facility Management', industryAr: 'إدارة الفنادق والضيافة والمنشآت',
         aboutEn: 'A French-Egyptian hospitality and facility management company based at Grand Square Mall in Cairo, specializing in operating and managing hotels, resorts, commercial buildings, and residential destinations to French hospitality standards.',
         aboutAr: 'شركة مصرية فرنسية لإدارة الفنادق والمنشآت مقرها <bdi dir="ltr">Grand Square Mall</bdi>، متخصصة في تشغيل وإدارة الفنادق والمنتجعات والمباني التجارية والسكنية وفق معايير الضيافة الفرنسية.',
-        roleEn: '', roleAr: '' }),
+        roleEn: 'Editing and motion graphics for the company’s videos and brand films.', roleAr: 'مونتاج وموشن جرافيك لفيديوهات الشركة وأفلامها.',
+        categories: [
+          { key: 'videos', labelEn: 'Videos', labelAr: 'فيديوهات', introEn: '', introAr: '', items: ['whwm-video-01', 'whwm-video-02', 'whwm-video-03', 'whwm-video-04', 'whwm-video-05', 'whwm-video-06', 'whwm-video-07', 'whwm-video-08', 'whwm-video-09', 'whwm-video-10', 'whwm-video-11', 'whwm-video-12', 'whwm-video-13', 'whwm-video-14', 'whwm-video-15', 'whwm-video-16', 'whwm-video-17', 'whwm-video-18', 'whwm-video-19', 'whwm-video-20', 'whwm-video-21', 'whwm-video-22'] },
+          { key: 'commercials', labelEn: 'Brand films', labelAr: 'أفلام للعلامة', introEn: '', introAr: '', items: ['whwm-film-01', 'whwm-film-02'] }
+        ] }, logo('whwm')),
       co({ id: 'essec-solar', nameEn: 'ESSEC Solar Engineering', nameAr: 'إيسيك للطاقة الشمسية (<bdi dir="ltr">ESSEC Solar</bdi>)',
         industryEn: 'Renewable Energy & Solar Engineering', industryAr: 'الطاقة المتجددة وهندسة الطاقة الشمسية',
         aboutEn: 'An Egyptian solar energy engineering firm delivering end-to-end design, installation, and maintenance for grid-tied and off-grid solar plants, solar irrigation pumps, solar water heating, desalination, and backup UPS systems.',
         aboutAr: 'شركة مصرية متخصصة في هندسة وحلول الطاقة الشمسية، تقدم خدمات التصميم والتركيب والصيانة لمحطات الطاقة الشمسية وطلمبات الري بالطاقة الشمسية وسخانات المياه الشمسية وأنظمة التحلية والطاقة الاحتياطية.',
         roleEn: '', roleAr: '',
         categories: [
-          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['essec-reel-01', 'essec-reel-02', 'essec-reel-03', 'essec-reel-04', 'essec-reel-05', 'essec-reel-06', 'essec-reel-07', 'essec-reel-08', 'essec-reel-09', 'essec-reel-10', 'essec-reel-11', 'essec-reel-12', 'essec-reel-13', 'essec-reel-14', 'essec-reel-15', 'essec-reel-16', 'essec-reel-17', 'essec-reel-18', 'essec-reel-19', 'essec-reel-20', 'essec-reel-21', 'essec-reel-22', 'essec-reel-23', 'essec-reel-24', 'essec-reel-25'] },
-          { key: 'social', labelEn: 'Social media', labelAr: 'سوشيال ميديا', introEn: '', introAr: '', items: ['essec-gif-01'] }
-        ] }),
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['essec-reel-01', 'essec-reel-02', 'essec-reel-03', 'essec-reel-04', 'essec-reel-05', 'essec-reel-06', 'essec-reel-07', 'essec-reel-08', 'essec-reel-09', 'essec-reel-10', 'essec-reel-11', 'essec-reel-12', 'essec-reel-13', 'essec-reel-14', 'essec-reel-15', 'essec-reel-16', 'essec-reel-17', 'essec-reel-18', 'essec-reel-19', 'essec-reel-20', 'essec-reel-21', 'essec-reel-22', 'essec-reel-23', 'essec-reel-24', 'essec-reel-25', 'essec-reel-26', 'essec-reel-27', 'essec-reel-28', 'essec-reel-29', 'essec-reel-30', 'essec-reel-31', 'essec-reel-32', 'essec-reel-33', 'essec-reel-34', 'essec-reel-35', 'essec-reel-36', 'essec-reel-37', 'essec-reel-38', 'essec-reel-39', 'essec-reel-40', 'essec-reel-41', 'essec-reel-42'] },
+          { key: 'social', labelEn: 'Social media', labelAr: 'سوشيال ميديا', introEn: '', introAr: '', items: ['essec-gif-01'] },
+          { key: 'commercials', labelEn: 'Videos', labelAr: 'فيديوهات', introEn: '', introAr: '', items: ['essec-video-01'] }
+        ] }, logo('essec-solar')),
       co({ id: 'rentex', nameEn: 'Rentex', nameAr: 'رنتكس لتأجير السيارات (<bdi dir="ltr">Rentex</bdi>)',
         industryEn: 'Car Rental & Corporate Fleet Services', industryAr: 'تأجير السيارات وخدمات الأساطيل',
         aboutEn: 'Founded in 2015 in 6th of October City, Rentex is an Egyptian car rental company providing daily, monthly, and corporate vehicle rentals with or without a driver across Greater Cairo and Giza branches.',
         aboutAr: 'شركة مصرية لتأجير السيارات تأسست عام 2015 في 6 أكتوبر، تقدم خدمات التأجير اليومي والشهري وتأجير أساطيل الشركات بسائق أو بدون عبر فروعها في القاهرة الكبرى والجيزة.',
-        roleEn: '', roleAr: '' }),
+        roleEn: 'Reels, motion posts, brand films and the logo animation.', roleAr: 'ريلز وبوستات متحركة وأفلام للعلامة واللوجو أنيميشن.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['rentex-reel-01', 'rentex-reel-02', 'rentex-reel-03', 'rentex-reel-04', 'rentex-reel-05', 'rentex-reel-06', 'rentex-reel-07', 'rentex-reel-08', 'rentex-reel-09', 'rentex-reel-10', 'rentex-reel-11', 'rentex-reel-12', 'rentex-reel-13', 'rentex-reel-14', 'rentex-reel-15', 'rentex-reel-16', 'rentex-reel-17', 'rentex-reel-18'] },
+          { key: 'social', labelEn: 'Social media', labelAr: 'سوشيال ميديا', introEn: '', introAr: '', items: ['rentex-post-01', 'rentex-post-02', 'rentex-gif-01', 'rentex-square-01', 'rentex-design-01'] },
+          { key: 'commercials', labelEn: 'Videos', labelAr: 'فيديوهات', introEn: '', introAr: '', items: ['rentex-video-01', 'rentex-video-02'] },
+          { key: 'logo', labelEn: 'Logo animation', labelAr: 'لوجو أنيميشن', introEn: '', introAr: '', items: ['rentex-logo-01'] }
+        ] }, logo('rentex')),
       co({ id: 'an-marketing', nameEn: 'AN Marketing Agency', nameAr: 'إيه إن للتسويق الرقمي (<bdi dir="ltr">AN Marketing Agency</bdi>)',
         industryEn: 'Digital Marketing & Branding Agency', industryAr: 'وكالة تسويق رقمي وبراندنج',
         aboutEn: 'A New Cairo-based full-service digital marketing and branding agency founded in 2020, specializing in social media campaigns, brand identity, content production, and strategy across real estate, healthcare, and media sectors.',
@@ -186,17 +217,74 @@ window.SITE = {
         industryEn: 'Food & Beverage — Egyptian Restaurant', industryAr: 'مطاعم ومأكولات مصرية',
         aboutEn: 'A modern Egyptian koshary restaurant located in Champs Elysees Mall in the New Administrative Capital, serving signature koshary portions for dine-in, plaza seating, and delivery.',
         aboutAr: 'مطعم كشري مصري عصري يقع في مول شانزليزيه بالعاصمة الإدارية الجديدة، يقدم الكشري المصري بأحجام متنوعة مع خدمة الصالة والجلسات الخارجية والتوصيل.',
-        roleEn: '', roleAr: '' }, logo('kosharista')),
+        roleEn: 'Reels and motion posts.', roleAr: 'ريلز وبوستات متحركة.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['kosh-reel-01', 'kosh-reel-02', 'kosh-reel-03', 'kosh-reel-04', 'kosh-reel-05'] },
+          { key: 'social', labelEn: 'Social media', labelAr: 'سوشيال ميديا', introEn: '', introAr: '', items: ['kosh-post-01', 'kosh-square-01', 'kosh-square-02', 'kosh-square-03'] }
+        ] }, logo('kosharista')),
       co({ id: 'lafah-w-lazah', nameEn: 'Lafah w Lazah', nameAr: 'لفة ولذة (<bdi dir="ltr">Lafah w Lazah</bdi>)',
         industryEn: 'Food & Beverage — Fast-Casual Street Food', industryAr: 'مطاعم ومأكولات سريعة',
         aboutEn: 'An Egyptian fast-casual restaurant at Champs Elysees Mall in the New Administrative Capital, specializing in freshly pan-cooked spiced meat and signature Egyptian street-food sandwiches.',
         aboutAr: 'مطعم مأكولات سريعة مصرية في مول شانزليزيه بالعاصمة الإدارية الجديدة، متخصص في الساندوتشات المصرية الطازجة والمطبوخة على الجريل بخلطات وصوصات مميزة.',
-        roleEn: '', roleAr: '' }),
-      co({ id: 'planet-of-skills', nameEn: 'Planet of Skills', nameAr: 'كوكب المهارات (<bdi dir="ltr">Planet of Skills</bdi>)',
-        industryEn: 'Kids’ Education & Animated Digital Media', industryAr: 'تعليم الأطفال والإعلام الرقمي التفاعلي',
-        aboutEn: 'An Egyptian kids’ educational media brand producing short-form animated podcast episodes and visual explainers that teach children life skills, social awareness, healthy habits, and science concepts in Arabic and English.',
-        aboutAr: 'علامة إعلامية تعليمية مصرية للأطفال تنتج حلقات بودكاست قصيرة وفيديوهات أنيميشن تفاعلية لتنمية المهارات الحياتية والاجتماعية وتبسيط المفاهيم العلمية للأطفال بالعربية والإنجليزية.',
-        roleEn: '', roleAr: '' }),
+        roleEn: 'Reels, motion posts and animated posts.', roleAr: 'ريلز وبوستات متحركة وبوستات جيف.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['lafah-reel-01', 'lafah-reel-02', 'lafah-reel-03', 'lafah-reel-04', 'lafah-reel-05'] },
+          { key: 'social', labelEn: 'Social media', labelAr: 'سوشيال ميديا', introEn: '', introAr: '', items: ['lafah-post-01', 'lafah-post-02', 'lafah-gif-01', 'lafah-square-01', 'lafah-square-02', 'lafah-design-01'] }
+        ] }, logo('lafah-w-lazah')),
+      co({ id: 'planet-of-skills', nameEn: 'Planet of Skills Academy (PSA)', nameAr: 'أكاديمية كوكب المهارات (<bdi dir="ltr">PSA</bdi>)', short: 'PSA', tall: true,
+        industryEn: 'Skills Training & Education', industryAr: 'التدريب وتنمية المهارات',
+        aboutEn: 'A training academy teaching practical, job-ready skills, such as Excel and data tools, through short explainer videos and courses.',
+        aboutAr: 'أكاديمية تدريب بتعلّم مهارات عملية لسوق الشغل، زي <bdi dir="ltr">Excel</bdi> وأدوات البيانات، من خلال فيديوهات شرح قصيرة وكورسات.',
+        roleEn: 'Editing and motion graphics for explainer reels.', roleAr: 'مونتاج وموشن جرافيك لريلز الشرح.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['psa-reel-01', 'psa-reel-02', 'psa-reel-03', 'psa-reel-04', 'psa-reel-05'] },
+          { key: 'social', labelEn: 'Social media', labelAr: 'سوشيال ميديا', introEn: '', introAr: '', items: ['psa-gif-01'] }
+        ] }, logo('planet-of-skills')),
+      co({ id: 'bany', nameEn: 'Bany Real Estate Development', nameAr: 'باني للتطوير العقاري والإنشاء',
+        industryEn: 'Real Estate Development & Construction', industryAr: 'التطوير العقاري والإنشاء',
+        aboutEn: 'An Egyptian real estate development and construction company building mixed-use commercial projects with retail, dining and offices, sold on long installment plans.',
+        aboutAr: 'شركة مصرية للتطوير العقاري والإنشاء، بتبني مشروعات تجارية متعددة الاستخدامات فيها محلات ومطاعم ومكاتب، بأنظمة تقسيط طويلة.',
+        roleEn: 'Reels, 3D project films, social media designs and the logo animation.', roleAr: 'ريلز وأفلام ثري دي للمشروعات وتصميمات سوشيال ميديا واللوجو أنيميشن.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['bany-reel-01', 'bany-reel-02', 'bany-reel-03', 'bany-reel-04', 'bany-reel-05', 'bany-reel-06', 'bany-reel-07', 'bany-reel-08', 'bany-reel-09'] },
+          { key: 'social', labelEn: 'Social media', labelAr: 'سوشيال ميديا', introEn: '', introAr: '', items: ['bany-design-01', 'bany-square-01', 'bany-square-02'] },
+          { key: 'commercials', labelEn: 'Videos', labelAr: 'فيديوهات', introEn: '', introAr: '', items: ['bany-video-01', 'bany-video-02'] },
+          { key: 'logo', labelEn: 'Logo animation', labelAr: 'لوجو أنيميشن', introEn: '', introAr: '', items: ['bany-logo-01'] }
+        ] }, logo('bany')),
+      co({ id: 'glorivia', nameEn: 'Glorivia', nameAr: 'جلوريفيا (<bdi dir="ltr">Glorivia</bdi>)',
+        industryEn: 'Skincare Products', industryAr: 'منتجات العناية بالبشرة',
+        aboutEn: 'A skincare brand making serums and daily care products built around ingredients such as centella.',
+        aboutAr: 'علامة للعناية بالبشرة بتقدّم سيرومات ومنتجات عناية يومية بمكونات زي السنتيلا.',
+        roleEn: 'Product reels: editing and motion graphics.', roleAr: 'ريلز المنتجات: مونتاج وموشن جرافيك.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['glorivia-reel-01', 'glorivia-reel-02', 'glorivia-reel-03', 'glorivia-reel-04', 'glorivia-reel-05', 'glorivia-reel-06', 'glorivia-reel-07', 'glorivia-reel-08', 'glorivia-reel-09'] }
+        ] }, logo('glorivia')),
+      co({ id: 'yora', nameEn: 'Yora Natural Beauty', nameAr: 'يورا للمنتجات الطبيعية (<bdi dir="ltr">Yora</bdi>)', short: 'Yora', tall: true,
+        industryEn: 'Natural Beauty & Skincare Products', industryAr: 'منتجات تجميل وعناية طبيعية',
+        aboutEn: 'A brand of natural beauty and skincare products.',
+        aboutAr: 'علامة لمنتجات التجميل والعناية الطبيعية بالبشرة.',
+        roleEn: 'Reels and motion posts.', roleAr: 'ريلز وبوستات متحركة.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['yora-reel-01', 'yora-reel-02', 'yora-reel-03', 'yora-reel-04', 'yora-reel-05', 'yora-reel-06', 'yora-reel-07'] },
+          { key: 'social', labelEn: 'Social media', labelAr: 'سوشيال ميديا', introEn: '', introAr: '', items: ['yora-post-01'] }
+        ] }, logo('yora')),
+      co({ id: 'jal', nameEn: 'JAL Skin & Aesthetic Clinic', nameAr: 'عيادة جال للجلدية والتجميل (<bdi dir="ltr">JAL</bdi>)', short: 'JAL', tall: true,
+        industryEn: 'Dermatology & Aesthetic Clinic', industryAr: 'عيادة جلدية وتجميل',
+        aboutEn: 'A skin and aesthetic clinic led by Dr. Aya Fahim, offering dermatology, skincare and cosmetic treatments.',
+        aboutAr: 'عيادة جلدية وتجميل بإشراف دكتورة آية فهيم، بتقدّم علاج البشرة وجلسات العناية والتجميل.',
+        roleEn: 'Reels: editing and motion graphics.', roleAr: 'ريلز: مونتاج وموشن جرافيك.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['jal-reel-01', 'jal-reel-02'] }
+        ] }, logo('jal')),
+      co({ id: 'omouma', nameEn: 'Omouma Bela Qalaq', nameAr: 'أمومة بلا قلق',
+        industryEn: 'Motherhood & Family Health Content', industryAr: 'محتوى توعوي للأمومة وصحة الأسرة',
+        aboutEn: 'A motherhood awareness platform by Dr. Lamia Mohamed, sharing practical advice on pregnancy, babies and family life. The name means “motherhood without worry”.',
+        aboutAr: 'منصة توعية للأمهات من دكتورة لمياء محمد، بتقدّم نصايح عملية عن الحمل والأطفال والحياة الأسرية.',
+        roleEn: 'Reels and motion posts.', roleAr: 'ريلز وبوستات متحركة.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['omouma-reel-01', 'omouma-reel-02', 'omouma-reel-03', 'omouma-reel-04'] },
+          { key: 'social', labelEn: 'Social media', labelAr: 'سوشيال ميديا', introEn: '', introAr: '', items: ['omouma-post-01'] }
+        ] }, logo('omouma')),
       co({ id: 'maghawry', nameEn: 'Dr. Mohamed Maghawry', nameAr: 'د. محمد مغاوري',
         industryEn: 'Public Figure — Islamic Vocalist & Content Creator', industryAr: 'شخصية عامة — منشد أزهري وصانع محتوى',
         aboutEn: 'A prominent Egyptian Al-Azhar-affiliated Islamic vocalist (Munshid), Quran reciter, and dentist with a combined audience exceeding 600K+ followers on Facebook and 140K+ subscribers on YouTube, known for nasheeds and cultural anthems.',
@@ -257,6 +345,7 @@ window.SITE = {
     { id: 'print', ratio: '16:9', en: { name: 'Print & Advertising', desc: 'Catalogues, brochures, billboards and exhibition stands.' }, ar: { name: 'الطباعة والإعلان', desc: 'كتالوجات وبروشورات ولوحات إعلانية وأجنحة معارض.' } },
     { id: 'reels', ratio: '9:16', en: { name: 'Reels & Short Videos', desc: 'Vertical edits and motion graphics for short-form platforms.' }, ar: { name: 'الريلز والفيديوهات القصيرة', desc: 'مونتاج طولي وموشن جرافيك لمنصات الفيديو القصير.' } },
     { id: 'cinematics', ratio: '16:9', en: { name: 'Cinematics & Commercials', desc: 'Brand films and horizontal commercials.' }, ar: { name: 'السينماتك والإعلانات', desc: 'أفلام للعلامات التجارية وإعلانات أفقية.' } },
+    { id: 'motion', ratio: '16:9', en: { name: 'Logo Animation', desc: 'Logos brought to life for openers, endings and brand moments.' }, ar: { name: 'لوجو أنيميشن', desc: 'لوجوهات بتتحرك للبدايات والنهايات ولحظات العلامة.' } },
     { id: 'ai', ratio: '16:9', en: { name: 'AI Video Production', desc: 'Commercial video made with generative tools, directed shot by shot.' }, ar: { name: 'إنتاج فيديو بالذكاء الاصطناعي', desc: 'فيديو تجاري بأدوات التوليد، متوجّه لقطة بلقطة.' } }
   ],
 
@@ -396,11 +485,89 @@ window.SITE = {
       '1_lNTB5UFIGy4zWTwS4HTSQnbtC6NR_w9',
       '1WhlgQpsgsY36q0CHWheX9qldJnB_w3-p',
       '1iLc_hwULKZAg444av2p7jDAxXMsiUCF7',
-      '1xppjtNsFwxtH2ePKgfX8WcM3zzS1In-i'
+      '1xppjtNsFwxtH2ePKgfX8WcM3zzS1In-i',
+      /* added Dec 2026 (videos the owner uploaded later) */
+      '15BfeZvWIjLPeaOq0Y4BR8EU1VIumHNIv',
+      '11jAoPHPh4SM1maww3MUh0clKtFYIf2qg',
+      '1WmVS9nGAmzSHP5C3JIsP6oAut0-fKfCs',
+      '1g7mwJtsbP1dEReXqnKKuaMNqS82Xv232',
+      '1uV5oHLj26jg1pS-cLp3leAQ5egU0_D2U',
+      '1MJbV_oWr9vD0bB2dptcJ-rusfn2ofkrn',
+      '1ylPJTAioLZRB06a5-dXl1JCcgtVjgUhV',
+      '1AorOCzFQdGKy5DdLxuZJZP6XA7v7V3CU',
+      '1pXjRGHQ4COJcCbE4ihSACJJ90d7ll-4W',
+      '1y6hd-A7iHxpA6Q69K06AfdOld-kj06L5',
+      '1NLDA6q_BF_hNBI5H-_2PIuAZfofJcNES',
+      '18b-CmeMiDQ6-z4CoaX9MKKhEKWv-hh87',
+      '1AsV37afyuVBkby86uvN4wZezt3YXuJxF',
+      '109IMx_o3vrFu5CohWv6ZtDLWp46VtchU',
+      '1-vk9_cT9itsCIPN1wTUrAczNagJpNR5c',
+      '1U2KAY1HD-E25YEdzzLHd958HPpMp9Z9e',
+      '14MwJGfCX5cSw0tGrr4uB_WmpQHtdLYH2'
     ], 'Reel', 'ريلز', EDIT_EN, EDIT_AR);
+    drive('essec-solar', 'essec-video', 'cinematics', 'video', '16:9', ['19aXy_dLMlqA8Fmwt_VBa9FH8ETS1NgPH'], 'Video', 'فيديو', EDIT_EN, EDIT_AR);
     drive('essec-solar', 'essec-gif', 'social', 'image', '1:1', [
       '1SVQhhyN85WBz9kbm5Z8FSd77NPd0afgg'
     ], 'Animated post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    /* Dec 2026 batch: past clients the owner sent from Drive (logos cut out into assets/logos/). GIFs sit with the posts;
+       logo animations get their own category (global category "motion"). Rentex "PRV" (a preview of the 16:9 film) is left out as a duplicate. */
+    drive('omouma', 'omouma-reel', 'reels', 'video', '9:16', ['1-ubyDAcGhh21UW28BSeV5W1TDiAUTxIJ', '1AIoeG-3XHa3k6n9ykKCn89o4eswLtE93', '1V6ToAoOgRrRrgNCC787a_ViZadAfZyqT', '1cXcFTsk7P6jep7pJxKvnWXuh1AnH1xqJ'], 'Reel', 'ريلز', 'Editing and motion graphics', 'مونتاج وموشن جرافيك');
+    drive('omouma', 'omouma-post', 'social', 'video', '1:1', ['1E_lB2KQTytT02qAzVgnZZhyPIGwYwiXo'], 'Motion post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('jal', 'jal-reel', 'reels', 'video', '9:16', ['1CZVqyxvgWOHkuf8F_zaCV3-Og3FOanws', '1-_ZUzUWTS32HalOmUGEXIicW1U1xu3Kb'], 'Reel', 'ريلز', 'Editing and motion graphics', 'مونتاج وموشن جرافيك');
+    drive('sky-hub', 'skyhub-reel', 'reels', 'video', '9:16', ['1GYpVjzhLjXl-rE_5duIKkRfd2cS3fHP_', '1PPvaGpm3RQ5DkNApWZlP2D0R9_Ux3Ho2', '11mGhjVmKVb88iUWTpgBO3aCBtdWo9jKj', '1FHSeVSpR5-IWvfCoWjyD2YZDAyz90FQi', '1mLLfRabThFz1m4IM-OKf0hLxpP0LU7XH'], 'Reel', 'ريلز', 'Editing and motion graphics', 'مونتاج وموشن جرافيك');
+    drive('sky-hub', 'skyhub-post', 'social', 'video', '4:5', ['1DS9sioVDHGnx1Q9Rmy8gPOPvxwzZPC3W'], 'Animated post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('sky-hub', 'skyhub-mpost', 'social', 'video', '9:16', ['1pJs3eZsbbqbvYhLwPr05VSdQXkXXNdt7'], 'Motion post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('yora', 'yora-reel', 'reels', 'video', '9:16', ['1KWJxPFMGchZ5s4jXNfnKqpHM-WpoUC8d', '1UkbK-DsVM6IMu2ahjCAhVxw6kaJkJnqV', '1hQ_i_o08gQ1ihktR62lvLU_V7Y-si9sW', '1O22cBRW2mdtzW_nDT5TNApdNd4tvpRfe', '1BX9XqtyCddbG6qYWV1ICyCzW9I_ewWta', '1vleZZtonz5UYX3DXh-wedY1GLAseCsmS', '1CgeQDfS7wmNgTCUadPdxQU89jNhPBP7h'], 'Reel', 'ريلز', 'Editing and motion graphics', 'مونتاج وموشن جرافيك');
+    drive('yora', 'yora-post', 'social', 'video', '4:5', ['115pwzjFn_4goZzFhfQIa02gGLrYQHVpo'], 'Motion post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('bany', 'bany-reel', 'reels', 'video', '9:16', ['17C7wWlbt9NudjzhSW4URHtpVLVMKPmQ9', '1ZQTVMamA0l0QaXvEVJTvCpiQu3F-3dZN', '1dWYE6dAuONrYy5wFCDOtwmhXM3WvMMhf', '1edK2PPwzh8rlhSprp5hQR3JyaVSnbD8W', '1H7Gi2zW749IsSzurg74jHb15cgbpJ0b8', '1TUeOGY_mkyUULRe2o9x2TMg-t3leo2lW', '1f7OGOcKUSpFr255qex-Tq6nWdrqS0BpU', '1uNSP8IRMFc2BxhGNXzzU2XWNP5hXyjtT', '1JcBK4OTmFOl2tu4gEvR4Uq2ISWWyVzd8'], 'Reel', 'ريلز', 'Editing and motion graphics', 'مونتاج وموشن جرافيك');
+    drive('bany', 'bany-design', 'social', 'image', '4:5', ['18bUiNBlm59grXHRo03zPP6Rc5t-BCNih'], 'Social post', 'بوست سوشيال', 'Graphic design', 'تصميم جرافيك');
+    drive('bany', 'bany-square', 'social', 'image', '1:1', ['15thWShUiA9GFa3E00n-1T1Ac2OB6sqSg', '1R7W3OSx0x8fOnHEOPJCi9ZCDJrC5ahAG'], 'Social post', 'بوست سوشيال', 'Graphic design', 'تصميم جرافيك');
+    drive('bany', 'bany-video', 'cinematics', 'video', '16:9', ['1-Nq_7NYoldkuO3OfZevj7fYAHj1OsjSu', '1s5xFxtGkPRfgnckisrF4FREKybbtxUJL'], 'Video', 'فيديو', 'Editing and motion graphics', 'مونتاج وموشن جرافيك');
+    drive('bany', 'bany-logo', 'motion', 'video', '9:16', ['12JvIMIvM_PfOuEuC1gcfTo5TqJ8b75ft'], 'Logo animation', 'لوجو أنيميشن', 'Logo animation', 'لوجو أنيميشن');
+    drive('lafah-w-lazah', 'lafah-reel', 'reels', 'video', '9:16', ['1Sb75tCzdZnfksyIeWRTHPBYNOHdatiJl', '1myatBxmEGEV0aKVU0MjASzWcwOhgHzLi', '1JTQVv4lJUAVwhSn7lE4bkQc49CLUXuns', '18zr7iIpE6Qkw92QJRsI7jBh53RP8i3S-', '1PsUm-Qt5v4Bt7qpKBvwtlK8eaRu0wx9B'], 'Reel', 'ريلز', 'Editing and motion graphics', 'مونتاج وموشن جرافيك');
+    drive('lafah-w-lazah', 'lafah-post', 'social', 'video', '4:5', ['1zcLIWsZkkR4s2PN28jKo80o-2-ffQY46', '1q5O31tgBAxREyyCjU_RfeTzHeOMsmnBb'], 'Motion post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('lafah-w-lazah', 'lafah-gif', 'social', 'image', '1:1', ['1xarXB1Qt1wpF6FFJaGqnVqlPZ3LJBA0e'], 'Animated post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('lafah-w-lazah', 'lafah-square', 'social', 'video', '1:1', ['1ceNfcC0l85o1hrJ8oD83VTQsOQ5_YFUI', '1SH4-tBVmwZpLAPy6eEYeXc61SxOzrCSM'], 'Motion post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('lafah-w-lazah', 'lafah-design', 'social', 'image', '1:1', ['1IAK0eY4skl6uEfzt-W-opgY3uuRjuXp9'], 'Social post', 'بوست سوشيال', 'Graphic design', 'تصميم جرافيك');
+    drive('glorivia', 'glorivia-reel', 'reels', 'video', '9:16', ['1V-LT11OwbcgqO_QZ8oXshqxEX37Pm9dG', '1j0SFMCN8s-ev94VnQ00nia3FjGexcxhm', '1TGifqlK99_eDBIss7rCyBpJ3ISn6alQ4', '1CQrHIWi-YbENzGzIVIOiYOWgOpyoY9yn', '1kclthPJN3klbtrC7x23MmkdlSOVnLte3', '1zyMvyZxug5lIYj743jUbzA6VxssDHIOB', '12NjD5FZuEg_oMWPBmGSuZay5XYMLZRcO', '1AE1zOPLElyBqd_l8VLVxT0KT_bC5qy6a', '10ucKatd3GEi-dVsWF8jyP9TfY0NPN4nO'], 'Reel', 'ريلز', 'Editing and motion graphics', 'مونتاج وموشن جرافيك');
+    drive('kosharista', 'kosh-reel', 'reels', 'video', '9:16', ['1RoGFXgbPyrSEO6eKSLc_ZQe6jO24iTbg', '1QsXClFelMI9YGle8uBrlSrAykIbycYsu', '1M1-8xkmp7kCDyjCAhFB9BQmvgIKJT-Ys', '1IXartdDwwBGMtXZhByZDZJQyP-kvjFg-', '1HaPyXPeowLJYFIlGTnUoD2JNq8NtIPan'], 'Reel', 'ريلز', 'Editing and motion graphics', 'مونتاج وموشن جرافيك');
+    drive('kosharista', 'kosh-post', 'social', 'video', '4:5', ['1UytMlrPrSqUQ8N1wSWv-Ds2UeE_lS29q'], 'Motion post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('kosharista', 'kosh-square', 'social', 'video', '1:1', ['1MNzMLa77PAYbITyqeGpr368528l0Efgv', '1vwFm-L75F7C_l7_-7DUBKIlCQNrV_1Bx', '1pxybaQTKB9umdeakr1UxeKxXneCDH_je'], 'Motion post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('rentex', 'rentex-reel', 'reels', 'video', '9:16', ['12K-IqO-t9GZxsDPs7suZ1QEkJWKgvGNU', '18YPFrgt-TEFW0XkleZ8veDCns1ibqOmb', '1x6Z8qHIgU_588JuAIp_v-qDndeEtucSE', '17I43qFOwFjRmzKyV5aQFcoUZMKMIO8Jf', '1MSChJDRAmfA46QWV_agO028HzqJfo6wq', '16MqyJT2gr3Cu3ocLZocHUy3mivivC6Gg', '1SYYav7_UnDw-tjOe5bxu4lYsHLfqevHN', '13hOT-CSdVPwhwQlFFGPdv35I6BqYiwNj', '14uvJqmH2wgZ_TxEAwnfCjZhEKGXPqZer', '1E8zHiJZwdpxJ72FzJ2Em3YolIjLVSSdJ', '1N6W8Tl05T9QXCx7ZvZ66gDySPMArMuYT', '1vkBg2P0VZtS2BkPW3kxQmkdNSFS3Q0K3', '17YB6vk3DBLzG7Ao1NVUtsNlkDMUXUI5b', '174jndampAkVeGbT6Ma1U6ZsevizkU-CL', '1s8HZFnJf28gVPZzhEKL6_m_1QrLTiPvL', '1ZOoNxIIOQrHeeNuTLfBRRnbk56NEqEDZ', '1YNgAQscDOsIPFvH12Xxj5XkNoCScQme0', '1R2QC-izoVK__zURHhG5qzQdJjKRevbdU'], 'Reel', 'ريلز', 'Editing and motion graphics', 'مونتاج وموشن جرافيك');
+    drive('rentex', 'rentex-post', 'social', 'video', '4:5', ['1udrt0iZwE0jkPj7wKE-WmuX9y1HVRCn7', '1cIHOHCwTVIfZ0cubtE6FhGAacG-oDu3_'], 'Motion post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('rentex', 'rentex-gif', 'social', 'image', '4:5', ['1PQml899dFFtuLp3i4hDFubJufgctT21W'], 'Animated post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('rentex', 'rentex-square', 'social', 'video', '1:1', ['1E_DzrNdrDJK5YjnHu4Pq_-fZE691X6_X'], 'Motion post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    drive('rentex', 'rentex-design', 'social', 'image', '9:16', ['1sK6UybjiAlRW7KmWosZrzIdQFiYaj8U6'], 'Social post', 'بوست سوشيال', 'Graphic design', 'تصميم جرافيك');
+    drive('rentex', 'rentex-video', 'cinematics', 'video', '16:9', ['11B32tNPXeLqQnnevhZOu46MOhGkbOeh9', '12KG3dZnRNvk04g5Oy51yYpgj5KsxU7dX'], 'Video', 'فيديو', 'Editing and motion graphics', 'مونتاج وموشن جرافيك');
+    drive('rentex', 'rentex-logo', 'motion', 'video', '16:9', ['1Lw0mHW7AXKBdWrwlU1kC4mWyKfMc_YXM'], 'Logo animation', 'لوجو أنيميشن', 'Logo animation', 'لوجو أنيميشن');
+    drive('planet-of-skills', 'psa-reel', 'reels', 'video', '9:16', ['1Iz8-t2leIcZsee4aN4vQsTapzOWvxW1j', '1PH3mjllVL0vhh5_jNIFqsCKzJGonOw8V', '1p0FduM-5oQfuPdkLd9mH2mk6VcITvBPj', '1fzhfxCc-MZLigIetWunu03s9G4PiuROJ', '1yvwk_TpO9XOFQFKpqIxRtzRuLq18SOsc'], 'Reel', 'ريلز', 'Editing and motion graphics', 'مونتاج وموشن جرافيك');
+    drive('planet-of-skills', 'psa-gif', 'social', 'image', '9:16', ['1p1znzl53W20mtU8XBRM0wGdBcTxbKFgB'], 'Animated post', 'بوست متحرك', 'Motion design', 'موشن ديزاين');
+    /* WHWM: YouTube videos the owner sent (Dec 2026). Shorts are vertical; two are horizontal brand films. */
+    (function () {
+      var titles = { 'wx9hWnyarKM': ['Opening reel', 'ريلز الافتتاح'], 'UojZ85hkqmE': ['Fashion', 'فاشون'] };
+      ['wx9hWnyarKM', 'E9Aw-XhwPf8', 'eCGacCZuQbE', 'KXKhCl4FdAI', 'yT3_pVHyRSM', '4QzTuyRkgn8', 'I19wy4oIr4s', 'UojZ85hkqmE', 'OXiZCxIDe9Q', '-zb2gylSmoc', 'A5P-vW3K1-U', 'ci6toS0EHiM', 'LQIjIb5btPM', 'pJGce95c6eI', 'BS9RB-G7h4k', 'fQITIOlTfWA', 'cJ-7muNPQyI', 'dsH65XtFHcs', 'lGlYLsDZfH4', 'X6SgpkzMMg0', 'Z5PLVFVgUvE', 'V9TbLMcWthU'].forEach(function (id, i) {
+        var n = String(i + 1).padStart(2, '0'), tt = titles[id];
+        list.push({ id: 'whwm-video-' + n, category: 'reels', type: 'video', youtube: id, ratio: '9:16', client: 'whwm',
+          en: { title: tt ? tt[0] : 'Video ' + n, role: EDIT_EN, decision: null },
+          ar: { title: tt ? tt[1] : 'فيديو ' + n, role: EDIT_AR, decision: null } });
+      });
+      ['HE2GFqUWuFA', 'C3L-qr_DU68'].forEach(function (id, i) {
+        var n = String(i + 1).padStart(2, '0');
+        list.push({ id: 'whwm-film-' + n, category: 'cinematics', type: 'video', youtube: id, ratio: '16:9', client: 'whwm',
+          en: { title: 'Brand film ' + n, role: EDIT_EN, decision: null },
+          ar: { title: 'فيلم ' + n, role: EDIT_AR, decision: null } });
+      });
+    })();
+    /* Beauty Center Maher & Waleed: YouTube Shorts (type 'video' with a youtube id; the card plays a muted
+       preview while it is on screen, the viewer plays it from the start with sound). The first four are the newest. */
+    ['8xxUdlI5uYY', 'SLKeLPiXmCU', 'xVm4Gc-eh-4', 'mCJSpk0T7wk', '1t8ITmcqbu8', 'd99WlvE1GaU', 'iajgxKm5-X0', 'KXlE5n6Rk2g', 'bEPQE5l2BR4', '-gjlJddn654'].forEach(function (id, i) {
+      var n = String(i + 1).padStart(2, '0');
+      var titles = { '8xxUdlI5uYY': ['Dermapen', 'ديرمابن'], 'KXlE5n6Rk2g': ['Your hair keeps receipts', 'شعرك فاكر كل حاجة'], '-gjlJddn654': ['Event tomorrow', 'الإيفنت بكرة'] };
+      var tt = titles[id];
+      list.push({ id: 'mw-reel-' + n, category: 'reels', type: 'video', youtube: id, ratio: '9:16', client: 'maher-waleed',
+        en: { title: tt ? tt[0] : 'Reel ' + n, role: EDIT_EN, decision: null },
+        ar: { title: tt ? tt[1] : 'ريلز ' + n, role: EDIT_AR, decision: null } });
+    });
     return list;
   })(),
 
@@ -524,9 +691,11 @@ window.SITE = {
 
   // Contact: taken from the design brief. The old site listed different details; confirm before launch.
   contact: {
-    email: 'abdelmoneim.ashraf.diab@gmail.com',
-    phone: '+20 112 202 6078',
-    whatsapp: 'https://wa.me/201122026078',
+    email: 'abdelmoneimashrafdiab@gmail.com',
+    phone: '+20 115 074 1729',
+    tel: 'tel:+201150741729',
+    whatsappNumber: '+20 120 803 0992',
+    whatsapp: 'https://wa.me/201208030992',
     socials: [
       { name: 'Behance', url: 'https://www.behance.net/bodadiab' },
       { name: 'LinkedIn', url: 'https://www.linkedin.com/in/abdelmoneimdiab/' },
@@ -537,10 +706,57 @@ window.SITE = {
     reel: 'https://drive.google.com/drive/folders/1jIKtJWc1zTp2mR-sIEPpgVQG-CTPOdEz?usp=sharing'
   },
 
+  /* Toolkit (home, after About): each tool with what it is used for. Names stay in English in both languages. */
+  tools: {
+    apps: [
+      { name: 'After Effects', mark: 'Ae', use: { en: 'Motion graphics', ar: 'موشن جرافيك' } },
+      { name: 'Premiere Pro', mark: 'Pr', use: { en: 'Editing', ar: 'مونتاج' } },
+      { name: 'DaVinci Resolve', mark: 'Dv', use: { en: 'Colour grading', ar: 'تلوين' } },
+      { name: 'Photoshop', mark: 'Ps', use: { en: 'Retouching and compositing', ar: 'ريتاتش وتركيب' } },
+      { name: 'Illustrator', mark: 'Ai', use: { en: 'Vector and brand assets', ar: 'فيكتور وعناصر الهوية' } },
+      { name: 'InDesign', mark: 'Id', use: { en: 'Print and layouts', ar: 'طباعة ولياوت' } },
+      { name: 'Blender', mark: 'Bl', use: { en: '3D', ar: 'ثري دي' } }
+    ],
+    ai: [
+      { name: 'ChatGPT', mark: 'Gpt', use: { en: 'Ideas and scripts', ar: 'أفكار وسكريبتات' } },
+      { name: 'Claude', mark: 'Cl', use: { en: 'Workflows and planning', ar: 'ورك فلو وتنظيم التاسكات' } },
+      { name: 'Gemini', mark: 'Ge', use: { en: 'Research', ar: 'بحث' } },
+      { name: 'Google Flow / Veo', mark: 'Veo', use: { en: 'AI video', ar: 'فيديو بالذكاء الاصطناعي' } },
+      { name: 'Kling', mark: 'Kl', use: { en: 'AI video', ar: 'فيديو بالذكاء الاصطناعي' } },
+      { name: 'Higgsfield', mark: 'Hf', use: { en: 'Cinematic camera moves', ar: 'حركات كاميرا سينمائية' } },
+      { name: 'Runway', mark: 'Rw', use: { en: 'AI video and editing', ar: 'فيديو ومونتاج بالذكاء الاصطناعي' } }
+    ]
+  },
+
+  /* Fresh off the timeline (home): the newest work, newest first. Each entry points at a project in
+     `projects` and carries the month it was finished.
+     STAND-INS: these six are existing pieces used only to preview the layout. Replace them with the new work. */
+  fresh: [
+    { id: 'mw-reel-01', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'mw-reel-02', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'mw-reel-03', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'mw-reel-04', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } }
+  ],
+
+  /* The rig (#/rig): the owner's workstation, read from the machine on 2026-12-08.
+     part ids match the meshes in the 3D case (assets/js/rig-3d.js). */
+  rig: [
+    { part: 'gpu', en: { k: 'Graphics card', v: 'NVIDIA GeForce RTX 5070 Ti', d: '16 GB GDDR7. GPU rendering, AI video and local models on CUDA.' },
+      ar: { k: 'كارت الشاشة', v: 'NVIDIA GeForce RTX 5070 Ti', d: '16 جيجا GDDR7. رندر على الكارت، فيديو بالذكاء الاصطناعي، وموديلات شغالة على الجهاز.' } },
+    { part: 'cpu', en: { k: 'Processor', v: 'Intel Core i5-12600K', d: '10 cores, 16 threads. Encoding, exports and multitasking.' },
+      ar: { k: 'البروسيسور', v: 'Intel Core i5-12600K', d: '10 أنوية و16 ثريد. تصدير وإنكودنج وشغل على كذا برنامج مع بعض.' } },
+    { part: 'ram', en: { k: 'Memory', v: '48 GB DDR4-3200', d: 'Four sticks. Long timelines, heavy comps and big Photoshop files.' },
+      ar: { k: 'الرامات', v: '48 GB DDR4-3200', d: 'أربع رامات. تايم لاين طويل، كومبوزيشن تقيلة، وملفات فوتوشوب كبيرة.' } },
+    { part: 'board', en: { k: 'Motherboard', v: 'MSI PRO Z690-A DDR4', d: 'Z690 chipset, PCIe 4.0 NVMe slots.' },
+      ar: { k: 'المازربورد', v: 'MSI PRO Z690-A DDR4', d: 'شيبست Z690 ومداخل NVMe بسرعة PCIe 4.0.' } },
+    { part: 'ssd', en: { k: 'Storage', v: 'Corsair MP600 PRO NH 1 TB NVMe', d: 'Plus a 250 GB NVMe, a 4 TB hard drive and a 4 TB external for archives.' },
+      ar: { k: 'التخزين', v: 'Corsair MP600 PRO NH 1 TB NVMe', d: 'ومعاه NVMe ‏250 جيجا، وهارد 4 تيرا، وهارد خارجي 4 تيرا للأرشيف.' } }
+  ],
+
   ui: {
     en: {
       title: 'Abdelmoneim Diab | Visual & Motion Lab',
-      nav: { home: 'Home', work: 'Work', experience: 'Experience', contact: 'Contact' },
+      nav: { home: 'Home', work: 'Work', experience: 'Experience', contact: 'Contact', rig: 'The rig' },
       seeWork: 'See the work',
       getInTouch: 'Get in touch',
       clientsLabel: 'Selected clients',
@@ -552,13 +768,14 @@ window.SITE = {
       edition: 'Portfolio 2026',
       menu: 'Menu',
       menuClose: 'Close',
-      navSig: { home: 'H{O}ME', work: 'W{O}RK', experience: 'EXPER{I}ENCE', contact: 'C{O}NTACT' },
+      navSig: { home: 'H{O}ME', work: 'W{O}RK', experience: 'EXPER{I}ENCE', contact: 'C{O}NTACT', rig: 'THE R{I}G' },
       workGiant: 'W{O}RK',
       selected: 'Selected pieces',
       footName: 'ABDEL M{O}NEIM ASHR{A}F',
       rights: 'All rights reserved.',
       circleTitle: 'CREATIVE C{I}RCLE',
       clientsTitle: 'Clients & industries',
+      groupCount: 'companies', groupOpen: 'See the companies', groupClose: 'Close',
       clientsIntro: 'The companies I have worked with, and the industries they work in. Open one to see what I made for it.',
       open: 'Open',
       back: '← Back to Home',
@@ -599,17 +816,22 @@ window.SITE = {
       contactTitle: 'Let’s make something people stop for.',
       contactIntro: 'For projects, roles and collaborations.',
       email: 'Email',
-      phone: 'Phone and WhatsApp',
+      phone: 'Phone',
+      whatsappLabel: 'WhatsApp Business',
       elsewhere: 'Elsewhere',
       reel: 'Video reel',
       based: 'Based in Cairo, Egypt',
       ndaNote: 'Some agency and corporate work is under NDA and can be shown privately.',
       ratios: { '9:16': 'Reels', '4:5': 'Social', '16:9': 'Commercials' },
-      langLabel: 'Language'
+      langLabel: 'Language',
+      toolsApps: 'Software', toolsAi: 'AI tools', kitTitle: 'Toolkit', kitHint: 'Point at a tool', kitClose: 'Close',
+      kitLead: 'I build AI workflows that plan my tasks, speed up my edits and produce content, all running on my own machine.',
+      freshTitle: 'Fresh off the t{i}meline', freshIntro: 'The newest pieces, straight from the edit. Newest first.', freshNew: 'New', freshLink: 'New work',
+      rigGiant: 'THE R{I}G', rigIntro: 'The machine every frame is made on. Turn it, point at a part, click to look inside.', rigWhole: 'Whole rig', rigHint: 'Drag to turn. Click a part to look inside.', rigFallback: 'The 3D view needs WebGL. Here is the full spec sheet.', rigUse: 'What it means for your project', rigUses: ['4K editing and colour grading without proxies', 'GPU rendering in Blender and After Effects', 'AI video and image tools run on my own machine, so files stay private']
     },
     ar: {
       title: 'عبد المنعم دياب | معمل بصري وموشن',
-      nav: { home: 'الرئيسية', work: 'الأعمال', experience: 'الخبرات', contact: 'تواصل' },
+      nav: { home: 'الرئيسية', work: 'الأعمال', experience: 'الخبرات', contact: 'تواصل', rig: 'الجهاز' },
       seeWork: 'شوف الأعمال',
       getInTouch: 'تواصل معايا',
       clientsLabel: 'عملاء اشتغلت معاهم',
@@ -621,13 +843,14 @@ window.SITE = {
       edition: 'بورتفوليو 2026',
       menu: 'القائمة',
       menuClose: 'إغلاق',
-      navSig: { home: 'الرئيسية', work: 'الأعمال', experience: 'الخبرات', contact: 'تواصل' },
+      navSig: { home: 'الرئيسية', work: 'الأعمال', experience: 'الخبرات', contact: 'تواصل', rig: 'الجهاز' },
       workGiant: 'الأعمال',
       selected: 'مختارات',
       footName: 'عبد {المنعم} أشرف',
       rights: 'كل الحقوق محفوظة.',
       circleTitle: 'شركــاء الإبــداع',
       clientsTitle: 'العملاء والمجالات',
+      groupCount: 'شركات', groupOpen: 'شوف الشركات', groupClose: 'إغلاق',
       clientsIntro: 'الشركات اللي اشتغلت معاها، والمجالات اللي بتشتغل فيها. افتح أي شركة وشوف عملت لها إيه.',
       open: 'افتح',
       back: 'العودة للرئيسية →',
@@ -668,13 +891,18 @@ window.SITE = {
       contactTitle: 'يلا نعمل حاجة توقّف اللي بيتفرج.',
       contactIntro: 'للمشاريع والوظائف والتعاون.',
       email: 'البريد الإلكتروني',
-      phone: 'التليفون وواتساب',
+      phone: 'التليفون',
+      whatsappLabel: 'واتساب البيزنس',
       elsewhere: 'حساباتي',
       reel: 'فيديو الأعمال',
       based: 'مقيم في القاهرة، مصر',
       ndaNote: 'جزء من شغل الوكالات والشركات تحت اتفاقية سرية، وممكن أعرضه بشكل خاص.',
       ratios: { '9:16': 'ريلز', '4:5': 'سوشيال', '16:9': 'إعلانات' },
-      langLabel: 'اللغة'
+      langLabel: 'اللغة',
+      toolsApps: 'البرامج', toolsAi: 'أدوات الذكاء الاصطناعي', kitTitle: 'الأدوات', kitHint: 'قف على أي أداة', kitClose: 'اقفل',
+      kitLead: 'بعمل ورك فلو بالذكاء الاصطناعي بينظّم تاسكاتي، ويسرّع المونتاج، ويطلّع المحتوى، وكله شغال على جهازي.',
+      freshTitle: 'طازة من التايم لاين', freshIntro: 'أحدث الشغل، خارج من المونتاج على طول. الأحدث الأول.', freshNew: 'جديد', freshLink: 'شغل جديد',
+      rigGiant: 'الجهاز', rigIntro: 'الجهاز اللي كل فريم بيتعمل عليه. لفّه، وقف على أي قطعة، ودوس عشان تدخل جواه.', rigWhole: 'الجهاز كله', rigHint: 'اسحب عشان تلف. دوس على قطعة عشان تدخل جوه.', rigFallback: 'العرض الـ 3D محتاج WebGL. دي المواصفات كاملة.', rigUse: 'ده يفرق في مشروعك إزاي', rigUses: ['مونتاج وتلوين <bdi dir="ltr">4K</bdi> من غير بروكسي', 'رندر على كارت الشاشة في <bdi dir="ltr">Blender</bdi> و <bdi dir="ltr">After Effects</bdi>', 'أدوات الفيديو والصور بالذكاء الاصطناعي شغالة على جهازي، فملفاتك بتفضل عندي']
     }
   }
 };
