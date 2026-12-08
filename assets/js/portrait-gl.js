@@ -145,6 +145,8 @@
     };
     var img = new Image();
     img.decoding = 'async';
+    // a photo uploaded from the admin dashboard lives on Supabase Storage: ask for it with CORS so WebGL may use it
+    if (/^https?:/.test(opts.src) && opts.src.indexOf(location.origin) !== 0) img.crossOrigin = 'anonymous';
     img.onload = function () {
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);

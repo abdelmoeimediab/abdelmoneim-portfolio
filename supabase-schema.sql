@@ -53,3 +53,25 @@ begin
     execute format('create policy "admin delete" on public.%I for delete to authenticated using ((select public.is_portfolio_admin()))', t);
   end loop;
 end $$;
+
+-- Added 2026-12-08 (migration portfolio_media_and_publish): admin dashboard uploads and the publish button.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('portfolio-media', 'portfolio-media', true, 10485760, array['image/jpeg','image/png','image/webp','image/avif'])
+on conflict (id) do nothing;
+create policy "portfolio media admin insert" on storage.objects for insert to authenticated
+  with check (bucket_id = 'portfolio-media' and (select public.is_portfolio_admin()));
+create policy "portfolio media admin update" on storage.objects for update to authenticated
+  using (bucket_id = 'portfolio-media' and (select public.is_portfolio_admin()))
+  with check (bucket_id = 'portfolio-media' and (select public.is_portfolio_admin()));
+create policy "portfolio media admin delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'portfolio-media' and (select public.is_portfolio_admin()));
+-- Server-only values: 'vercel_deploy_hook' (the Vercel deploy hook URL) and 'last_publish'. RLS on with no policies on
+-- purpose (the advisor's "RLS enabled, no policy" note is expected): only the service role reads it, in the
+-- portfolio-publish Edge Function.
+create table if not exists public.portfolio_private (
+  id text primary key,
+  value text not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.portfolio_private enable row level security;
+revoke all on public.portfolio_private from anon, authenticated;

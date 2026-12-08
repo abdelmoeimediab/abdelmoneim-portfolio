@@ -6,6 +6,13 @@
 //   - portfolio_settings: 'site' (everything else in SITE), 'ui' (both languages), 'circle' (Creative Circle)
 //   - rows whose id is no longer on the site are deleted, so old data does not pile up.
 // Run it after every content change (Phase 1 the site still reads content.js; Phase 2 will read these tables).
+// WARNING (since 2026-12-08): Supabase is now the source of the content (the admin dashboard edits it and the build
+// reads it). Running this pushes the repo's content.js over the database and DELETES anything added in the dashboard
+// since. It refuses unless you pass --force. To bring the repo up to date instead, run tools/pull-content.js.
+if (!process.argv.includes('--force')) {
+  console.error('Refusing: this would overwrite the database with assets/js/content.js. Use tools/pull-content.js, or pass --force.');
+  process.exit(1);
+}
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -20,7 +27,7 @@ const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
 const j = (o) => q(JSON.stringify(o)) + '::jsonb';
 
 const partners = S.companies.map((c, i) => Object.assign({}, c, { order: i, logo: abs(c.logo), logoMono: abs(c.logoMono) }));
-const projects = S.projects;
+const projects = S.projects.map((p, i) => Object.assign({}, p, { order: i }));
 const circle = { people: S.circle.map((p) => Object.assign({}, p, { image: abs(p.image) })) };
 const ui = S.ui;
 const site = {};

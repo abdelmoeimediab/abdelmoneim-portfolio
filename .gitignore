@@ -6,3 +6,4 @@ _source/
 creative-circle-photos/*
 !creative-circle-photos/.gitkeep
 tools/out/
+.env

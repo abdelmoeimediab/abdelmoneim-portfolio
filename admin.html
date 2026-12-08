@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>لوحة التحكم | عبد المنعم دياب</title>
+  <meta name="theme-color" content="#E7E5DE">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='3' width='14' height='26' fill='%2300AA83'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300..700&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <script>
+    (function () {
+      var th = null;
+      try { th = localStorage.getItem('theme'); } catch (e) {}
+      if (th !== 'dark' && th !== 'light') th = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', th);
+    })();
+  </script>
+</head>
+<body>
+  <!-- Sign in -->
+  <main class="gate" id="gate" hidden>
+    <form class="gate__card" id="loginForm" novalidate>
+      <span class="gate__mark" aria-hidden="true"></span>
+      <h1 class="gate__title">لوحة التحكم</h1>
+      <p class="gate__sub">الدخول للأدمن بس. أي حساب تاني هيترفض حتى لو الباسورد صح.</p>
+      <label class="field">
+        <span class="field__k">الإيميل</span>
+        <input type="email" id="loginEmail" autocomplete="username" dir="ltr" required>
+      </label>
+      <label class="field">
+        <span class="field__k">الباسورد</span>
+        <input type="password" id="loginPass" autocomplete="current-password" dir="ltr" required>
+      </label>
+      <p class="gate__err" id="loginErr" role="alert" hidden></p>
+      <button class="btn btn--ink btn--wide" type="submit" id="loginBtn">دخول</button>
+      <a class="gate__back" href="./">رجوع للموقع</a>
+    </form>
+  </main>
+
+  <!-- Dashboard -->
+  <div class="app" id="app" hidden>
+    <header class="top">
+      <div class="top__id">
+        <span class="top__mark" aria-hidden="true"></span>
+        <div><p class="top__name">لوحة التحكم</p><p class="top__who" id="who"></p></div>
+      </div>
+      <div class="top__actions">
+        <span class="top__state" id="pubState" aria-live="polite"></span>
+        <a class="btn btn--ghost" href="./" target="_blank" rel="noopener">شوف الموقع ↗</a>
+        <button class="btn btn--teal" type="button" id="publishBtn">انشر التعديلات</button>
+        <button class="icon-btn" type="button" id="themeBtn" aria-label="تغيير الوضع"><i aria-hidden="true"></i></button>
+        <button class="btn btn--ghost" type="button" id="logoutBtn">خروج</button>
+      </div>
+    </header>
+    <div class="shell">
+      <nav class="side" id="side" aria-label="أقسام لوحة التحكم"></nav>
+      <section class="pane" id="pane" tabindex="-1"></section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="noscript">لوحة التحكم محتاجة JavaScript.</p></noscript>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

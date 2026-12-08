@@ -1,32 +1,60 @@
-// Build step for Vercel: copies the static site (index.html + assets/) to dist/.
-// Phase 1 front-end does not talk to Supabase. To keep Phase 2 ready, when the Vercel project has
-// SUPABASE_URL and SUPABASE_ANON_KEY set, they are written to dist/assets/js/supabase-config.js
-// (not loaded by the page yet). The anon key is public by design; access is enforced by RLS.
+// Build step for Vercel: copies the static site (index.html, admin.html, assets/) to dist/ and writes its content.
+// Content: with SUPABASE_URL and SUPABASE_ANON_KEY set (Vercel env vars, or a local git-ignored .env), the site's
+// content (window.SITE) is read from Supabase and written to dist/assets/js/content.js. If Supabase cannot be read,
+// or what it returns fails the checks in tools/site-source.js, the build stops: the live site stays as it was and is
+// never replaced by an empty or broken one. `node build.js --local` builds from the repo's assets/js/content.js instead.
+// The same two values go to dist/assets/js/supabase-config.js for the admin dashboard (the anon key is public by
+// design; every write is checked by row-level security).
 const fs = require('fs');
 const path = require('path');
+const src = require('./tools/site-source');
 
 const OUT = 'dist';
-fs.rmSync(OUT, { recursive: true, force: true });
-fs.mkdirSync(OUT, { recursive: true });
-// Cache-bust local CSS/JS so a new deployment is never served stale files.
-const v = Date.now().toString(36);
-const html = fs.readFileSync('index.html', 'utf8').replace(/(assets\/(?:css|js)\/[\w.-]+\.(?:css|js))"/g, '$1?v=' + v + '"');
-fs.writeFileSync(path.join(OUT, 'index.html'), html);
-fs.cpSync('assets', path.join(OUT, 'assets'), { recursive: true });
-
+const LOCAL = process.argv.includes('--local');
+src.loadEnv(__dirname);
 const url = (process.env.SUPABASE_URL || '').trim();
 const key = (process.env.SUPABASE_ANON_KEY || '').trim();
-if (url || key) {
-  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || key.length < 20) {
-    console.error('SUPABASE_URL / SUPABASE_ANON_KEY look invalid; refusing to build.');
-    process.exit(1);
+
+(async () => {
+  if (url || key) {
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url) || key.length < 20) {
+      console.error('SUPABASE_URL / SUPABASE_ANON_KEY look invalid; refusing to build.');
+      process.exit(1);
+    }
   }
-  fs.writeFileSync(
-    path.join(OUT, 'assets/js/supabase-config.js'),
-    'window.SUPABASE_CONFIG = ' + JSON.stringify({ url, anonKey: key }) + ';\n'
-  );
-  console.log('Wrote Supabase config from environment variables (unused until Phase 2).');
-} else {
-  console.log('No Supabase env vars set; skipping Supabase config.');
-}
-console.log('Built static site into dist/.');
+  let content = null;
+  if (url && !LOCAL) {
+    try {
+      const S = await src.fetchSite(url, key);
+      const errs = src.validate(S);
+      if (errs.length) throw new Error('content checks failed:\n  - ' + errs.slice(0, 20).join('\n  - '));
+      content = src.serialize(S);
+      console.log('Content from Supabase: ' + S.companies.length + ' companies, ' + S.projects.length + ' projects.');
+    } catch (e) {
+      console.error('Could not build the content from Supabase; stopping so the live site stays as it is.\n' + e.message);
+      process.exit(1);
+    }
+  } else {
+    console.log('Content from the repo (assets/js/content.js).');
+  }
+
+  fs.rmSync(OUT, { recursive: true, force: true });
+  fs.mkdirSync(OUT, { recursive: true });
+  // Cache-bust local CSS/JS so a new deployment is never served stale files.
+  const v = Date.now().toString(36);
+  ['index.html', 'admin.html'].forEach((f) => {
+    if (!fs.existsSync(f)) return;
+    const html = fs.readFileSync(f, 'utf8').replace(/(assets\/(?:css|js)\/[\w.-]+\.(?:css|js))"/g, '$1?v=' + v + '"');
+    fs.writeFileSync(path.join(OUT, f), html);
+  });
+  fs.cpSync('assets', path.join(OUT, 'assets'), { recursive: true });
+  if (content) fs.writeFileSync(path.join(OUT, 'assets/js/content.js'), content);
+
+  if (url) {
+    fs.writeFileSync(path.join(OUT, 'assets/js/supabase-config.js'), 'window.SUPABASE_CONFIG = ' + JSON.stringify({ url, anonKey: key }) + ';\n');
+    console.log('Wrote Supabase config from environment variables.');
+  } else {
+    console.log('No Supabase env vars set; the admin dashboard will not be able to sign in.');
+  }
+  console.log('Built static site into dist/.');
+})();
