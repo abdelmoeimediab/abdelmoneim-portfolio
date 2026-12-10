@@ -230,7 +230,7 @@ window.SITE = {
         aboutAr: 'وكالة إبداعية وتسويقية في مدينة 6 أكتوبر تعتمد منهجية استراتيجية في إدارة السوشيال ميديا وصناعة المحتوى وإنتاج الفيديو والتصوير الإعلاني والتصميم الجرافيكي.',
         roleEn: 'Multimedia Specialist (part-time): the agency’s own visual identity and motion campaigns.', roleAr: 'أخصائي مالتي ميديا (دوام جزئي): الهوية البصرية للوكالة نفسها وحملات الموشن.',
         categories: [
-          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['triora-reel-01', 'triora-reel-02'] },
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['triora-reel-01', 'triora-reel-02', 'triora-reel-03'] },
           { key: 'logo', labelEn: 'Logo animation', labelAr: 'لوجو أنيميشن', introEn: '', introAr: '', items: ['triora-logo-01', 'triora-logo-02'] }
         ] }, logo('triora')),
       co({ id: 'kosharista', nameEn: 'Kosharista', nameAr: 'كشريستا (<bdi dir="ltr">Kosharista</bdi>)',
@@ -697,7 +697,8 @@ window.SITE = {
     [['triora-logo-01', 'motion', 'PAqBvAvz4Co', '16:9', ['Triora Lens: logo animation', 'تريورا لينس: لوجو أنيميشن'], ['Logo animation', 'لوجو أنيميشن']],
      ['triora-logo-02', 'motion', 'XEPvzAQblpA', '16:9', ['Triora SignalDot: logo animation', 'تريورا سيجنال دوت: لوجو أنيميشن'], ['Logo animation', 'لوجو أنيميشن']],
      ['triora-reel-01', 'reels', 'kCRGEbJupfA', '9:16', ['Reel 01', 'ريلز 01'], [EDIT_EN, EDIT_AR]],
-     ['triora-reel-02', 'reels', 'q5ITYqgInYE', '9:16', ['Reel 02', 'ريلز 02'], [EDIT_EN, EDIT_AR]]].forEach(function (v) {
+     ['triora-reel-02', 'reels', 'q5ITYqgInYE', '9:16', ['Reel 02', 'ريلز 02'], [EDIT_EN, EDIT_AR]],
+     ['triora-reel-03', 'reels', 'fpZtINNvniA', '9:16', ['Reel 03', 'ريلز 03'], [EDIT_EN, EDIT_AR]]].forEach(function (v) {
       list.push({ id: v[0], category: v[1], type: 'video', youtube: v[2], ratio: v[3], client: 'triora',
         en: { title: v[4][0], role: v[5][0], decision: null }, ar: { title: v[4][1], role: v[5][1], decision: null } });
     });
@@ -865,6 +866,10 @@ window.SITE = {
      `projects` and carries the month it was finished.
      Kept equal to the list picked in the admin dashboard (Supabase), 2026-12-10. */
   fresh: [
+    { id: 'triora-logo-01', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'triora-reel-02', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'triora-logo-02', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'triora-reel-01', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
     { id: 'dea-identity', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
     { id: 'refit-reel-16', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
     { id: 'refit-reel-17', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
