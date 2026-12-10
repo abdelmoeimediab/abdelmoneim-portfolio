@@ -1,0 +1,3 @@
+Source Sans Pro (source-sans-pro-400.woff, source-sans-pro-700.woff; Latin subsets used by /cv)
+Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org/open-font-license-official-text/
