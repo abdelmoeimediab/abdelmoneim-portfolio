@@ -28,7 +28,7 @@ Read this first, then `docs/design-brief.md` (the owner's full design brief) and
   - Experience and education come from the owner's LinkedIn (`/in/abdelmoneimdiab`), not the brief. The brief's "B.A. in Media, Mansoura University" and "Head of Graphic Design" are outdated: the correct education is Helwan University (B. Foreign Trade, 2019–2023) and Ain Shams University (Professional Financial Accountant, 2023); the MB title is Graphic Design Specialist.
   - Placeholders still waiting for the owner: Creative Circle people, 8 client logos, roles for 8 clients, per-company deliverables and category stories, services/availability/fun-fact lines.
 
-## Work page and sizing (2026-12-11, branch `feat/work-redesign-type-fixes`, local only until the owner says "طبّق")
+## Work page and sizing (2026-12-11, branch `feat/work-redesign-type-fixes`, live 2026-12-11 as commit 1dea660 on main; no DB change needed, `site.featured` already in Supabase)
 - No slanted or mixed-font letters anywhere (owner): `.sig` is upright and inherits its word's font; `em, i` are reset to normal; Instrument Serif is no longer loaded.
 - Large screens: the `@media (min-width: 1600px)` blocks are written in `--u` = `min(1vw, 16px)`, so sizes stop growing at a 1600px-wide layout (body ~19px on Full HD, 2K, 4K and ultrawide); `--pad` widens past 2200px of content so ultrawide keeps a centred column.
 - Company names without a logo (e.g. Dr. Mohamed Maghawry) wrap in balanced lines (`.company__mark:not(.has-logo)`); the strip-to-page morph cross-fades instead of scaling when the name wraps.
