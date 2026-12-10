@@ -40,3 +40,6 @@
 - Every tab that changes what a page shows is a history step (`#/client/<id>/<tab>`); in-page Back links use `goBack()` (history.back when there is a page before).
 - Test phones with the built-in browser's mobile preset (375x812, touch); no plugin needed. Never declare globals named `t`/`e` in test scripts: lenis.min.js uses a global `t` (clamp).
 - 16:9 on phones: never wider than the screen, full row in mixed grids, YouTube marks cropped (player 128px taller than the card), reveal after 3.2s on touch.
+
+## Do instead
+- Every approved change goes to the Supabase DB AND Vercel, never only one; report both (2026-12-10, owner: مهم جدًا).

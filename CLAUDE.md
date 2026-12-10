@@ -58,6 +58,7 @@ Do this before designing anything. Report results; do not change anything destru
 5. Report any drift, then wait for the owner before continuing.
 
 ## Rules for working here
+- **Database + Vercel together (owner, 2026-12-10, very important):** once the owner approves applying a change ("طبّق"), it must land in BOTH the Supabase content tables and the Vercel deployment. Content changes: update the DB rows (targeted, after checking the dashboard has no newer edits) and confirm repo `content.js` == DB; code changes: merge and confirm the production deployment is READY. Every report says both: DB updated (or why no DB change was needed) and the Vercel status.
 - Work on a branch and open a PR; never push straight to `main` unless asked.
 - Never print or commit secrets. The Supabase anon key is public by design; the service-role key must never appear anywhere.
 - Ask before any destructive database or Vercel action (drop, delete, reset, env var removal).
