@@ -78,7 +78,8 @@
     var h = (location.hash || '').replace(/^#\/?/, '').split('/');
     var name = h[0] || 'home';
     // the CV page has its own address, /cv (index.html is served there too, see build.js)
-    if (!h[0] && /^\/cv(\.html)?\/?$/.test(location.pathname)) name = 'cv';
+    // (only with no hash at all: from /cv, Home / the logo go to /cv#/ and must open Home)
+    if (!location.hash && /^\/cv(\.html)?\/?$/.test(location.pathname)) name = 'cv';
     if (['home', 'work', 'experience', 'contact', 'client', 'rig', 'identity', 'cv'].indexOf(name) === -1) name = 'home';
     if (name === 'client' && !(h[1] && companyById(h[1]))) name = 'home';
     if (name === 'identity' && !(h[1] && projectById(h[1]) && projectById(h[1]).identity)) name = 'home';
@@ -970,11 +971,35 @@
             '</dl>' : '') +
           '</div>' +
         '</div>' +
+        companyStoryHtml(c) +
         (cats.length ? '<div class="company__work">' +
           '<div class="filters company__tabs" role="tablist" aria-label="' + esc(t.nav.work) + '" data-rise>' + tabs + '<span class="filters__bar" aria-hidden="true"></span></div>' +
           '<div id="companyCat"></div>' +
         '</div>' : '<p class="company__empty" data-rise>' + esc(t.itemsPending) + '</p>') +
       '</section>';
+  }
+
+  // What changed for this client: a lead line, a few labelled rows (before / what we did / ...) and the numbers it moved.
+  // Owner copy from content.js; text may contain <bdi> for brand names.
+  function companyStoryHtml(c) {
+    var s = c.story;
+    if (!s) return '';
+    var rows = (s.rows || []).map(function (r) {
+      var txt = L(r, 'text');
+      return txt ? '<div class="info__row"><dt>' + esc(L(r, 'label')) + '</dt><dd>' + txt + '</dd></div>' : '';
+    }).join('');
+    var stats = (s.stats || []).map(function (n) {
+      return '<div class="story__stat"><span class="story__num">' + esc(L(n, 'value')) + '</span><span class="story__label">' + esc(L(n, 'label')) + '</span></div>';
+    }).join('');
+    return '' +
+      '<div class="company__profile company__story">' +
+        '<h2 class="company__h" data-rise>' + esc(L(s, 'head')) + '</h2>' +
+        '<div class="story" data-rise>' +
+          (L(s, 'lead') ? '<p class="story__lead">' + L(s, 'lead') + '</p>' : '') +
+          (stats ? '<div class="story__stats">' + stats + '</div>' : '') +
+          (rows ? '<dl class="info story__rows">' + rows + '</dl>' : '') +
+        '</div>' +
+      '</div>';
   }
 
   function companyCategoryHtml(c, k) {

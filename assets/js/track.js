@@ -133,6 +133,8 @@
   function pid(s) { s = String(s || ''); return /^[A-Za-z0-9_-]{1,80}$/.test(s) ? s : null; }
   var openPiece = null;
   function routeView() {
+    // the CV page has its own address (/cv, no hash) and can also be opened as #/cv
+    if (!location.hash && /^\/cv(\.html)?\/?$/.test(location.pathname)) return { page: 'cv' };
     var h = (location.hash || '').replace(/^#\/?/, '').split('/'), name = h[0] || 'home', p;
     if (openPiece && (p = find(S.projects, openPiece))) {
       return { page: 'project', company: slug(p.client, 80), project: pid(p.id), category: slug(p.category, 40) };
@@ -140,7 +142,7 @@
     if (name === 'client' && find(S.companies, h[1])) return { page: 'client', company: slug(h[1], 80) };
     if (name === 'identity' && (p = find(S.projects, h[1]))) return { page: 'identity', company: slug(p.client, 80), project: pid(p.id), category: slug(p.category, 40) };
     if (name === 'work') return { page: 'work', category: find(S.categories, h[1]) ? slug(h[1], 40) : null };
-    if (['experience', 'contact', 'rig'].indexOf(name) !== -1) return { page: name };
+    if (['experience', 'contact', 'rig', 'cv'].indexOf(name) !== -1) return { page: name };
     return { page: 'home' };
   }
   function keyOf(v) { return [v.page, v.company, v.project, v.category].join('|'); }
@@ -248,6 +250,8 @@
     wsOpen();
     setInterval(function () { tick(); if (acc >= 60000) flushTime(false); }, 5000);
     window.addEventListener('hashchange', function () { setTimeout(onView, 0); });
+    // Back/Forward to or from /cv changes only the path (no hashchange); onView skips repeats of the same view
+    window.addEventListener('popstate', function () { setTimeout(onView, 50); });
     window.addEventListener('pa:viewer', function (e) { openPiece = e.detail || null; onView(); });
     ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (t) {
       window.addEventListener(t, function () { if (Date.now() - lastInput > IDLE) tickAt = Date.now(); lastInput = Date.now(); }, { passive: true, capture: true });
