@@ -631,6 +631,17 @@ html[lang="ar"] .company__mark { font-family: 'Gloock', serif; }
 html[lang="ar"] .company__about > p { font-weight: 500; line-height: 1.7; font-size: clamp(19px, 1.8vw, 28px); }
 .company__about .info { max-width: 720px; }
 .company__about .info__row dd { text-align: end; }
+/* Company story: what changed for the client and the numbers it moved (content.js `story`) */
+.company__story { margin-top: clamp(56px, 9vh, 104px); }
+.story__lead { font-family: var(--f-display); font-size: clamp(22px, 2.2vw, 34px); line-height: 1.25; max-width: 30ch; text-wrap: balance; }
+html[lang="ar"] .story__lead { font-family: inherit; font-weight: 500; line-height: 1.7; font-size: clamp(19px, 1.8vw, 28px); }
+.story__stats { display: flex; flex-wrap: wrap; gap: clamp(28px, 4.4vw, 64px); margin-top: clamp(28px, 5vh, 48px); }
+.story__stat { display: flex; flex-direction: column; gap: 6px; }
+.story__num { font-family: var(--f-display); font-size: clamp(40px, 4.6vw, 72px); line-height: .9; color: var(--teal-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+html[lang="ar"] .story__num { font-family: inherit; font-weight: 600; font-size: clamp(32px, 3.6vw, 56px); line-height: 1.1; }
+.story__label { font-size: 15px; color: var(--ink-2); }
+.story__rows { max-width: 720px; }
+.story__rows .info__row dd { text-align: start; font-weight: 400; line-height: 1.55; }
 .company__work { margin-top: clamp(64px, 11vh, 128px); }
 .company__tabs { margin-top: 0; }
 .company__cat { padding-top: clamp(32px, 6vh, 64px); }
@@ -880,8 +891,11 @@ html[data-theme="dark"] ::selection { color: #0B1311; }
   .company__bar { font-size: .97vw; }
   .company__mark { font-size: 11.7vw; }
   .company__mark.has-logo { height: 13.9vw; }
-  .company__about > p { font-size: 2.36vw; }
-  html[lang="ar"] .company__about > p { font-size: 1.94vw; }
+  .company__about > p, .story__lead { font-size: 2.36vw; }
+  html[lang="ar"] .company__about > p, html[lang="ar"] .story__lead { font-size: 1.94vw; }
+  .story__num { font-size: 4.6vw; }
+  html[lang="ar"] .story__num { font-size: 3.6vw; }
+  .story__label { font-size: 1.04vw; }
   .company__h { font-size: 1.04vw; }
   .company__cat-title { font-size: 3.05vw; }
   .company__intro p { font-size: 1.32vw; }
