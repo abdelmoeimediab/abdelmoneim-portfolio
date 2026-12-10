@@ -47,7 +47,7 @@
   /* ---------- helpers ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ui() { return S.ui[lang]; }
-  // Typographic signature: {X} in content strings becomes the italic-serif letter (or the coloured word in Arabic).
+  // Typographic signature: {X} in content strings is wrapped in .sig (styled upright, same font as its word).
   function sig(s) { return esc(s).replace(/\{([^}]+)\}/g, '<em class="sig">$1</em>'); }
   var STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z"/></svg>';
   function brand(name) { return lang === 'ar' ? '<bdi dir="ltr">' + esc(name) + '</bdi>' : esc(name); }
@@ -83,11 +83,14 @@
     if (['home', 'work', 'experience', 'contact', 'client', 'rig', 'identity', 'cv'].indexOf(name) === -1) name = 'home';
     if (name === 'client' && !(h[1] && companyById(h[1]))) name = 'home';
     if (name === 'identity' && !(h[1] && projectById(h[1]) && projectById(h[1]).identity)) name = 'home';
-    var param = name === 'work' && h[1] && catById(h[1]) ? h[1] : name === 'client' || name === 'identity' ? h[1] : name === 'experience' && h[1] === 'certs' ? 'certs' : null;
+    var wtab = name === 'work' && h[1] ? (WORK_TABS.indexOf(h[1]) !== -1 ? h[1] : CAT_TO_TAB[h[1]] || null) : null;
+    var param = name === 'work' ? wtab : name === 'client' || name === 'identity' ? h[1] : name === 'experience' && h[1] === 'certs' ? 'certs' : null;
     // a company page's tab is its own step in history (#/client/<id>/<tab>), so Back / the phone's swipe returns to
     // the tab before instead of leaving the company
     var tab = name === 'client' && h[2] ? decodeURIComponent(h[2]) : null;
-    return { name: name, param: param, tab: tab };
+    // the Work page can be narrowed to one company (#/work/<type>/<company>)
+    var co = name === 'work' && h[2] ? decodeURIComponent(h[2]) : '';
+    return { name: name, param: param, tab: tab, co: co };
   }
 
   // Position of this page in the visitor's history inside the site (0 = the first page they opened). Kept in
@@ -110,7 +113,7 @@
     var r = parse();
     // while a page change is running, compare with where it is going, not with the page still on screen
     var at = busy && navTarget ? navTarget : current;
-    if (at && r.name === at.name && r.param === at.param) {
+    if (at && r.name === at.name && r.param === at.param && (r.co || '') === (at.co || '')) {
       // same company, another tab: switch the tab in place (or, mid page change, open the page on that tab)
       if (r.name === 'client' && r.tab !== at.tab) {
         at.tab = r.tab;
@@ -1121,6 +1124,17 @@
         G.set(view, { autoAlpha: 1 });
         G.set('#foot', { autoAlpha: 1 });
         var tr = target.getBoundingClientRect(), from = m.rect;
+        // A long name shown as text wraps onto more lines on the company page (or uses a short form in the strip):
+        // scaling the one-line chip onto it would not line up, so the chip fades and the name rises in place.
+        var lh = parseFloat(getComputedStyle(target).lineHeight) || tr.height;
+        if (!target.classList.contains('has-logo') && (tr.height > lh * 1.4 || m.clone.textContent !== target.textContent)) {
+          target.style.visibility = '';
+          morphFly = G.timeline({ onComplete: function () { pendingMorph = cleanMorph(); morphFly = null; busy = false; } })
+            .to(m.clone, { autoAlpha: 0, duration: M.fast, ease: M.exit })
+            .from(target, { y: 24, autoAlpha: 0, duration: M.base, ease: M.out, clearProps: 'transform,opacity,visibility' }, 0);
+          enter(r);
+          return;
+        }
         var s = tr.width / from.width;
         G.set(m.clone, { transformOrigin: root.dir === 'rtl' ? '100% 0%' : '0% 0%' });
         var dx = root.dir === 'rtl' ? (tr.right - from.right) : (tr.left - from.left);
@@ -1135,39 +1149,158 @@
     navTl._morph = true;
   }
 
+  /* ---------- work page (owner, 2026-12-11): an orbit of selected pieces, then the work by type or by company ----------
+     No "All" dump: the visitor picks a type (Social Media Design, Reels, Shorts, Videos, plus Brand Identity / Print
+     while those hold work) and can narrow it to one company. Labels live here, not in the database ui strings. */
+  var WORK_T = {
+    en: {
+      byType: 'Browse by type', byCompany: 'Or by company', allCo: 'All companies', openCo: 'Open the company page',
+      prev: 'Previous piece', next: 'Next piece', drag: 'Drag, or use the arrows', none: 'No pieces of this type for this company yet.',
+      tabs: {
+        social: ['Social Media Design', 'Campaign posts, carousels and motion posts built for the feed.'],
+        reels: ['Reels', 'Vertical edits and motion graphics for Instagram and Facebook Reels.'],
+        shorts: ['Shorts', 'Vertical videos published on YouTube Shorts; they play right here.'],
+        videos: ['Videos', 'Horizontal brand films, commercials, logo animations and AI video.'],
+        identity: ['Brand Identity', 'Logo systems, colour, type and the rules that hold a brand together.'],
+        print: ['Print & Advertising', 'Catalogues, brochures, billboards and exhibition stands.']
+      }
+    },
+    ar: {
+      byType: 'اتفرّج حسب النوع', byCompany: 'أو حسب الشركة', allCo: 'كل الشركات', openCo: 'افتح صفحة الشركة',
+      prev: 'الشغل اللي قبله', next: 'الشغل اللي بعده', drag: 'اسحب، أو استخدم الأسهم', none: 'لسه مفيش شغل من النوع ده للشركة دي.',
+      tabs: {
+        social: ['تصميم السوشيال ميديا', 'بوستات حملات وكاروسيل وبوستات متحركة معمولة للفيد.'],
+        reels: ['ريلز', 'مونتاج طولي وموشن جرافيك لريلز إنستجرام وفيسبوك.'],
+        shorts: ['شورتس', 'فيديوهات طولية منشورة على يوتيوب شورتس، وبتشتغل هنا على طول.'],
+        videos: ['فيديوهات', 'أفلام للعلامات وإعلانات أفقية ولوجو أنيميشن وفيديو بالذكاء الاصطناعي.'],
+        identity: ['الهوية البصرية', 'أنظمة لوجو وألوان وخطوط، والقواعد اللي بتمسك العلامة مع بعض.'],
+        print: ['الطباعة والإعلان', 'كتالوجات وبروشورات ولوحات إعلانية وأجنحة معارض.']
+      }
+    }
+  };
+  var WORK_TABS = ['social', 'reels', 'shorts', 'videos', 'identity', 'print'];
+  // old #/work/<category> links still land on the right type
+  var CAT_TO_TAB = { social: 'social', reels: 'reels', cinematics: 'videos', motion: 'videos', ai: 'videos', identity: 'identity', print: 'print' };
+  function wt() { return WORK_T[lang] || WORK_T.en; }
+  function tabOf(p) {
+    if (p.category === 'identity' || p.type === 'identity') return 'identity';
+    if (p.category === 'print') return 'print';
+    if (p.category === 'social') return 'social';
+    if (p.ratio === '9:16') return p.youtube ? 'shorts' : 'reels';
+    return 'videos';
+  }
+  // a company chip filters by the company, or by every company of its group (the MB companies are one chip)
+  function workCompanies() {
+    var used = {};
+    S.projects.forEach(function (p) { if (p.client) used[p.client] = true; });
+    var seen = {}, out = [];
+    (S.companies || []).forEach(function (c) {
+      var g = groupOf(c.id), id = g ? g.id : c.id;
+      if (seen[id]) return;
+      var members = g ? g.members : [c.id];
+      if (!members.some(function (m) { return used[m]; })) return;
+      seen[id] = true;
+      out.push({ id: id, members: members, co: g ? companyById(g.parent) || c : c });
+    });
+    return out;
+  }
+  function workCoById(id) { var l = workCompanies(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
+  function workItems(tab, coId) {
+    var co = coId ? workCoById(coId) : null;
+    return S.projects.filter(function (p) { return tabOf(p) === tab && (!co || co.members.indexOf(p.client) !== -1); });
+  }
+  function workTabs(coId) { return WORK_TABS.filter(function (k) { return workItems(k, null).length; }); }
+
   function workView() {
-    var t = ui();
-    var filters = '<button type="button" data-filter="all">' + esc(t.all) + '<sup>' + S.projects.length + '</sup></button>' +
-      S.categories.filter(function (c) { return projectsIn(c.id).length; }).map(function (c) {
-        return '<button type="button" data-filter="' + c.id + '">' + esc(c[lang].name) + '<sup>' + projectsIn(c.id).length + '</sup></button>';
-      }).join('');
-    var reel = (S.featured || []).map(projectById).filter(Boolean).map(function (p) {
-      var isVideo = p.type === 'video';
-      return '<button type="button" class="reel__card" data-project="' + esc(p.id) + '" data-cursor="' + esc(isVideo ? t.play : t.view) + '">' +
-          '<span class="reel__media ' + rc(p.ratio) + '"><img src="' + esc(posterFor(p)) + '" alt="" loading="lazy" decoding="async">' +
+    var t = ui(), w = wt();
+    var picks = (S.featured || []).map(projectById).filter(Boolean);
+    var orbit = picks.map(function (p, i) {
+      var isVideo = p.type === 'video' || p.type === 'carousel';
+      return '<button type="button" class="orbit__card" data-project="' + esc(p.id) + '" data-i="' + i + '" data-cursor="' + esc(isVideo ? t.play : t.view) + '">' +
+          '<span class="orbit__media ' + rc(p.ratio) + '"><img src="' + esc(posterFor(p)) + '" alt="" decoding="async"' + (i > 5 ? ' loading="lazy"' : '') + '>' +
           (isVideo ? '<span class="item__play" aria-hidden="true"></span>' : '') + '</span>' +
-          '<span class="reel__cap"><span>' + esc(p[lang].title) + '</span><span>' + clientName(clientById(p.client)) + '</span></span>' +
         '</button>';
     }).join('');
-    var n = (S.featured || []).length;
+    var n = picks.length, nn = String(n).padStart(2, '0');
+    var tabs = workTabs().map(function (k) {
+      return '<button type="button" data-filter="' + k + '">' + esc(w.tabs[k][0]) + '<sup>' + workItems(k).length + '</sup></button>';
+    }).join('');
+    var cos = '<button type="button" class="wco wco--all" data-co="">' + esc(w.allCo) + '</button>' + workCompanies().map(function (x) {
+      var c = x.co, mark = c.logo ? '<img class="logo-mono" src="' + esc(c.logoMono || c.logo) + '" alt="" loading="lazy" decoding="async"><img class="logo-color" src="' + esc(c.logo) + '" alt="" loading="lazy" decoding="async">'
+        : '<span class="wco__name">' + clientName(c) + '</span>';
+      return '<button type="button" class="wco' + (c.logo ? ' has-logo' : '') + '" data-co="' + esc(x.id) + '" aria-label="' + esc(lang === 'ar' ? coName(c) : c.nameEn) + '" title="' + esc(lang === 'ar' ? coName(c) : c.nameEn) + '">' + mark + '</button>';
+    }).join('');
     return '' +
       '<section class="work">' +
         '<div class="work-top">' +
           '<h1 class="work-giant" id="workGiant" aria-label="' + esc(t.workTitle) + '"><span class="work-giant__in"><span data-split>' + sig(t.workGiant) + '</span></span></h1>' +
           '<p class="page-intro" data-rise>' + esc(t.workIntro) + '</p>' +
         '</div>' +
-        (n ? '<section class="reel" id="reel" aria-label="' + esc(t.selected) + '">' +
-          '<div class="reel__pin">' +
-            '<p class="reel__label">' + esc(t.selected) + '</p>' +
-            '<div class="reel__stage"><div class="reel__track" id="reelTrack" data-lenis-prevent-touch>' + reel + '</div></div>' +
-            '<p class="reel__count" aria-hidden="true"><bdi dir="ltr"><span id="reelIdx">01</span> / ' + String(n).padStart(2, '0') + '</bdi></p>' +
+        (n ? '<section class="orbit" id="orbit" aria-roledescription="carousel" aria-label="' + esc(t.selected) + '">' +
+          '<div class="orbit__head"><p class="orbit__label">' + esc(t.selected) + '</p>' +
+            '<p class="orbit__count" aria-hidden="true"><bdi dir="ltr"><span id="orbitIdx">01</span> / ' + nn + '</bdi></p></div>' +
+          '<div class="orbit__stage" id="orbitStage" tabindex="0" aria-label="' + esc(w.drag) + '"><div class="orbit__ring" id="orbitRing">' + orbit + '</div></div>' +
+          '<div class="orbit__foot">' +
+            '<button type="button" class="orbit__btn orbit__btn--prev" id="orbitPrev" aria-label="' + esc(w.prev) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>' +
+            '<p class="orbit__cap" id="orbitCap" aria-live="polite"><span class="orbit__title"></span><span class="orbit__client"></span></p>' +
+            '<button type="button" class="orbit__btn orbit__btn--next" id="orbitNext" aria-label="' + esc(w.next) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>' +
           '</div>' +
         '</section>' : '') +
       '<div class="page work-body">' +
-        '<div class="filters" role="group" aria-label="' + esc(t.workTitle) + '" data-rise>' + filters + '<span class="filters__bar" aria-hidden="true"></span></div>' +
+        '<div class="browse">' +
+          '<p class="browse__k" data-rise>' + esc(w.byType) + '</p>' +
+          '<div class="filters" role="group" aria-label="' + esc(w.byType) + '" data-rise>' + tabs + '<span class="filters__bar" aria-hidden="true"></span></div>' +
+          '<p class="browse__k browse__k--co" data-rise>' + esc(w.byCompany) + '</p>' +
+          '<div class="wcos" role="group" aria-label="' + esc(w.byCompany) + '" data-rise>' + cos + '</div>' +
+        '</div>' +
         '<div id="workSections"></div>' +
         '<p class="nda">' + esc(t.ndaNote) + '</p>' +
       '</div>' +
+      '</section>';
+  }
+
+  // one type, optionally one company: heading on the side, grid of pieces (grouped by company when showing all)
+  function tabHtml(tab, coId) {
+    var t = ui(), w = wt(), items = workItems(tab, coId), x = coId ? workCoById(coId) : null;
+    var name = w.tabs[tab][0], desc = w.tabs[tab][1];
+    var ratio = items.length ? items[0].ratio : (tab === 'videos' || tab === 'print' ? '16:9' : tab === 'social' || tab === 'identity' ? '4:5' : '9:16');
+    var parts = ratio.split(':'), rw = +parts[0], rh = +parts[1], k = 16 / Math.max(rw, rh);
+    var glyph = '<i aria-hidden="true" style="width:' + Math.round(rw * k) + 'px;height:' + Math.round(rh * k) + 'px"></i>';
+    var body;
+    if (items.length) {
+      var order = (S.companies || []).map(function (co) { return co.id; });
+      var clients = items.reduce(function (a, p) { if (a.indexOf(p.client) === -1) a.push(p.client); return a; }, []);
+      var grouped = clients.length > 1;
+      if (grouped) items = items.slice().sort(function (a, b) {
+        var i = order.indexOf(a.client), j = order.indexOf(b.client);
+        return (i === -1 ? 999 : i) - (j === -1 ? 999 : j);
+      });
+      var last = null;
+      body = items.map(function (p, i) {
+        var hide = i >= SHOW, head = '';
+        if (grouped && p.client !== last) {
+          last = p.client;
+          head = '<p class="grid__group"' + (hide ? ' hidden' : '') + '>' + clientName(clientById(p.client)) + '</p>';
+        }
+        return head + (hide ? itemHtml(p).replace('<button type="button" class="item', '<button type="button" hidden class="item') : itemHtml(p));
+      }).join('');
+      if (items.length > SHOW) body += '<button type="button" class="more" data-more>' + esc(t.showAll) + ' <sup>' + items.length + '</sup></button>';
+    } else {
+      body = '<p class="empty-note">' + esc(w.none) + '</p>';
+    }
+    var coLink = x ? '<a class="cat__co" href="#/client/' + esc(x.co.id) + '">' + esc(w.openCo) + ' <span aria-hidden="true">&rarr;</span></a>' : '';
+    // mixed sizes in one type (e.g. 4:5 and 1:1 posts) share the grid of the first piece; 16:9 pieces span wider there
+    var gridCls = ratio === '16:9' ? '16x9' : ratio === '9:16' ? '9x16' : '4x5';
+    return '' +
+      '<section class="cat" id="cat-' + tab + '" aria-labelledby="h-' + tab + '">' +
+        '<header class="cat__head">' +
+          (x ? '<p class="cat__for">' + clientName(x.co) + '</p>' : '') +
+          '<h2 class="cat__name" id="h-' + tab + '">' + esc(name) + '</h2>' +
+          '<p class="cat__desc">' + esc(desc) + '</p>' +
+          '<p class="cat__meta">' + glyph + ratioHtml(ratio) + (items.length ? '<span>' + esc(countLabel(items.length)) + '</span>' : '') + '</p>' +
+          coLink +
+        '</header>' +
+        '<div class="grid grid--' + gridCls + '">' + body + '</div>' +
       '</section>';
   }
 
@@ -1565,17 +1698,24 @@
     });
   }
 
-  /* ---------- work: filter + sections ---------- */
+  /* ---------- work: type + company filter ---------- */
+  // the type shown: the one in the address, else the first type that has work (for the chosen company)
+  function workState() {
+    var tabs = workTabs(), co = current.co && workCoById(current.co) ? current.co : '';
+    var tab = current.param && tabs.indexOf(current.param) !== -1 ? current.param : null;
+    if (!tab) tab = tabs.filter(function (k) { return workItems(k, co).length; })[0] || tabs[0];
+    return { tab: tab, co: co };
+  }
+  function workHash(tab, co) { return '#/work/' + tab + (co ? '/' + co : ''); }
   function updateWork(animate) {
     var box = $('#workSections');
     if (!box) return;
-    var param = current.param;
-    var cats = param ? [catById(param)] : S.categories.filter(function (c) { return projectsIn(c.id).length; });
+    var st = workState();
     var paint = function () {
-      workTriggers.splice(0).forEach(function (st) { st.kill(); }); // only the grid's own triggers (keep the reel pin)
+      workTriggers.splice(0).forEach(function (s) { s.kill(); }); // only the grid's own triggers (keep the orbit's)
       cursor.classList.remove('is-label');
       releasePreviews(box);
-      box.innerHTML = cats.map(sectionHtml).join('');
+      box.innerHTML = tabHtml(st.tab, st.co);
       bindItems(box);
       bindMore(box);
       setFilterState(animate);
@@ -1591,11 +1731,17 @@
   }
 
   function setFilterState(animate) {
-    var active = current.param || 'all';
-    var btns = $$('.filters button');
-    var bar = $('.filters__bar');
-    btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-filter') === active)); });
-    var on = $('.filters button[aria-pressed="true"]');
+    var st = workState();
+    var btns = $$('.filters button[data-filter]', view);
+    var bar = $('.work .filters__bar', view);
+    btns.forEach(function (b) {
+      var k = b.getAttribute('data-filter'), n = workItems(k, st.co).length;
+      b.setAttribute('aria-pressed', String(k === st.tab));
+      b.disabled = !n;
+      var sup = b.querySelector('sup'); if (sup) sup.textContent = n;
+    });
+    $$('.wco', view).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-co') === st.co)); });
+    var on = $('.filters button[aria-pressed="true"]', view);
     if (!on || !bar) return;
     var x = on.offsetLeft, w = on.offsetWidth, y = on.offsetTop + on.offsetHeight - 2;
     if (motion && animate) G.to(bar, { x: x, y: y, width: w, duration: M.base, ease: M.out });
@@ -1605,13 +1751,6 @@
 
   /* ---------- binding ---------- */
   function bindView() {
-    $$('.filters button[data-filter]', view).forEach(function (b) {
-      b.addEventListener('click', function () {
-        var f = b.getAttribute('data-filter');
-        var h = f === 'all' ? '#/work' : '#/work/' + f;
-        if (location.hash !== h) location.hash = h;
-      });
-    });
     if (current.name === 'work') { bindWork(); if (motion) workMotion(); updateWork(false); }
     if (current.name === 'experience') bindJobs();
     if (current.name === 'contact') bindContactForm();
@@ -1741,7 +1880,7 @@
     }
     $$('[data-project]', ctx || view).forEach(function (card) {
       var p = projectById(card.getAttribute('data-project'));
-      var media = card.querySelector('.item__media, .fresh__media, .reel__media');
+      var media = card.querySelector('.item__media, .fresh__media');
       if (!p || !p.youtube || !media || media.hasAttribute('data-yt')) return;
       media.setAttribute('data-yt', p.youtube);
       loadYT().catch(function () {});
@@ -2178,7 +2317,7 @@
     });
   }
 
-  /* ---------- work: giant word + curved carousel ---------- */
+  /* ---------- work: giant word + orbit of selected pieces ---------- */
   function fitWide(el, maxH) {
     if (!el) return;
     el.style.setProperty('--fit', '100px');
@@ -2191,55 +2330,181 @@
 
   function bindWork() {
     var giant = $('#workGiant');
-    var fit = function () { fitWide(giant, window.innerHeight * .62); };
+    // the word fills the width, but never more than about a quarter of the screen's height (owner: nothing oversized)
+    var fit = function () { fitWide(giant, Math.min(window.innerHeight * .26, 240)); };
     fit();
     if (document.fonts) document.fonts.ready.then(function () { fit(); if (ST) ST.refresh(); });
     window.addEventListener('resize', fit);
     cleanups.push(function () { window.removeEventListener('resize', fit); });
-    $$('.reel__card', view).forEach(function (el) {
-      el.addEventListener('click', function () { openViewer(el.getAttribute('data-project'), el); });
+    $$('.filters button[data-filter]', view).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var h = workHash(b.getAttribute('data-filter'), workState().co);
+        if (location.hash !== h) location.hash = h;
+      });
     });
-    // Swipe mode (mobile / no motion): keep the counter on the card nearest the centre.
-    var track = $('#reelTrack'), idx = $('#reelIdx');
-    if (track && idx) {
-      track.addEventListener('scroll', function () {
-        var mid = window.innerWidth / 2, best = 0, bestD = 1e9;
-        $$('.reel__card', track).forEach(function (c, i) {
-          var r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid);
-          if (d < bestD) { bestD = d; best = i; }
-        });
-        idx.textContent = String(best + 1).padStart(2, '0');
-      }, { passive: true });
-    }
+    $$('.wco', view).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var co = b.getAttribute('data-co'), st = workState();
+        if (co === st.co) co = '';
+        // keep the type when the company has work of it, else its first type
+        var tab = workItems(st.tab, co).length ? st.tab : workTabs().filter(function (k) { return workItems(k, co).length; })[0];
+        var h = workHash(tab, co);
+        if (location.hash !== h) location.hash = h;
+      });
+    });
+    bindOrbit();
   }
 
-  // Desktop: the section pins and vertical scroll moves the cards sideways; each card turns on a cylinder
-  // according to its distance from the centre. Mobile / no motion: a plain swipeable row.
+  // Selected pieces on a ring that turns in 3D. The piece in front is in focus (its title below); the ring turns
+  // with the arrows, the keyboard, a drag or a click on a side piece, and by itself while it is on screen and
+  // nobody is touching it. No GSAP or reduced motion: it still works, without the timed turning. Without
+  // JavaScript the cards are a plain row that scrolls sideways (CSS), so nothing stays hidden.
+  function bindOrbit() {
+    var sec = $('#orbit'), stage = $('#orbitStage'), ring = $('#orbitRing');
+    if (!sec || !stage || !ring) return;
+    var cards = $$('.orbit__card', ring), n = cards.length;
+    if (!n) return;
+    var t = ui(), idx = $('#orbitIdx'), cap = $('#orbitCap');
+    var capT = cap.querySelector('.orbit__title'), capC = cap.querySelector('.orbit__client');
+    var rtl = root.dir === 'rtl', dirK = rtl ? -1 : 1;
+    var st = { a: 0 }, base = [], R = 0, dragEnd = 0, front = -1, tween = null, auto = 0, inView = false, hold = false;
+    sec.classList.add('is-ring');
+
+    function layout() {
+      // the pieces sit at equal angles around the circle; the radius is the smallest one where two neighbours
+      // (each at its own ratio) never touch, with at least 9 steps' worth of circle so few pieces do not crowd
+      var h = cards[0].querySelector('.orbit__media').offsetHeight || 400;
+      var gap = Math.max(24, h * .12), widths = cards.map(function (c) { return c.querySelector('.orbit__media').offsetWidth || h * .5625; });
+      var steps = Math.max(n, 9), half = Math.PI / steps, need = 0;
+      widths.forEach(function (w, i) { need = Math.max(need, (w + widths[(i + 1) % n]) / 2 + gap); });
+      R = need / (2 * Math.sin(half));
+      base = cards.map(function (c, i) { return i * 360 / steps; });
+      // fewer pieces than steps: spread them evenly over the whole turn instead
+      if (n < steps) base = cards.map(function (c, i) { return i * 360 / n; });
+      ring.style.setProperty('--r', R.toFixed(1) + 'px');
+      render();
+    }
+    function norm(d) { d = ((d + 180) % 360 + 360) % 360 - 180; return d; }
+    function render() {
+      var best = 0, bestD = 1e9;
+      cards.forEach(function (c, i) {
+        var rel = norm(base[i] * dirK + st.a);
+        var ar = Math.abs(rel);
+        var op = ar > 100 ? 0 : 1 - Math.pow(ar / 100, 2) * .75;
+        c.style.transform = 'translate(-50%, -50%) rotateY(' + rel.toFixed(2) + 'deg) translateZ(' + R.toFixed(1) + 'px)';
+        c.style.opacity = op.toFixed(3);
+        c.style.zIndex = String(1000 - Math.round(ar));
+        c.style.pointerEvents = ar > 80 ? 'none' : '';
+        c.tabIndex = -1;
+        if (ar < bestD) { bestD = ar; best = i; }
+      });
+      if (best !== front) {
+        front = best;
+        cards.forEach(function (c, i) { c.classList.toggle('is-front', i === front); c.setAttribute('aria-hidden', String(i !== front)); });
+        cards[front].tabIndex = 0;
+        var p = projectById(cards[front].getAttribute('data-project'));
+        if (idx) idx.textContent = String(front + 1).padStart(2, '0');
+        if (p) { capT.textContent = p[lang].title; capC.innerHTML = clientName(clientById(p.client)); }
+      }
+    }
+    function goTo(i, dur) {
+      i = ((i % n) + n) % n;
+      var target = st.a + norm(-base[i] * dirK - st.a);
+      if (tween) tween.kill();
+      if (!G || !motion || dur === 0) { st.a = target; render(); return; }
+      tween = G.to(st, { a: target, duration: dur || M.long, ease: M.move, onUpdate: render, onComplete: function () { tween = null; } });
+    }
+    function step(d) { goTo(front + d); restart(); }
+    function restart() {
+      clearInterval(auto); auto = 0;
+      if (!motion || !inView || hold) return;
+      auto = setInterval(function () { if (!document.hidden && viewer.hidden) goTo(front + 1); }, 3800);
+    }
+
+    // drag: the ring follows the pointer, then settles on the nearest piece (with a little momentum)
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      drag = { x: e.clientX, a: st.a, t: performance.now(), v: 0, moved: false, id: e.pointerId };
+      if (tween) { tween.kill(); tween = null; }
+      clearInterval(auto); auto = 0;
+    });
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    function onMove(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 6 && !drag.moved) { drag.moved = true; sec.classList.add('is-dragging'); }
+      if (!drag.moved) return;
+      var degPerPx = 360 / (2 * Math.PI * R) * .9, now = performance.now();
+      var na = drag.a + dx * degPerPx;
+      drag.v = (na - st.a) / Math.max(1, now - drag.t) * 16; drag.t = now;
+      st.a = na; render();
+    }
+    function onUp(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var moved = drag.moved, v = drag.v;
+      drag = null;
+      sec.classList.remove('is-dragging');
+      if (!moved) return;
+      dragEnd = performance.now();
+      // project the throw a little, then snap to the piece that lands in front
+      // (the throw adds at most half a step, so a fast flick moves one piece, not a random number of them)
+      var stepDeg = base.length > 1 ? Math.abs(base[1] - base[0]) : 360, land = st.a + Math.max(-stepDeg / 2, Math.min(stepDeg / 2, v * 4)), best = 0, bestD = 1e9;
+      base.forEach(function (b, i) { var d = Math.abs(norm(b * dirK + land)); if (d < bestD) { bestD = d; best = i; } });
+      goTo(best, M.long);
+      restart();
+    }
+    // a drag must not open the piece under the pointer
+    cards.forEach(function (c, i) {
+      c.addEventListener('click', function (e) {
+        if (performance.now() - dragEnd < 350) { e.preventDefault(); return; }
+        if (i !== front) { goTo(i); restart(); return; }
+        openViewer(c.getAttribute('data-project'), c);
+      });
+    });
+    $('#orbitPrev').addEventListener('click', function () { step(-1); });
+    $('#orbitNext').addEventListener('click', function () { step(1); });
+    stage.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var d = e.key === 'ArrowRight' ? 1 : -1;
+      step(rtl ? -d : d);
+    });
+    sec.addEventListener('pointerenter', function () { hold = true; restart(); });
+    sec.addEventListener('pointerleave', function () { hold = false; restart(); });
+    sec.addEventListener('focusin', function () { hold = true; restart(); });
+    sec.addEventListener('focusout', function () { hold = false; restart(); });
+    var io = new IntersectionObserver(function (en) { inView = en[0].isIntersecting; restart(); }, { threshold: .35 });
+    io.observe(sec);
+
+    var onResize = function () { layout(); goTo(front < 0 ? 0 : front, 0); };
+    window.addEventListener('resize', onResize);
+    layout();
+    goTo(0, 0);
+    // entrance: the ring swings in from a quarter turn while the section comes on screen
+    if (motion) {
+      var from = st.a - 90 * dirK;
+      var target = st.a;
+      st.a = from; render();
+      var tw = G.to(st, { a: target, duration: M.slow * 1.6, ease: M.out, onUpdate: render, paused: true });
+      var trig = ST.create({ trigger: sec, start: 'top 80%', once: true, onEnter: function () { tw.play(); } });
+      cleanups.push(function () { tw.kill(); trig.kill(); });
+    }
+    cleanups.push(function () {
+      clearInterval(auto); if (tween) tween.kill(); io.disconnect();
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    });
+  }
+
+  // the giant word drifts down a little as the page scrolls
   function workMotion() {
     var giant = $('#workGiant');
     if (giant) G.to(giant, { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.work-top', start: 'top top', end: 'bottom top', scrub: true } });
-    var reel = $('#reel'), track = $('#reelTrack');
-    if (!reel || !track || !window.matchMedia('(min-width: 901px)').matches) return;
-    reel.classList.add('is-pinned');
-    var cards = $$('.reel__card', track), idx = $('#reelIdx');
-    var rtl = root.dir === 'rtl';
-    var dist = function () { return Math.max(0, track.scrollWidth - track.parentNode.clientWidth); };
-    var bend = function () {
-      var vw = window.innerWidth, mid = vw / 2, best = 0, bestD = 1e9;
-      cards.forEach(function (c, i) {
-        var r = c.getBoundingClientRect(), off = (r.left + r.width / 2 - mid) / vw;
-        var k = Math.max(-1, Math.min(1, off * 1.6));
-        G.set(c, { rotationY: -k * 34, z: -Math.abs(k) * 220, transformOrigin: '50% 50%' });
-        if (Math.abs(off) < bestD) { bestD = Math.abs(off); best = i; }
-      });
-      if (idx) idx.textContent = String(best + 1).padStart(2, '0');
-    };
-    var tw = G.to(track, {
-      x: function () { return rtl ? dist() : -dist(); }, ease: 'none',
-      scrollTrigger: { trigger: reel, start: 'top top', end: function () { return '+=' + dist(); }, pin: true, scrub: .6, invalidateOnRefresh: true, onUpdate: bend, onRefresh: bend }
-    });
-    bend();
-    cleanups.push(function () { tw.kill(); reel.classList.remove('is-pinned'); });
   }
 
   function bindJobs() {
@@ -2313,7 +2578,7 @@
     // an identity is a page of its own, not a viewer slide
     if (p.identity) { location.hash = '#/identity/' + id; return; }
     lastFocus = from || document.activeElement;
-    var box = from && from.closest ? from.closest('.grid, .reel__track, .fresh__track') : null;
+    var box = from && from.closest ? from.closest('.grid, .orbit__ring, .fresh__track') : null;
     viewerList = box ? $$('[data-project]', box).map(function (el) { return el.getAttribute('data-project'); }) : [id];
     viewerIdx = Math.max(0, viewerList.indexOf(id));
     fillViewer(p);

@@ -254,6 +254,7 @@
     { id: 'about', label: 'نبذة عني', paths: ['person.aboutImage', 'person.en.about', 'person.ar.about'] },
     { id: 'numbers', label: 'الأرقام والمعلومات', paths: ['info', 'currentClients'] },
     { id: 'fresh', label: 'أحدث الشغل', paths: ['fresh'] },
+    { id: 'featured', label: 'دايرة صفحة الأعمال', paths: ['featured'] },
     { id: 'circle', label: 'شركاء الإبداع' },
     { id: 'contact', label: 'التواصل والروابط', paths: ['contact'] },
     { id: 'analytics', label: 'الإحصائيات' }
@@ -658,6 +659,60 @@
     }
     draft.newProjects = [];
     await saveSite(['fresh']);
+  };
+
+  /* Selected pieces: the orbit at the top of the Work page (site.featured, a list of project ids, in order) */
+  var featQuery = '', featClient = '', featKind = 'video';
+  var FEAT_KINDS = { video: 'فيديوهات بس', all: 'كل الشغل' };
+  RENDER.featured = function () {
+    var list = draft.site.featured || [];
+    var items = list.length ? list.map(function (id, i) {
+      var p = projectById(id);
+      return '<div class="card">' +
+        '<span class="card__thumb" style="background-image:url(\'' + esc(posterOf(p)) + '\')"></span>' +
+        '<div class="card__body"><p class="card__title">' + esc(p ? p.ar.title : id) + '</p><p class="card__sub lat">' + esc(p ? coName(companyById(p.client)) + ' · ' + p.ratio : 'مش موجود') + '</p></div>' +
+        '<div class="card__tools">' + moveBtns(i, list.length, 'featured') + '</div></div>';
+    }).join('') : '<p class="empty">الدايرة فاضية، فمش هتظهر في صفحة الأعمال. ضيف من تحت.</p>';
+    var q = featQuery.toLowerCase();
+    var found = data.projects.filter(function (p) {
+      if (featKind === 'video' && p.type !== 'video') return false;
+      if (featClient && p.client !== featClient) return false;
+      if (!q) return true;
+      return (p.en.title + ' ' + p.ar.title + ' ' + coName(companyById(p.client))).toLowerCase().indexOf(q) !== -1;
+    }).slice(0, 80);
+    var body = '<div class="row">' +
+        '<label class="field"><span class="field__k">دوّر</span><input type="search" id="feq" value="' + esc(featQuery) + '" placeholder="اسم الشغل أو العميل"></label>' +
+        '<label class="field"><span class="field__k">العميل</span><select id="fec"><option value="">كل العملاء</option>' + data.companies.map(function (c) {
+          return '<option value="' + esc(c.id) + '"' + (c.id === featClient ? ' selected' : '') + '>' + esc(c.nameEn) + '</option>';
+        }).join('') + '</select></label>' +
+        '<label class="field"><span class="field__k">النوع</span><select id="fek">' + Object.keys(FEAT_KINDS).map(function (k) {
+          return '<option value="' + k + '"' + (k === featKind ? ' selected' : '') + '>' + FEAT_KINDS[k] + '</option>';
+        }).join('') + '</select></label></div>' +
+      '<div class="picker">' + found.map(function (p) {
+        var on = list.indexOf(p.id) !== -1;
+        return '<button type="button" class="pick" data-fpick="' + esc(p.id) + '" aria-pressed="' + on + '"' + (on ? ' disabled' : '') + '>' +
+          '<span class="pick__img" style="background-image:url(\'' + esc(posterOf(p)) + '\')"></span>' +
+          '<span class="pick__t">' + esc(p.ar.title) + '</span><span class="pick__c lat">' + esc(coName(companyById(p.client))) + '</span></button>';
+      }).join('') + '</div>' +
+      (found.length ? '' : '<p class="empty">مفيش نتايج.</p>');
+    return head('الدايرة في صفحة الأعمال', 'الشغل اللي بيلف في الدايرة فوق صفحة الأعمال («Selected pieces»)، بنفس الترتيب ده. الأحسن من 6 لـ 12 قطعة.') +
+      block('اللي في الدايرة دلوقتي', '<div class="list">' + items + '</div>', list.length + ' شغل') +
+      block('ضيف للدايرة', body);
+  };
+  RENDER.featured.bind = function (pane) {
+    bindList(pane, { featured: function () { return draft.site.featured; } });
+    var fq = $('#feq', pane), fc = $('#fec', pane), fk = $('#fek', pane), t = 0;
+    if (fq) fq.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { featQuery = fq.value; var d = dirty; paint(); markDirty(d); var n = $('#feq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); });
+    if (fc) fc.addEventListener('change', function () { featClient = fc.value; var d = dirty; paint(); markDirty(d); });
+    if (fk) fk.addEventListener('change', function () { featKind = fk.value; var d = dirty; paint(); markDirty(d); });
+    $$('[data-fpick]', pane).forEach(function (b) {
+      b.addEventListener('click', function () {
+        draft.site.featured = draft.site.featured || [];
+        draft.site.featured.push(b.getAttribute('data-fpick'));
+        markDirty(true); paint(); markDirty(true);
+        toast('اتضاف لآخر الدايرة. متنساش تحفظ.');
+      });
+    });
   };
 
   /* Creative Circle (its own settings row) */
