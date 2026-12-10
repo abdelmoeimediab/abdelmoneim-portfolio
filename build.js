@@ -51,7 +51,7 @@ const analytics = { clarityId: clarityId || null, vercel: true };
   fs.mkdirSync(OUT, { recursive: true });
   // Cache-bust local CSS/JS so a new deployment is never served stale files.
   const v = Date.now().toString(36);
-  ['index.html', 'admin.html'].forEach((f) => {
+  ['index.html', 'admin.html', 'cv.html'].forEach((f) => {
     if (!fs.existsSync(f)) return;
     let html = fs.readFileSync(f, 'utf8').replace(/(assets\/(?:css|js)\/[\w.-]+\.(?:css|js))"/g, '$1?v=' + v + '"');
     // Visitor analytics config, inline so the page needs no extra request (only when Supabase is configured).

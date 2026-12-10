@@ -42,6 +42,11 @@ Read this first, then `docs/design-brief.md` (the owner's full design brief) and
 - Public sign-ups are already disabled (verified 2026-11-27). Optional: enable leaked-password protection.
 - Videos: posters are first-frame stills saved locally by `node tools/fetch-posters.js` (Drive thumbnails rate-limit with HTTP 429 when many load at once); playback uses Drive's `/preview` embed.
 
+## CV page `/cv` (2026-12-10, branch `feat/cv-page`)
+- `cv.html` (copied to dist by build.js, served at `/cv` by `cleanUrls`) is a standalone A4 page that reproduces the owner's Illustrator CV (`../CV/Abdelmoneim-Diab_CV_2026.ai`): Source Sans Pro self-hosted as Latin-subset WOFF in `assets/fonts/` (OFL), every size/leading/margin in pt taken from the Illustrator build, icons as inline SVG paths taken from the PDF. Checked by printing it with headless Edge and comparing every line's baseline with the Illustrator PDF (within ±0.7pt, same line breaks, one page).
+- Print: `@page { size: A4; margin: 0 }`, action bar hidden; on small screens the sheet is scaled with a transform (not `zoom`, which changes line breaks). The CV text lives in cv.html, not in Supabase: when the CV changes, update the .ai, cv.html and `../CV_copy_2026-12.md` together.
+- Linked as "View my CV" / "السيرة الذاتية (CV)" from the hero, the contact page and the footer (`CV_T` / `cvLink` in app.js). Only Vercel Web Analytics runs on /cv (the visitor tracker's `page` check constraint has no 'cv' value).
+
 ## Domain, email and contact form (2026-12-10, branch `feat/custom-domain-contact`)
 - Site origin in code: `https://www.abdelmoneimdiab.com/` (`tools/site-source.js` ORIGIN, `admin.js` SITE_ORIGIN, `tools/sync-supabase.js`). `site-source.js` also strips the old theta/pink/apex origins (`LEGACY_ORIGINS`) so old absolute URLs in the DB still become relative. On 2026-12-10 the DB rows were updated in place: contact email -> me@abdelmoneimdiab.com, 15 circle images + 26 partner logos -> www URLs.
 - SEO: canonical, og:url/og:image, twitter:title/description/image, JSON-LD `WebSite` + `Person` in `index.html`; `robots.txt` and `sitemap.xml` at the repo root, copied to dist by build.js. Routes are hash-based, so the sitemap lists `/` only.

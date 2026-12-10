@@ -236,6 +236,7 @@
             '<div class="hero__actions" data-rise>' +
               '<a class="btn btn--ink" href="#/work" data-magnetic><span class="btn__glyph" aria-hidden="true"></span>' + esc(t.seeWork) + '</a>' +
               '<a class="u link-quiet" href="#/contact">' + esc(t.available) + '</a>' +
+              cvLink('u link-quiet') +
             '</div>' +
             '<div class="hero__meta" data-rise>' +
               '<span class="hero__socials">' + socials + '</span>' +
@@ -1340,7 +1341,8 @@
     var t = ui(), c = S.contact;
     var socials = c.socials.map(function (s) {
       return '<li><a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a></li>';
-    }).join('') + '<li><a class="u" href="' + esc(c.reel) + '" target="_blank" rel="noopener">' + esc(t.reel) + '</a></li>';
+    }).join('') + '<li><a class="u" href="' + esc(c.reel) + '" target="_blank" rel="noopener">' + esc(t.reel) + '</a></li>' +
+      '<li>' + cvLink('u') + '</li>';
     return '' +
       '<section class="page contact">' +
         '<h1 class="contact-title" data-lines>' + esc(t.contactTitle) + '</h1>' +
@@ -1358,6 +1360,10 @@
 
   /* ---------- contact form (posts to /api/contact, sent by Resend) ---------- */
   // Its copy lives here, not in the dashboard's ui strings, so the form works whatever the database holds.
+  // The printable CV page (/cv, cv.html). Label kept here like FORM_T, not in the dashboard's ui strings.
+  var CV_T = { en: 'View my CV', ar: 'السيرة الذاتية <bdi dir="ltr">(CV)</bdi>' };
+  function cvLink(cls) { return '<a class="' + cls + '" href="/cv">' + CV_T[lang === 'ar' ? 'ar' : 'en'] + '</a>'; }
+
   var FORM_T = {
     en: {
       title: 'Send a message', intro: 'Tell me about the project. I reply from ',
@@ -2500,6 +2506,7 @@
         '<div class="foot__col foot__col--end">' +
           '<p class="foot__k">' + esc(t.elsewhere) + '</p>' +
           c.socials.map(function (s) { return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>'; }).join('') +
+          cvLink('u') +
         '</div>' +
       '</div>' +
       '<div class="foot__marquee" aria-hidden="true"><div class="foot__track">' + run + '</div><div class="foot__track">' + run + '</div></div>' +
