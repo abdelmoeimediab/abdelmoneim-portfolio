@@ -773,7 +773,7 @@
   var VERCEL_ANALYTICS_URL = 'https://vercel.com/bodadiab24-7366/abdelmoneim-portfolio/analytics';
   var AN = { days: 30, data: null, error: null, loading: false, live: {}, liveOk: false, ch: null, timer: 0 };
   var PAGE_AR = { home: 'الرئيسية', work: 'صفحة الشغل', experience: 'الخبرات', contact: 'التواصل', client: 'صفحة شركة',
-    rig: 'صفحة الجهاز', identity: 'هوية بصرية', project: 'عمل مفتوح' };
+    rig: 'صفحة الجهاز', identity: 'هوية بصرية', project: 'عمل مفتوح', cv: 'السيرة الذاتية (CV)' };
   var DEVICE_AR = { mobile: 'موبايل', tablet: 'تابلت', desktop: 'كمبيوتر' };
   var LANG_AR = { en: 'English', ar: 'عربي' };
   var SOURCE_AR = { direct: 'مباشر (من غير لينك)' };

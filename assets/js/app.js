@@ -78,7 +78,8 @@
     var h = (location.hash || '').replace(/^#\/?/, '').split('/');
     var name = h[0] || 'home';
     // the CV page has its own address, /cv (index.html is served there too, see build.js)
-    if (!h[0] && /^\/cv(\.html)?\/?$/.test(location.pathname)) name = 'cv';
+    // (only with no hash at all: from /cv, Home / the logo go to /cv#/ and must open Home)
+    if (!location.hash && /^\/cv(\.html)?\/?$/.test(location.pathname)) name = 'cv';
     if (['home', 'work', 'experience', 'contact', 'client', 'rig', 'identity', 'cv'].indexOf(name) === -1) name = 'home';
     if (name === 'client' && !(h[1] && companyById(h[1]))) name = 'home';
     if (name === 'identity' && !(h[1] && projectById(h[1]) && projectById(h[1]).identity)) name = 'home';
