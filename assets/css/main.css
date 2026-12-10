@@ -92,6 +92,13 @@ html[dir="rtl"] .u:hover::after, html[dir="rtl"] .u:focus-visible::after, html[d
 .mark__name { font-weight: 600; font-size: 15px; }
 .mark__lab { font-size: 13px; color: var(--ink-2); }
 .nav { display: flex; gap: 28px; font-size: 15px; font-weight: 500; }
+/* CV link in the header bar (same weight and size as the language switch, outlined) */
+.cv-link { white-space: nowrap; padding: 5px 10px; border: 1px solid var(--ink); font: 600 13px/1.2 'Schibsted Grotesk', system-ui, sans-serif; color: var(--ink); transition: background-color var(--dur-fast), color var(--dur-fast); }
+html[lang="ar"] .cv-link { font-family: 'Alexandria', sans-serif; }
+.cv-link:hover, .cv-link:focus-visible { background: var(--ink); color: var(--stone); }
+.cv-link__short { display: none; }
+@media (max-width: 560px) { .cv-link__full { display: none; } .cv-link__short { display: inline; font-family: 'Schibsted Grotesk', system-ui, sans-serif; } }
+@media (max-width: 420px) { .site-header { gap: 6px; } .cv-link { padding: 5px 7px; } .lang button { padding: 6px 6px; } .menu-btn { padding: 9px 10px; gap: 8px; } }
 .lang { display: flex; gap: 2px; font-size: 13px; font-weight: 600; font-family: 'Schibsted Grotesk', system-ui, sans-serif; }
 .lang button { padding: 6px 8px; color: var(--ink-2); transition: color var(--dur-fast), background-color var(--dur-fast); }
 .lang button[aria-pressed="true"] { background: var(--ink); color: var(--stone); }
