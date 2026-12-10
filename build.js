@@ -14,6 +14,15 @@ const LOCAL = process.argv.includes('--local');
 src.loadEnv(__dirname);
 const url = (process.env.SUPABASE_URL || '').trim();
 const key = (process.env.SUPABASE_ANON_KEY || '').trim();
+// Microsoft Clarity project id (a public value, it is in every page that loads Clarity). The owner's project is the
+// default; NEXT_PUBLIC_CLARITY_ID (or VITE_CLARITY_ID / CLARITY_ID) in Vercel overrides it, and the value "off"
+// turns Clarity off.
+const CLARITY_DEFAULT = 'zqxf8xgoaq';
+const clarityEnv = (process.env.NEXT_PUBLIC_CLARITY_ID || process.env.VITE_CLARITY_ID || process.env.CLARITY_ID || '').trim();
+const clarityId = clarityEnv.toLowerCase() === 'off' ? '' : clarityEnv || CLARITY_DEFAULT;
+if (clarityId && !/^[a-z0-9]{6,20}$/i.test(clarityId)) { console.error('The Clarity id looks invalid; refusing to build.'); process.exit(1); }
+// Public config for the visitor tracker (assets/js/track.js) and the admin dashboard.
+const analytics = { clarityId: clarityId || null, vercel: true };
 
 (async () => {
   if (url || key) {
@@ -44,17 +53,22 @@ const key = (process.env.SUPABASE_ANON_KEY || '').trim();
   const v = Date.now().toString(36);
   ['index.html', 'admin.html'].forEach((f) => {
     if (!fs.existsSync(f)) return;
-    const html = fs.readFileSync(f, 'utf8').replace(/(assets\/(?:css|js)\/[\w.-]+\.(?:css|js))"/g, '$1?v=' + v + '"');
+    let html = fs.readFileSync(f, 'utf8').replace(/(assets\/(?:css|js)\/[\w.-]+\.(?:css|js))"/g, '$1?v=' + v + '"');
+    // Visitor analytics config, inline so the page needs no extra request (only when Supabase is configured).
+    if (url) html = html.replace(/<!--analytics-config:[^>]*-->/, '<script>window.SUPABASE_CONFIG = ' +
+      JSON.stringify({ url, anonKey: key }) + '; window.SITE_ANALYTICS = ' + JSON.stringify(analytics) + ';</script>');
     fs.writeFileSync(path.join(OUT, f), html);
   });
   fs.cpSync('assets', path.join(OUT, 'assets'), { recursive: true });
   if (content) fs.writeFileSync(path.join(OUT, 'assets/js/content.js'), content);
 
   if (url) {
-    fs.writeFileSync(path.join(OUT, 'assets/js/supabase-config.js'), 'window.SUPABASE_CONFIG = ' + JSON.stringify({ url, anonKey: key }) + ';\n');
+    fs.writeFileSync(path.join(OUT, 'assets/js/supabase-config.js'), 'window.SUPABASE_CONFIG = ' + JSON.stringify({ url, anonKey: key }) + ';\n' +
+      'window.SITE_ANALYTICS = ' + JSON.stringify(analytics) + ';\n');
     console.log('Wrote Supabase config from environment variables.');
   } else {
     console.log('No Supabase env vars set; the admin dashboard will not be able to sign in.');
   }
+  console.log(clarityId ? 'Microsoft Clarity: on (' + clarityId + ').' : 'Microsoft Clarity: off (NEXT_PUBLIC_CLARITY_ID=off).');
   console.log('Built static site into dist/.');
 })();

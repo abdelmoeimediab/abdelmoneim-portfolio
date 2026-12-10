@@ -255,7 +255,8 @@
     { id: 'numbers', label: 'الأرقام والمعلومات', paths: ['info', 'currentClients'] },
     { id: 'fresh', label: 'أحدث الشغل', paths: ['fresh'] },
     { id: 'circle', label: 'شركاء الإبداع' },
-    { id: 'contact', label: 'التواصل والروابط', paths: ['contact'] }
+    { id: 'contact', label: 'التواصل والروابط', paths: ['contact'] },
+    { id: 'analytics', label: 'الإحصائيات' }
   ];
   var RENDER = {};
 
@@ -271,6 +272,7 @@
   function go(id, first) {
     if (!first && id === current) return;
     if (dirty && !confirm('فيه تعديلات مش محفوظة في القسم ده. تسيبها؟')) return;
+    if (current === 'analytics' && id !== 'analytics') stopAnalytics();
     current = id; dirty = false;
     history.replaceState(null, '', '#' + id);
     $$('#side a').forEach(function (a) { if (a.getAttribute('data-sec') === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -285,8 +287,9 @@
 
   function paint() {
     var pane = $('#pane');
-    pane.innerHTML = RENDER[current]() + savebar();
-    bindCommon(pane);
+    var ro = RENDER[current].readOnly;
+    pane.innerHTML = RENDER[current]() + (ro ? '' : savebar());
+    if (!ro) bindCommon(pane);
     if (RENDER[current].bind) RENDER[current].bind(pane);
     markDirty(dirty);
   }
@@ -762,6 +765,221 @@
       : code === 'not_admin' ? 'الحساب ده مش أدمن.'
       : 'النشر ماتمش. جرّب تاني.', true);
   });
+
+  /* ---------- analytics (read-only) ----------
+     Numbers: one call to portfolio_analytics_summary(days) (admin-only SQL function; raw rows for the last 60 days
+     plus a daily rollup for older days). Live visitors: Supabase Realtime Presence on "portfolio-live"; this page only
+     listens (it never tracks itself). The "ignore my device" switch sets localStorage pa_ignore, read by track.js. */
+  var VERCEL_ANALYTICS_URL = 'https://vercel.com/bodadiab24-7366/abdelmoneim-portfolio/analytics';
+  var AN = { days: 30, data: null, error: null, loading: false, live: {}, liveOk: false, ch: null, timer: 0 };
+  var PAGE_AR = { home: 'الرئيسية', work: 'صفحة الشغل', experience: 'الخبرات', contact: 'التواصل', client: 'صفحة شركة',
+    rig: 'صفحة الجهاز', identity: 'هوية بصرية', project: 'عمل مفتوح' };
+  var DEVICE_AR = { mobile: 'موبايل', tablet: 'تابلت', desktop: 'كمبيوتر' };
+  var LANG_AR = { en: 'English', ar: 'عربي' };
+  var SOURCE_AR = { direct: 'مباشر (من غير لينك)' };
+  var RANGES = [[1, 'النهارده'], [7, 'آخر ٧ أيام'], [30, 'آخر ٣٠ يوم'], [0, 'من الأول']];
+
+  function num(n) { return Number(n || 0).toLocaleString('en-US'); }
+  function dur(s) {
+    s = Math.round(s || 0);
+    if (s < 60) return s + ' ث';
+    if (s < 3600) return Math.floor(s / 60) + ' د ' + (s % 60 ? (s % 60) + ' ث' : '');
+    return Math.floor(s / 3600) + ' س ' + Math.round((s % 3600) / 60) + ' د';
+  }
+  function ago(t) {
+    var m = Math.round((Date.now() - new Date(t).getTime()) / 60000);
+    if (m < 1) return 'دلوقتي';
+    if (m < 60) return 'من ' + m + ' د';
+    if (m < 1440) return 'من ' + Math.round(m / 60) + ' س';
+    return 'من ' + Math.round(m / 1440) + ' يوم';
+  }
+  function lat(s) { return '<bdi dir="ltr" class="lat">' + esc(s) + '</bdi>'; }
+  function companyLabel(id, short) { var c = companyById(id); return c ? lat(short && c.short || c.nameEn) : lat(id); }
+  function projectLabel(id, bare) {
+    var p = projectById(id);
+    if (!p) return lat(id);
+    var t = (p.en && p.en.title) || id, c = companyById(p.client);
+    return lat(t) + (c && !bare ? ' <span class="an-muted">· ' + lat(c.short || c.nameEn) + '</span>' : '');
+  }
+  function categoryLabel(id) {
+    var c = (data.site.categories || []).filter(function (x) { return x.id === id; })[0];
+    return c && c.ar && c.ar.name ? esc(c.ar.name) : lat(id);
+  }
+  function sourceLabel(k) { return SOURCE_AR[k] ? esc(SOURCE_AR[k]) : lat(k); }
+  function placeOf(m) {
+    if (!m) return '';
+    if (m.project) return projectLabel(m.project);
+    if (m.company) return companyLabel(m.company);
+    return esc(PAGE_AR[m.page] || m.page || '');
+  }
+  function ignoreOn() { try { return localStorage.getItem('pa_ignore') === '1'; } catch (e) { return false; } }
+
+  // Ranked bars: one series, the brand teal; every bar carries its own value in text (identity never by colour).
+  function bars(rows, label, opts) {
+    opts = opts || {};
+    rows = (rows || []).filter(function (r) { return (opts.metric === 's' ? r.s : r.n) > 0; });
+    if (!rows.length) return '<p class="empty">لسه مفيش بيانات هنا.</p>';
+    var key = opts.metric === 's' ? 's' : 'n';
+    var max = Math.max.apply(null, rows.map(function (r) { return r[key]; })) || 1;
+    var total = rows.reduce(function (a, r) { return a + r[key]; }, 0) || 1;
+    return '<ol class="an-bars">' + rows.slice(0, opts.limit || 10).map(function (r) {
+      var v = r[key], w = Math.max(2, Math.round(v / max * 100));
+      var main = opts.metric === 's' ? dur(v) : num(v) + (opts.unit ? ' ' + opts.unit : '');
+      var side = opts.share ? '<bdi dir="ltr">' + Math.round(v / total * 100) + '%</bdi>' :
+        opts.time && r.s ? 'وقت ' + dur(r.s) + (r.n ? ' · متوسط ' + dur(r.s / r.n) : '') : '';
+      return '<li class="an-bar" title="' + esc(String(r.key)) + '">' +
+        '<span class="an-bar__k">' + label(r.key) + '</span>' +
+        '<span class="an-bar__v">' + main + (side ? ' <small>' + side + '</small>' : '') + '</span>' +
+        '<span class="an-bar__track"><i style="inline-size:' + w + '%"></i></span></li>';
+    }).join('') + '</ol>';
+  }
+
+  // Visits per day: columns with a hover readout (and a hidden table for screen readers).
+  function daily(rows) {
+    if (!rows || !rows.length) return '<p class="empty">لسه مفيش زيارات في الفترة دي.</p>';
+    var map = {}, out = [], max = 1;
+    rows.forEach(function (r) { map[r.day] = r.n; });
+    var first = new Date(rows[0].day + 'T00:00:00'), last = new Date();
+    for (var d = new Date(first); d <= last; d.setDate(d.getDate() + 1)) {
+      var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      out.push({ day: k, n: map[k] || 0 }); max = Math.max(max, map[k] || 0);
+    }
+    out = out.slice(-60);
+    return '<div class="an-cols" role="img" aria-label="زيارات كل يوم">' + out.map(function (r) {
+      return '<span class="an-col" data-tip="' + esc(r.day) + ' · ' + num(r.n) + ' زيارة"><i style="block-size:' + (r.n ? Math.max(4, r.n / max * 100) : 0) + '%"></i></span>';
+    }).join('') + '</div><div class="an-cols__axis"><span class="lat">' + esc(out[0].day) + '</span>' + (out.length > 1 ? '<span class="lat">' + esc(out[out.length - 1].day) + '</span>' : '') + '<span class="an-muted">أعلى يوم: ' + num(max) + '</span></div>' +
+      '<table class="sr-only"><caption>زيارات كل يوم</caption>' + out.map(function (r) { return '<tr><th>' + r.day + '</th><td>' + r.n + '</td></tr>'; }).join('') + '</table>';
+  }
+
+  function liveBlock() {
+    var keys = Object.keys(AN.live), n = keys.length;
+    var rows = keys.map(function (k) { return (AN.live[k] || [])[0] || {}; })
+      .sort(function (a, b) { return (b.since || 0) - (a.since || 0); });
+    var list = n ? '<ul class="an-live__list">' + rows.slice(0, 12).map(function (m) {
+      return '<li><span>' + placeOf(m) + '</span><span class="an-muted">' + esc(DEVICE_AR[m.device] || '') + (m.lang ? ' · ' + esc(LANG_AR[m.lang]) : '') + '</span></li>';
+    }).join('') + '</ul>' : '<p class="an-muted" style="margin:0">مفيش حد فاتح الموقع دلوقتي.</p>';
+    return '<div class="an-live" id="anLive"><div class="an-live__head"><span class="an-live__dot' + (AN.liveOk ? ' is-on' : '') + '" aria-hidden="true"></span>' +
+      '<span class="an-live__k">زوار دلوقتي</span>' + (AN.liveOk ? '' : '<span class="an-muted">بيتوصل…</span>') + '</div>' +
+      '<b class="an-live__n lat" aria-live="polite">' + num(n) + '</b>' + list + '</div>';
+  }
+
+  RENDER.analytics = function () {
+    var D = AN.data, K = D && D.kpis || {};
+    var tabs = '<div class="tabs" role="tablist" aria-label="الفترة">' + RANGES.map(function (r) {
+      return '<button type="button" role="tab" data-days="' + r[0] + '" aria-selected="' + (AN.days === r[0]) + '">' + r[1] + '</button>';
+    }).join('') + '</div>';
+    var top = '<div class="an-top">' + liveBlock() + '<div class="an-kpis">' +
+      stat(num(K.visits_today), 'زيارات النهارده') + stat(num(K.visits_7), 'آخر ٧ أيام') +
+      stat(num(K.visits_30), 'آخر ٣٠ يوم') + stat(num(K.visits_all), 'من الأول') +
+      stat(K.visits ? dur(K.seconds / K.visits) : '—', 'متوسط الوقت في الزيارة') +
+      stat(num(K.visitors), 'متصفحات مختلفة') +
+      stat(D && D.companies && D.companies[0] && D.companies[0].n ? companyLabel(D.companies[0].key, true) : '—', 'أكتر شركة اتفتحت', true) +
+      stat(D && D.projects && D.projects[0] ? projectLabel(D.projects[0].key, true) : '—', 'أكتر عمل اتفتح', true) +
+      '</div></div>';
+    var state = AN.error ? '<p class="empty">' + esc(AN.error) + '</p>' : !D ? '<p class="empty">بيحمّل الأرقام…</p>' : '';
+    var body = !D ? state :
+      block('الزيارات كل يوم', daily(D.daily), D.range_days ? '' : 'آخر ٩٠ يوم') +
+      '<div class="an-grid">' +
+        block('أكتر الشركات اتفتحت', bars(D.companies, companyLabel, { unit: 'فتحة', time: true }), 'الوقت = صفحة الشركة + شغلها') +
+        block('أكتر الأعمال اتفتحت', bars(D.projects, projectLabel, { unit: 'مرة', time: true })) +
+        block('الأقسام', bars(D.categories, categoryLabel, { unit: 'مرة', time: true })) +
+        block('الوقت في كل صفحة', bars(D.pages, function (k) { return esc(PAGE_AR[k] || k); }, { metric: 's' })) +
+        block('جايين منين', bars(D.sources, sourceLabel, { unit: 'زيارة', share: true })) +
+        block('الأجهزة', bars(D.devices, function (k) { return esc(DEVICE_AR[k] || k); }, { unit: 'زيارة', share: true })) +
+        block('اللغة', bars(D.langs, function (k) { return k === 'en' ? lat('English') : 'عربي'; }, { unit: 'صفحة', share: true })) +
+      '</div>' +
+      block('آخر نشاط', recent(D.recent), 'آخر ٢٥ حركة');
+    return head('الإحصائيات', 'مين بيزور الموقع، بيفتح إيه، وبيقعد قد إيه. من غير أي بيانات شخصية. زياراتك إنت مش بتتحسب طول ما إنت داخل لوحة التحكم.') +
+      '<div class="an-bar-row">' + tabs + '<button type="button" class="btn btn--ghost btn--sm" id="anRefresh"' + (AN.loading ? ' disabled' : '') + '>' + (AN.loading ? 'بيحدّث…' : 'حدّث') + '</button></div>' +
+      top + body + toolsBlock();
+  };
+  RENDER.analytics.readOnly = true;
+
+  function stat(v, k, small) { return '<div class="stat' + (small ? ' stat--text' : '') + '"><b>' + v + '</b><span>' + k + '</span></div>'; }
+  function recent(rows) {
+    if (!rows || !rows.length) return '<p class="empty">لسه مفيش نشاط.</p>';
+    return '<ul class="an-recent">' + rows.map(function (r) {
+      var what = r.page === 'home' && !r.project && !r.company ? esc(PAGE_AR.home) : placeOf(r);
+      return '<li><span class="an-muted an-recent__t">' + ago(r.at) + '</span><span>' + what + '</span>' +
+        '<span class="an-muted">' + esc(DEVICE_AR[r.device] || '') + (r.source ? ' · ' + sourceLabel(r.source) : '') + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  function toolsBlock() {
+    var cid = window.SITE_ANALYTICS && window.SITE_ANALYTICS.clarityId;
+    var clarity = cid ? 'https://clarity.microsoft.com/projects/view/' + encodeURIComponent(cid) + '/dashboard' : 'https://clarity.microsoft.com/projects';
+    var on = ignoreOn();
+    return block('أدوات تانية',
+      '<div class="an-links">' +
+        '<a class="an-link" href="' + esc(clarity) + '" target="_blank" rel="noopener"><b>' + lat('Microsoft Clarity') + ' ↗</b>' +
+          '<span>' + (cid ? 'خرائط الضغط وتسجيلات الزيارات.' : 'لسه مش متوصل: حط الـ Project ID في Vercel باسم <bdi dir="ltr" class="lat">NEXT_PUBLIC_CLARITY_ID</bdi> وانشر.') + '</span></a>' +
+        '<a class="an-link" href="' + VERCEL_ANALYTICS_URL + '" target="_blank" rel="noopener"><b>' + lat('Vercel Analytics') + ' ↗</b>' +
+          '<span>عدّاد Vercel نفسه (لازم يكون Web Analytics متفعّل في المشروع).</span></a>' +
+      '</div>' +
+      '<label class="chip an-ignore"><input type="checkbox" id="anIgnore"' + (on ? ' checked' : '') + '> تجاهل جهازي في الإحصائيات</label>' +
+      '<p class="field__hint" id="anIgnoreNote">' + (on ? 'الجهاز ده مش بيتحسب خالص، حتى بعد ما تخرج من لوحة التحكم.' :
+        'طول ما إنت داخل لوحة التحكم الجهاز ده مش بيتحسب. فعّل ده عشان ميتحسبش كمان بعد ما تخرج.') + '</p>',
+      'الأرقام الخام بتتمسح بعد ' + ((AN.data && AN.data.kept_days) || 60) + ' يوم ويفضل منها ملخص يومي');
+  }
+
+  RENDER.analytics.bind = function (pane) {
+    $$('[data-days]', pane).forEach(function (b) {
+      b.addEventListener('click', function () { AN.days = +b.getAttribute('data-days'); loadAnalytics(); });
+    });
+    $('#anRefresh', pane).addEventListener('click', loadAnalytics);
+    $('#anIgnore', pane).addEventListener('change', function () {
+      try { if (this.checked) localStorage.setItem('pa_ignore', '1'); else localStorage.removeItem('pa_ignore'); } catch (e) {}
+      paint();
+      toast(this.checked ? 'تمام، الجهاز ده مش هيتحسب في الإحصائيات.' : 'الجهاز ده هيتحسب تاني بعد ما تخرج من لوحة التحكم.');
+    });
+    // hover readout for the daily columns
+    var tip = null;
+    $$('.an-col', pane).forEach(function (c) {
+      c.addEventListener('pointerenter', function () {
+        if (!tip) { tip = document.createElement('div'); tip.className = 'an-tip'; document.body.appendChild(tip); }
+        tip.textContent = c.getAttribute('data-tip'); tip.hidden = false;
+        var r = c.getBoundingClientRect();
+        tip.style.left = (r.left + r.width / 2) + 'px'; tip.style.top = (r.top + window.scrollY - 8) + 'px';
+      });
+      c.addEventListener('pointerleave', function () { if (tip) tip.hidden = true; });
+    });
+    if (!AN.data && !AN.loading && !AN.error) loadAnalytics();
+    startLive();
+    clearInterval(AN.timer);
+    AN.timer = setInterval(function () { if (document.visibilityState === 'visible' && current === 'analytics') loadAnalytics(); }, 120000);
+  };
+
+  async function loadAnalytics() {
+    AN.loading = true; AN.error = null; if (current === 'analytics') paint();
+    var r = await sb.rpc('portfolio_analytics_summary', { days: AN.days });
+    AN.loading = false;
+    if (r.error) {
+      AN.data = null;
+      AN.error = DEMO ? 'الأرقام بتظهر بعد تسجيل الدخول بس (المعاينة المحلية من غير دخول مش مسموح لها تقرا الإحصائيات).'
+        : 'مقدرتش أقرا الإحصائيات: ' + r.error.message;
+    } else AN.data = r.data;
+    if (current === 'analytics') paint();
+  }
+
+  function startLive() {
+    if (AN.ch || !sb) return;
+    AN.ch = sb.channel('portfolio-live', { config: { presence: { key: 'admin-' + Math.random().toString(36).slice(2), enabled: true } } });   // enabled: the server sends the visitor list only then
+    AN.ch.on('presence', { event: 'sync' }, function () {
+      AN.live = AN.ch ? AN.ch.presenceState() : {};
+      var el = $('#anLive');
+      if (el && current === 'analytics') el.outerHTML = liveBlock();
+    });
+    AN.ch.subscribe(function (status) {
+      AN.liveOk = status === 'SUBSCRIBED';
+      var el = $('#anLive');
+      if (el && current === 'analytics') el.outerHTML = liveBlock();
+    });
+  }
+  function stopAnalytics() {
+    clearInterval(AN.timer);
+    if (AN.ch) { try { sb.removeChannel(AN.ch); } catch (e) {} }
+    AN.ch = null; AN.live = {}; AN.liveOk = false;
+    var t = document.querySelector('.an-tip'); if (t) t.remove();
+  }
 
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
