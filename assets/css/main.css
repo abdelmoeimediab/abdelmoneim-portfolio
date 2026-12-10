@@ -1565,7 +1565,7 @@ html[lang="ar"] .idn-tag b { letter-spacing: 0; font-size: 14px; }
 }
 
 /* ---------- CV page (#/cv, served at /cv): the A4 CV as part of the site ----------
-   The sheet (.cvs, markup in assets/cv/sheet.html) uses the CV's own measurements in pt, taken from the
+   The sheet (.cvs, markup in assets/cv/sheet.htm) uses the CV's own measurements in pt, taken from the
    Illustrator file, so it reads exactly like the PDF. It is scaled with a transform to fit the screen. */
 @font-face { font-family: 'CV Sans'; src: url('../fonts/source-sans-pro-400.woff') format('woff'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'CV Sans'; src: url('../fonts/source-sans-pro-700.woff') format('woff'); font-weight: 700; font-display: swap; }
