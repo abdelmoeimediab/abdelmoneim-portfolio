@@ -2084,6 +2084,7 @@
   function fillViewer(p, quick) {
     var t = ui(), d = p[lang];
     viewer._slide = null;
+    paViewer(p.id);
     // Video: the poster shows at once with a loading line; the player is added after the opening move, so the
     // two never fight for the main thread. A self-hosted file (p.mp4) plays in a native <video>; otherwise
     // Google Drive's player is used, with a way out to Drive if it has not started after a few seconds.
@@ -2195,9 +2196,13 @@
     }, delay);
   }
 
+  // Tells the analytics script (assets/js/track.js) which piece is open in the viewer; null when it closes.
+  function paViewer(id) { try { window.dispatchEvent(new CustomEvent('pa:viewer', { detail: id })); } catch (e) {} }
+
   function closeViewer(instant) {
     clearTimeout(playerTimer); clearTimeout(slowTimer);
     if (instant) viewerPushed = false;   // a route change took over; the extra history step is left as is
+    paViewer(null);
     var done = function () {
       viewer._slide = null;
       viewer.hidden = true;
