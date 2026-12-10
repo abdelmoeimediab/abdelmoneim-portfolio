@@ -7,7 +7,7 @@
      same opt-out.
    Nothing is sent when: the browser is signed in to /admin, "Ignore my device" is on (localStorage pa_ignore = 1, or
    open the site once with ?pa-ignore=1; ?pa-ignore=0 turns it off), it is a bot, or it is localhost (add ?pa=1 there
-   to test). Everything starts after the page has loaded and the browser is idle. */
+   to test). Our own events start as soon as the page is parsed; Clarity and Vercel wait for the page to load. */
 (function () {
   'use strict';
   var cfg = window.SUPABASE_CONFIG || {};
@@ -98,14 +98,29 @@
     [/(^|\.)tiktok\.com$/, 'tiktok'], [/(^|\.)(chatgpt\.com|openai\.com)$/, 'chatgpt'], [/(^|\.)vercel\.app$/, 'vercel']
   ];
   function clean(s) { s = String(s || '').toLowerCase().replace(/[^a-z0-9.-]/g, '').slice(0, 60); return s || null; }
+  // Android apps send "android-app://<package>" as the referrer; iOS in-app browsers send none, but name
+  // themselves in the user agent. Both are mapped to the network's name instead of "direct".
+  var APPS = [
+    [/linkedin/, 'linkedin'], [/instagram/, 'instagram'], [/facebook|katana|orca|fban|fbav|fb_iab/, 'facebook'],
+    [/whatsapp/, 'whatsapp'], [/twitter/, 'x'], [/telegram/, 'telegram'], [/musical|tiktok|bytedance|zhiliaoapp/, 'tiktok'],
+    [/snapchat/, 'snapchat'], [/youtube/, 'youtube'], [/behance/, 'behance'], [/android\.gm$/, 'gmail'],
+    [/googlequicksearchbox|google/, 'google']
+  ];
+  function appName(s) { s = String(s || '').toLowerCase(); for (var i = 0; i < APPS.length; i++) if (APPS[i][0].test(s)) return APPS[i][1]; return null; }
+  function inApp() {
+    var ua = navigator.userAgent || '';
+    var m = ua.match(/Instagram|LinkedInApp|FBAN|FBAV|FB_IAB|WhatsApp|Twitter|TikTok|musical_ly|BytedanceWebview|Snapchat|Telegram/i);
+    return m ? appName(m[0]) : null;
+  }
   function source() {
     var m = q.match(/[?&]utm_source=([^&#]+)/);
     if (m) { try { return clean(decodeURIComponent(m[1])); } catch (e) { return clean(m[1]); } }
-    var r = document.referrer;
-    if (!r) return 'direct';
-    var h;
-    try { h = new URL(r).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) { return 'direct'; }
-    if (h === host.replace(/^www\./, '')) return 'direct';
+    var r = document.referrer, u;
+    if (!r) return inApp() || 'direct';
+    try { u = new URL(r); } catch (e) { return inApp() || 'direct'; }
+    if (u.protocol === 'android-app:') return appName(u.hostname) || clean('app.' + u.hostname);
+    var h = u.hostname.replace(/^www\./, '').toLowerCase();
+    if (h === host.replace(/^www\./, '')) return inApp() || 'direct';
     for (var i = 0; i < KNOWN.length; i++) if (KNOWN[i][0].test(h)) return KNOWN[i][1];
     return clean(h);
   }
@@ -155,7 +170,9 @@
 
   /* ---------- active time ---------- */
   var IDLE = 120000;            // no input for 2 minutes = away
-  var lastInput = Date.now(), acc = 0, tickAt = Date.now();
+  // Time counts from the moment the page opened, not from when this script got going.
+  var openedFor = Math.min(Math.round((window.performance && performance.now()) || 0), 15000);
+  var lastInput = Date.now(), acc = document.visibilityState === 'visible' ? openedFor : 0, tickAt = Date.now();
   function tick() {
     var now = Date.now(), dt = now - tickAt;
     tickAt = now;
@@ -223,10 +240,13 @@
     dev = device(); src = source();
     cur = routeView();
     if (newSession) push(row('visit', cur));
-    push(row('view', cur));
-    loadVendors();
+    push(row('view', cur), true);   // the first view goes out at once: a phone visitor may leave within seconds
+    // Clarity and Vercel are bigger scripts: they wait for the page to finish loading (or 4 s, whichever is first).
+    var vendorsDone = false, vendors = function () { if (!vendorsDone) { vendorsDone = true; loadVendors(); } };
+    if (document.readyState === 'complete') setTimeout(vendors, 500);
+    else { window.addEventListener('load', function () { setTimeout(vendors, 500); }, { once: true }); setTimeout(vendors, 4000); }
     wsOpen();
-    setInterval(function () { tick(); if (acc >= 300000) flushTime(false); }, 5000);
+    setInterval(function () { tick(); if (acc >= 60000) flushTime(false); }, 5000);
     window.addEventListener('hashchange', function () { setTimeout(onView, 0); });
     window.addEventListener('pa:viewer', function (e) { openPiece = e.detail || null; onView(); });
     ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (t) {
@@ -246,9 +266,7 @@
     window.addEventListener('pagehide', function () { flushTime(true); send(); wsClose(); });
   }
 
-  function later(fn) {
-    var go = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(fn, { timeout: 4000 }); };
-    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
-  }
-  later(start);
+  // Start right after the page is parsed (this file is deferred) once the browser has a free moment (max 1.5 s).
+  // Waiting for the full "load" lost phone visitors who left before every image and video had loaded.
+  if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 1500 }); else setTimeout(start, 300);
 })();
