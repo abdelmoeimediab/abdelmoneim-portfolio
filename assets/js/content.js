@@ -825,7 +825,7 @@ window.SITE = {
 
   // Contact: taken from the design brief. The old site listed different details; confirm before launch.
   contact: {
-    email: 'abdelmoneimashrafdiab@gmail.com',
+    email: 'me@abdelmoneimdiab.com',
     phone: '+20 115 074 1729',
     tel: 'tel:+201150741729',
     whatsappNumber: '+20 120 803 0992',
