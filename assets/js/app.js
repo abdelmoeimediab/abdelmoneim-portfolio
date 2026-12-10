@@ -77,7 +77,9 @@
   function parse() {
     var h = (location.hash || '').replace(/^#\/?/, '').split('/');
     var name = h[0] || 'home';
-    if (['home', 'work', 'experience', 'contact', 'client', 'rig', 'identity'].indexOf(name) === -1) name = 'home';
+    // the CV page has its own address, /cv (index.html is served there too, see build.js)
+    if (!h[0] && /^\/cv(\.html)?\/?$/.test(location.pathname)) name = 'cv';
+    if (['home', 'work', 'experience', 'contact', 'client', 'rig', 'identity', 'cv'].indexOf(name) === -1) name = 'home';
     if (name === 'client' && !(h[1] && companyById(h[1]))) name = 'home';
     if (name === 'identity' && !(h[1] && projectById(h[1]) && projectById(h[1]).identity)) name = 'home';
     var param = name === 'work' && h[1] && catById(h[1]) ? h[1] : name === 'client' || name === 'identity' ? h[1] : name === 'experience' && h[1] === 'certs' ? 'certs' : null;
@@ -125,8 +127,8 @@
   }
 
   // How deep a page sits: the curtain rises going deeper and drops going back.
-  function depth(r) { return r ? ({ home: 0, work: 1, experience: 1, contact: 1, rig: 1, client: 2, identity: 3 })[r.name] + (r.param ? .5 : 0) : 0; }
-  function navLabel(r) { return r.name === 'identity' ? projectById(r.param)[lang].title : r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? ui().nav.home : ui().nav[r.name]; }
+  function depth(r) { return r ? ({ home: 0, work: 1, experience: 1, contact: 1, rig: 1, cv: 1, client: 2, identity: 3 })[r.name] + (r.param ? .5 : 0) : 0; }
+  function navLabel(r) { return r.name === 'cv' ? CV_NAV[lang === 'ar' ? 'ar' : 'en'].bar : r.name === 'identity' ? projectById(r.param)[lang].title : r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? ui().nav.home : ui().nav[r.name]; }
 
   /* One page change at a time. A second click while the curtain is still closing only changes where it is going
      (the curtain shows the newest page); a click after the new page is already shown starts a fresh change from
@@ -161,7 +163,14 @@
   function show(r) {
     runCleanups();
     current = r;
-    var html = r.name === 'work' ? workView() : r.name === 'experience' ? experienceView() : r.name === 'contact' ? contactView() : r.name === 'rig' ? rigView()
+    document.documentElement.classList.toggle('route-cv', r.name === 'cv');
+    // the CV keeps its own address (/cv); every other page lives on / with a hash
+    try {
+      var onCvPath = /^\/cv(\.html)?\/?$/.test(location.pathname);
+      if (r.name === 'cv' && !onCvPath) history.replaceState(history.state, '', '/cv');
+      else if (r.name !== 'cv' && onCvPath) history.replaceState(history.state, '', '/' + (location.hash || '#/'));
+    } catch (e) {}
+    var html = r.name === 'cv' ? cvView() : r.name === 'work' ? workView() : r.name === 'experience' ? experienceView() : r.name === 'contact' ? contactView() : r.name === 'rig' ? rigView()
       : r.name === 'client' ? companyView(companyById(r.param)) : r.name === 'identity' ? identityView(projectById(r.param)) : homeView();
     view.innerHTML = html;
     window.scrollTo(0, 0);
@@ -189,7 +198,7 @@
     setHeaderTone(0);
     bindView();
     var t = ui();
-    var page = r.name === 'identity' ? projectById(r.param)[lang].title : r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? '' : t.nav[r.name];
+    var page = r.name === 'cv' ? CV_NAV[lang === 'ar' ? 'ar' : 'en'].bar : r.name === 'identity' ? projectById(r.param)[lang].title : r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? '' : t.nav[r.name];
     document.title = page ? page + ' | ' + t.title : t.title;
     if (booted) view.focus({ preventScroll: true });
   }
@@ -1362,9 +1371,53 @@
   // Its copy lives here, not in the dashboard's ui strings, so the form works whatever the database holds.
   // The printable CV page (/cv, cv.html). Label kept here like FORM_T, not in the dashboard's ui strings.
   var CV_T = { en: 'View my CV', ar: 'السيرة الذاتية <bdi dir="ltr">(CV)</bdi>' };
-  // CV in the header bar and the full-screen menu (menu label uses the same {signature} letters as the other items)
+  // CV in the full-screen menu (same {signature} letters as the other items) and in the page title
   var CV_NAV = { en: { bar: 'CV', menu: 'C{V}' }, ar: { bar: 'السيرة الذاتية', menu: 'السيرة الذاتية' } };
-  function cvLink(cls) { return '<a class="' + cls + '" href="/cv">' + CV_T[lang === 'ar' ? 'ar' : 'en'] + '</a>'; }
+  var CV_PAGE = {
+    en: { title: 'CV', intro: 'My one-page CV, right here and as a PDF.', download: 'Download PDF', note1: 'A4 · One page', note2: 'ATS-friendly PDF · All links work' },
+    ar: { title: 'السيرة الذاتية', intro: 'السيرة الذاتية في صفحة واحدة، هنا وكملف <bdi dir="ltr">PDF</bdi>.', download: 'حمّل الـ <bdi dir="ltr">PDF</bdi>', note1: 'مقاس A4 · صفحة واحدة', note2: 'ملف <bdi dir="ltr">PDF</bdi> مناسب لأنظمة التوظيف <bdi dir="ltr">(ATS)</bdi> · كل اللينكات شغالة' }
+  };
+
+  // The CV page: the one-page A4 CV inside the site. Its sheet is loaded from assets/cv/sheet.html (same text as the PDF)
+  // and scaled with a transform so it keeps its exact line breaks: full width on phones, at most 760px wide on desktop.
+  function cvView() {
+    var c = CV_PAGE[lang === 'ar' ? 'ar' : 'en'];
+    return '' +
+      '<section class="page cvp">' +
+        '<h1 class="page-title"><span class="line-mask"><span data-split>' + esc(c.title) + '</span></span></h1>' +
+        '<div class="cvp__head">' +
+          '<p class="page-intro" data-rise>' + c.intro + '</p>' +   // owner copy, may hold <bdi>
+          '<a class="btn btn--ink" href="/Abdelmoneim_Ashraf_Diab_CV.pdf" download="Abdelmoneim_Ashraf_Diab_CV.pdf" type="application/pdf" data-rise>' +
+            '<span class="btn__glyph" aria-hidden="true"></span>' + c.download + '</a>' +
+        '</div>' +
+        '<div class="cvp__plate"><div class="cvp__fit" id="cvFit"></div></div>' +
+        '<p class="cvp__note"><span>' + esc(c.note1) + '</span><span>' + c.note2 + '</span></p>' +
+      '</section>';
+  }
+  function bindCv() {
+    var box = $('#cvFit', view), dead = false;
+    if (!box) return;
+    cleanups.push(function () { dead = true; });
+    fetch('/assets/cv/sheet.html').then(function (res) { if (!res.ok) throw new Error(res.status); return res.text(); }).then(function (html) {
+      if (dead) return;
+      box.innerHTML = html;
+      var sheet = $('#cvSheet', box);
+      var fit = function () {
+        var W = sheet.offsetWidth, H = sheet.offsetHeight, k = Math.min(1, box.clientWidth / W);
+        sheet.style.transform = k < 1 ? 'scale(' + k.toFixed(4) + ')' : '';
+        box.style.height = Math.round(H * k) + 'px';
+        if (lenis) lenis.resize();
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      };
+      fit();
+      window.addEventListener('resize', fit);
+      if (document.fonts) document.fonts.ready.then(function () { if (!dead) fit(); });
+      cleanups.push(function () { window.removeEventListener('resize', fit); });
+    }).catch(function () {
+      if (!dead) box.innerHTML = '<p class="empty-note"><a class="u" href="/Abdelmoneim_Ashraf_Diab_CV.pdf">Abdelmoneim_Ashraf_Diab_CV.pdf</a></p>';
+    });
+  }
+  function cvLink(cls) { return '<a class="' + cls + '" href="#/cv">' + CV_T[lang === 'ar' ? 'ar' : 'en'] + '</a>'; }
 
   var FORM_T = {
     en: {
@@ -1551,6 +1604,7 @@
     }
     if (current.name === 'client') bindCompany();
     if (current.name === 'identity') bindIdentity();
+    if (current.name === 'cv') bindCv();
     if (current.name === 'home') { bindFresh(); bindKit(); }
     bindPreviews(view);
     if (current.name === 'rig') bindRig();
@@ -2435,12 +2489,9 @@
     var cvn = CV_NAV[lang === 'ar' ? 'ar' : 'en'];
     $('#menuNav').innerHTML = ['home', 'work', 'experience', 'rig', 'contact', 'cv'].map(function (r) {
       var cv = r === 'cv', label = sig(cv ? cvn.menu : t.navSig[r]);
-      return '<a class="menu__link" href="' + (cv ? '/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" aria-label="' + esc(cv ? cvn.bar : t.nav[r]) + '">' +
+      return '<a class="menu__link" href="' + (cv ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" aria-label="' + esc(cv ? cvn.bar : t.nav[r]) + '">' +
         '<span class="menu__roll"><span class="menu__word">' + label + '</span><span class="menu__word" aria-hidden="true">' + label + '</span></span></a>';
     }).join('');
-    var cvBar = $('#cvLink');
-    // Arabic: the full label on wide screens, "CV" on phones so the header bar keeps one line
-    if (cvBar) { cvBar.innerHTML = lang === 'ar' ? '<span class="cv-link__full">' + esc(cvn.bar) + '</span><span class="cv-link__short" lang="en">CV</span>' : 'CV'; cvBar.setAttribute('aria-label', cvn.bar); }
     $('#menuFoot').innerHTML =
       '<a class="u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a>' +
       '<span class="menu__socials">' + c.socials.slice(0, 3).map(function (s) {
@@ -2690,6 +2741,14 @@
   applyChrome();
   initLenis();
   window.addEventListener('hashchange', onRoute);
+  // Back/Forward between /cv and a hash page changes the path, and the browser then sends no hashchange: route from
+  // popstate when the page really changed (after any hashchange of the same step has been handled).
+  window.addEventListener('popstate', function () {
+    setTimeout(function () {
+      var r = parse(), at = busy && navTarget ? navTarget : current;
+      if (at && (r.name !== at.name || r.param !== at.param)) onRoute();
+    }, 0);
+  });
   window.addEventListener('resize', function () { if (current && current.name === 'work') setFilterState(false); });
   // No loading screen: the first page is drawn at once (the owner asked for a direct, fast entry, 2026-12-10).
   onRoute(); booted = true;

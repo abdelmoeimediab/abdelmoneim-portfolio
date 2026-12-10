@@ -92,13 +92,6 @@ html[dir="rtl"] .u:hover::after, html[dir="rtl"] .u:focus-visible::after, html[d
 .mark__name { font-weight: 600; font-size: 15px; }
 .mark__lab { font-size: 13px; color: var(--ink-2); }
 .nav { display: flex; gap: 28px; font-size: 15px; font-weight: 500; }
-/* CV link in the header bar (same weight and size as the language switch, outlined) */
-.cv-link { white-space: nowrap; padding: 5px 10px; border: 1px solid var(--ink); font: 600 13px/1.2 'Schibsted Grotesk', system-ui, sans-serif; color: var(--ink); transition: background-color var(--dur-fast), color var(--dur-fast); }
-html[lang="ar"] .cv-link { font-family: 'Alexandria', sans-serif; }
-.cv-link:hover, .cv-link:focus-visible { background: var(--ink); color: var(--stone); }
-.cv-link__short { display: none; }
-@media (max-width: 560px) { .cv-link__full { display: none; } .cv-link__short { display: inline; font-family: 'Schibsted Grotesk', system-ui, sans-serif; } }
-@media (max-width: 420px) { .site-header { gap: 6px; } .cv-link { padding: 5px 7px; } .lang button { padding: 6px 6px; } .menu-btn { padding: 9px 10px; gap: 8px; } }
 .lang { display: flex; gap: 2px; font-size: 13px; font-weight: 600; font-family: 'Schibsted Grotesk', system-ui, sans-serif; }
 .lang button { padding: 6px 8px; color: var(--ink-2); transition: color var(--dur-fast), background-color var(--dur-fast); }
 .lang button[aria-pressed="true"] { background: var(--ink); color: var(--stone); }
@@ -1570,3 +1563,58 @@ html[lang="ar"] .idn-tag b { letter-spacing: 0; font-size: 14px; }
   .idn-scale li { grid-template-columns: 1fr; gap: 6px; }
   .idn-scope { columns: 1; }
 }
+
+/* ---------- CV page (#/cv, served at /cv): the A4 CV as part of the site ----------
+   The sheet (.cvs, markup in assets/cv/sheet.html) uses the CV's own measurements in pt, taken from the
+   Illustrator file, so it reads exactly like the PDF. It is scaled with a transform to fit the screen. */
+@font-face { font-family: 'CV Sans'; src: url('../fonts/source-sans-pro-400.woff') format('woff'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'CV Sans'; src: url('../fonts/source-sans-pro-700.woff') format('woff'); font-weight: 700; font-display: swap; }
+.cvp__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; margin-bottom: clamp(28px, 5vh, 56px); }
+.cvp__head .page-intro { margin: 0; }
+.cvp__plate { background: var(--stone-2); padding: clamp(16px, 4vw, 56px) clamp(10px, 3vw, 56px); display: flex; justify-content: center; }
+.cvp__fit { flex: none; width: 100%; max-width: 760px; direction: ltr; }  /* the sheet is English: scale it from its own left edge in Arabic too */
+.cvp__note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 14px; font-size: 13px; color: var(--ink-2); }
+
+.cvs { position: relative; width: 595.28pt; height: 841.89pt; overflow: hidden; background: #fff; color: #000; padding: 0 28.38pt 0 28.3pt;
+       font: 400 9pt/9.75pt 'CV Sans', 'Source Sans Pro', 'Source Sans 3', Arial, sans-serif; font-variant-ligatures: none; font-kerning: normal;
+       letter-spacing: normal; text-align: left; transform-origin: 0 0; }
+.cvs * { margin: 0; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; text-transform: none; }
+.cvs strong { font-weight: 700; }
+.cvs a { color: inherit; text-decoration: none; }
+.cvs a:hover { text-decoration: underline; }
+.cvs ul { list-style: none; }
+.cvs-defs { position: absolute; width: 0; height: 0; }
+.cvs-head { margin-left: 0.2pt; width: 538.5pt; text-align: center; }
+.cvs-name { font-size: 21.5pt; line-height: 25.8pt; font-weight: 700; padding-top: 25.26pt; }
+.cvs-title { font-size: 12.5pt; line-height: 18.7pt; margin-top: -0.35pt; }
+.cvs-contact { line-height: 18.7pt; margin-top: 1.24pt; white-space: nowrap; }
+.cvs-contact span { display: inline-block; }
+.cvs-contact span + span { margin-left: 9.2pt; }
+.cvs-contact .cvs-ico { width: 13.2pt; text-align: left; }
+.cvs-contact svg { vertical-align: -1.6pt; fill: currentColor; }
+.cvs-bar { margin: 8.02pt 0 3.93pt 0.2pt; width: 538.5pt; height: 15.75pt; border-radius: 2pt; background: #ededed; text-align: center;
+           font-size: 10.5pt; line-height: 15.135pt; font-weight: 700; letter-spacing: 0.05em; text-indent: 0.05em; }
+.cvs-bar.cvs-first { margin-top: 8.15pt; }
+.cvs-bar.cvs-wide { margin-top: 8.12pt; }
+.cvs-row { display: flex; justify-content: space-between; gap: 8pt; }
+.cvs-row > :last-child { white-space: nowrap; }
+.cvs-job + .cvs-job { margin-top: 5.35pt; }
+.cvs li { position: relative; padding-left: 8.1pt; }
+.cvs li::before { content: '\2022'; position: absolute; left: 0; top: -0.05pt; font-size: 12.5pt; line-height: 9.75pt; }
+.cvs-certs .cvs-row + .cvs-row, .cvs-grid + .cvs-grid { margin-top: 2.45pt; }
+.cvs-grid { display: grid; grid-template-columns: 278.3pt 1fr; }
+.cvs-link svg { width: 5.69pt; height: 5.65pt; margin-left: 2.7pt; vertical-align: -0.34pt; fill: currentColor; }
+
+/* printing the CV page gives just the A4 sheet (named page, so other pages print as before) */
+@page cv { size: A4; margin: 0; }
+@media print {
+  html.route-cv, html.route-cv body { background: #fff !important; }
+  html.route-cv body > *:not(main), html.route-cv .cvp__head, html.route-cv .cvp__note, html.route-cv .page-title { display: none !important; }
+  html.route-cv main, html.route-cv .cvp, html.route-cv .cvp__plate { margin: 0 !important; padding: 0 !important; background: #fff !important; display: block !important; }
+  html.route-cv .cvp__fit { width: auto !important; height: auto !important; max-width: none !important; }
+  html.route-cv .cvs { page: cv; transform: none !important; width: 210mm; height: 297mm; break-inside: avoid; }
+  html.route-cv * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* phones/tablets: a little more room between the hero links (incl. "View my CV") and the portrait under them */
+@media (max-width: 900px) { .hero__actions { margin-bottom: 24px; } }

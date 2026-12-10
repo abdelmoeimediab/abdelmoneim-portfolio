@@ -51,13 +51,33 @@ const analytics = { clarityId: clarityId || null, vercel: true };
   fs.mkdirSync(OUT, { recursive: true });
   // Cache-bust local CSS/JS so a new deployment is never served stale files.
   const v = Date.now().toString(36);
-  ['index.html', 'admin.html', 'cv.html'].forEach((f) => {
+  ['index.html', 'admin.html'].forEach((f) => {
     if (!fs.existsSync(f)) return;
     let html = fs.readFileSync(f, 'utf8').replace(/(assets\/(?:css|js)\/[\w.-]+\.(?:css|js))"/g, '$1?v=' + v + '"');
     // Visitor analytics config, inline so the page needs no extra request (only when Supabase is configured).
     if (url) html = html.replace(/<!--analytics-config:[^>]*-->/, '<script>window.SUPABASE_CONFIG = ' +
       JSON.stringify({ url, anonKey: key }) + '; window.SITE_ANALYTICS = ' + JSON.stringify(analytics) + ';</script>');
     fs.writeFileSync(path.join(OUT, f), html);
+    // /cv is the same app (it opens the CV page from the path) with the CV's own title, description and canonical,
+    // so search engines see it as its own page. Served at /cv by cleanUrls.
+    if (f === 'index.html') {
+      const CV = {
+        title: 'CV · Abdelmoneim Ashraf Diab | Multimedia Designer',
+        desc: 'CV of Abdelmoneim Ashraf Diab (عبد المنعم أشرف دياب), Multimedia Designer in Cairo: brand identity, motion graphics, After Effects and AI video production for 20+ brands.',
+        url: 'https://www.abdelmoneimdiab.com/cv'
+      };
+      const swaps = [
+        [/<title>[^<]*<\/title>/, '<title>' + CV.title + '</title>'],
+        [/(<meta name="description" content=")[^"]*"/, '$1' + CV.desc + '"'],
+        [/(<link rel="canonical" href=")[^"]*"/, '$1' + CV.url + '"'],
+        [/(<meta property="og:url" content=")[^"]*"/, '$1' + CV.url + '"'],
+        [/(<meta property="og:title" content=")[^"]*"/, '$1' + CV.title + '"'],
+        [/(<meta name="twitter:title" content=")[^"]*"/, '$1' + CV.title + '"']
+      ];
+      let cv = html;
+      swaps.forEach(([re, to]) => { if (!re.test(cv)) { console.error('cv.html: could not set ' + re); process.exit(1); } cv = cv.replace(re, to); });
+      fs.writeFileSync(path.join(OUT, 'cv.html'), cv);
+    }
   });
   fs.cpSync('assets', path.join(OUT, 'assets'), { recursive: true });
   // Files served from the site root: robots.txt, sitemap.xml, and the CV PDF that /cv downloads.
