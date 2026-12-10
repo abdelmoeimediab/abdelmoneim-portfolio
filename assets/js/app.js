@@ -1378,7 +1378,7 @@
     ar: { title: 'السيرة الذاتية', intro: 'السيرة الذاتية في صفحة واحدة، هنا وكملف <bdi dir="ltr">PDF</bdi>.', download: 'حمّل الـ <bdi dir="ltr">PDF</bdi>', note1: 'مقاس A4 · صفحة واحدة', note2: 'ملف <bdi dir="ltr">PDF</bdi> مناسب لأنظمة التوظيف <bdi dir="ltr">(ATS)</bdi> · كل اللينكات شغالة' }
   };
 
-  // The CV page: the one-page A4 CV inside the site. Its sheet is loaded from assets/cv/sheet.html (same text as the PDF)
+  // The CV page: the one-page A4 CV inside the site. Its sheet is loaded from assets/cv/sheet.htm (same text as the PDF)
   // and scaled with a transform so it keeps its exact line breaks: full width on phones, at most 760px wide on desktop.
   function cvView() {
     var c = CV_PAGE[lang === 'ar' ? 'ar' : 'en'];
@@ -1398,7 +1398,7 @@
     var box = $('#cvFit', view), dead = false;
     if (!box) return;
     cleanups.push(function () { dead = true; });
-    fetch('/assets/cv/sheet.html').then(function (res) { if (!res.ok) throw new Error(res.status); return res.text(); }).then(function (html) {
+    fetch('/assets/cv/sheet.htm').then(function (res) { if (!res.ok) throw new Error(res.status); return res.text(); }).then(function (html) {
       if (dead) return;
       box.innerHTML = html;
       var sheet = $('#cvSheet', box);
