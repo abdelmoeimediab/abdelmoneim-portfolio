@@ -77,9 +77,10 @@
   function parse() {
     var h = (location.hash || '').replace(/^#\/?/, '').split('/');
     var name = h[0] || 'home';
-    if (['home', 'work', 'experience', 'contact', 'client', 'rig'].indexOf(name) === -1) name = 'home';
+    if (['home', 'work', 'experience', 'contact', 'client', 'rig', 'identity'].indexOf(name) === -1) name = 'home';
     if (name === 'client' && !(h[1] && companyById(h[1]))) name = 'home';
-    var param = name === 'work' && h[1] && catById(h[1]) ? h[1] : name === 'client' ? h[1] : name === 'experience' && h[1] === 'certs' ? 'certs' : null;
+    if (name === 'identity' && !(h[1] && projectById(h[1]) && projectById(h[1]).identity)) name = 'home';
+    var param = name === 'work' && h[1] && catById(h[1]) ? h[1] : name === 'client' || name === 'identity' ? h[1] : name === 'experience' && h[1] === 'certs' ? 'certs' : null;
     return { name: name, param: param };
   }
 
@@ -98,8 +99,8 @@
   }
 
   // How deep a page sits: the curtain rises going deeper and drops going back.
-  function depth(r) { return r ? ({ home: 0, work: 1, experience: 1, contact: 1, rig: 1, client: 2 })[r.name] + (r.param ? .5 : 0) : 0; }
-  function navLabel(r) { return r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? ui().nav.home : ui().nav[r.name]; }
+  function depth(r) { return r ? ({ home: 0, work: 1, experience: 1, contact: 1, rig: 1, client: 2, identity: 3 })[r.name] + (r.param ? .5 : 0) : 0; }
+  function navLabel(r) { return r.name === 'identity' ? projectById(r.param)[lang].title : r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? ui().nav.home : ui().nav[r.name]; }
 
   /* One page change at a time. A second click while the curtain is still closing only changes where it is going
      (the curtain shows the newest page); a click after the new page is already shown starts a fresh change from
@@ -134,7 +135,7 @@
     runCleanups();
     current = r;
     var html = r.name === 'work' ? workView() : r.name === 'experience' ? experienceView() : r.name === 'contact' ? contactView() : r.name === 'rig' ? rigView()
-      : r.name === 'client' ? companyView(companyById(r.param)) : homeView();
+      : r.name === 'client' ? companyView(companyById(r.param)) : r.name === 'identity' ? identityView(projectById(r.param)) : homeView();
     view.innerHTML = html;
     window.scrollTo(0, 0);
     if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
@@ -161,7 +162,7 @@
     setHeaderTone(0);
     bindView();
     var t = ui();
-    var page = r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? '' : t.nav[r.name];
+    var page = r.name === 'identity' ? projectById(r.param)[lang].title : r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? '' : t.nav[r.name];
     document.title = page ? page + ' | ' + t.title : t.title;
     if (booted) view.focus({ preventScroll: true });
   }
@@ -354,13 +355,24 @@
 
 
   // Fresh off the timeline: the newest pieces in a horizontal, draggable strip.
+  /* Fresh tabs: the strip mixes kinds of work, so a small row of tabs above it says what is in it and filters it.
+     A tab shows only when the strip holds that kind. */
+  var FRESH_KINDS = { reels: 'video', cinematics: 'video', motion: 'video', ai: 'video', identity: 'identity', social: 'design', print: 'design' };
+  function freshKind(p) { return FRESH_KINDS[p.category] || 'design'; }
   function freshSection() {
     var t = ui();
     var list = (S.fresh || []).map(function (f) { var p = projectById(f.id); return p ? { p: p, f: f } : null; }).filter(Boolean);
     if (!list.length) return '';
+    var count = {};
+    list.forEach(function (o) { var k = freshKind(o.p); count[k] = (count[k] || 0) + 1; });
+    var kinds = ['identity', 'video', 'design'].filter(function (k) { return count[k]; });
+    var tabs = kinds.length > 1 ? '<div class="fresh__tabs" role="group" aria-label="' + esc(t.freshTitle.replace(/[{}]/g, '')) + '" data-reveal>' +
+      [['all', list.length]].concat(kinds.map(function (k) { return [k, count[k]]; })).map(function (k, i) {
+        return '<button type="button" data-fresh-kind="' + k[0] + '" aria-pressed="' + (i ? 'false' : 'true') + '">' + esc(t.freshKinds[k[0]]) + '<sup>' + k[1] + '</sup></button>';
+      }).join('') + '</div>' : '';
     var cards = list.map(function (o, i) {
       var p = o.p, isVideo = p.type === 'video' || p.type === 'carousel';
-      return '<button type="button" class="fresh__card" data-project="' + esc(p.id) + '" data-cursor="' + esc(isVideo ? t.play : t.view) + '">' +
+      return '<button type="button" class="fresh__card" data-project="' + esc(p.id) + '" data-kind="' + freshKind(p) + '" data-cursor="' + esc(isVideo ? t.play : t.view) + '">' +
           '<span class="fresh__media ' + rc(p.ratio) + '"><img src="' + esc(posterFor(p)) + '" alt="" loading="lazy" decoding="async" draggable="false">' +
           (isVideo ? '<span class="item__play" aria-hidden="true"></span>' : '') + '</span>' +
           '<span class="fresh__meta">' + (i < 3 ? '<span class="fresh__tag">' + esc(t.freshNew) + '</span>' : '') + '<span class="fresh__date">' + esc(o.f.date[lang]) + '</span></span>' +
@@ -377,7 +389,7 @@
             '<button type="button" class="fresh__step fresh__step--prev" data-step="-1" aria-label="' + esc(t.prev) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
             '<button type="button" class="fresh__step" data-step="1" aria-label="' + esc(t.next) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
           '</div>' +
-        '</div>' +
+        '</div>' + tabs +
         '<div class="fresh__track" id="freshTrack" data-lenis-prevent-touch>' + cards + '</div>' +
         '<div class="fresh__bar" aria-hidden="true"><i id="freshBar"></i></div>' +
       '</section>';
@@ -521,6 +533,16 @@
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     track.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    $$('[data-fresh-kind]', $('#fresh')).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-fresh-kind');
+        $$('[data-fresh-kind]', $('#fresh')).forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+        var shown = $$('.fresh__card', track).filter(function (c) { var on = k === 'all' || c.getAttribute('data-kind') === k; c.hidden = !on; return on; });
+        track.scrollLeft = 0; update();
+        if (motion && shown.length) G.fromTo(shown, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: M.base, ease: M.out, stagger: .05, clearProps: 'transform,opacity,visibility' });
+        bindPreviews(track);
+      });
+    });
     $$('.fresh__card', track).forEach(function (el) {
       el.addEventListener('click', function () { openViewer(el.getAttribute('data-project'), el); });
       // a missing local poster falls back to Drive's own thumbnail
@@ -683,6 +705,208 @@
   }
 
   /* ---------- company page ---------- */
+  /* ---------- identity case study (#/identity/<project id>) ----------
+     One template for every visual identity: the page takes the brand's own colours and fonts from
+     p.identity.theme and draws p.identity.chapters in order (story, statement, traits, logo, versions, colours,
+     type, photos, divider, instagram, grid, gallery, close). Logos are inlined SVG (fill becomes currentColor), so
+     the logo chapter can draw them and the versions chapter can recolour them with the brand's exact codes. */
+  function idT(o) { return !o ? '' : lang === 'ar' ? (o.ar || '') : esc(o.en || ''); }       // owner copy, AR may hold <bdi>
+  function idBrand(s) { return '<span lang="en" dir="ltr">' + esc(s) + '</span>'; }        // brand copy stays in its language
+  function idLabel(ch, n) {
+    return '<p class="idn-label" data-ir><span class="idn-label__n">' + String(n).padStart(2, '0') + '</span>' + idT(ch.label) + '</p>';
+  }
+  function idImg(src, cls, alt) { return '<img class="' + (cls || '') + '" src="' + esc(src) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async">'; }
+  function identityView(p) {
+    var I = p.identity, th = I.theme, c = companyById(p.client), t = ui(), n = 0;
+    var tone = function (k) { return th[k] || k; };
+    var vars = '--i-bg:' + th.bg + ';--i-ink:' + th.ink + ';--i-soft:' + th.soft + ';--i-calm:' + th.calm +
+      ';--i-head:\'' + th.head + '\', Georgia, serif;--i-text:\'' + th.text + '\', \'Schibsted Grotesk\', sans-serif;';
+    var html = '<article class="idn" style="' + vars + '" data-idn>' +
+      '<header class="idn-hero">' +
+        '<h1 class="sr-only">' + esc(p[lang].title) + '</h1>' +
+        '<div class="idn-hero__top" data-ir><a href="#/client/' + esc(c.id) + '" data-link class="idn-back">' + (lang === 'ar' ? '→ ' : '← ') + coName(c) + '</a>' +
+          '<span>' + esc(t.idnKind) + ' · ' + esc(I.year) + '</span></div>' +
+        '<div class="idn-hero__logo" data-svg="' + esc(I.logo) + '" role="img" aria-label="' + esc(c.nameEn) + '"></div>' +
+        '<div class="idn-hero__foot">' +
+          '<p class="idn-hero__intro" data-ir>' + idT(I.intro) + '</p>' +
+          '<ul class="idn-scope" data-ir>' + (I.scope[lang] || I.scope.en).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
+        '</div>' +
+      '</header>';
+    I.chapters.forEach(function (ch) {
+      if (ch.type !== 'close') n++;
+      var head = function () { return idLabel(ch, n) + (ch.title ? '<h2 class="idn-title" data-ir>' + idT(ch.title) + '</h2>' : ''); };
+      var text = ch.text ? '<p class="idn-text" data-ir>' + idT(ch.text) + '</p>' : '';
+      if (ch.type === 'story') {
+        var side = ch.images
+          ? '<div class="idn-photos idn-photos--' + ch.images.length + '">' + ch.images.map(function (s) { return '<figure class="idn-fig" data-iclip>' + idImg(s) + '</figure>'; }).join('') +
+            (ch.note ? '<p class="idn-note">' + idT(ch.note) + '</p>' : '') + '</div>'
+          : '<div class="idn-field" style="background:' + tone(ch.accent) + '" data-iclip><span class="idn-mark" data-svg="' + esc(I.mark) + '" data-mark></span></div>';
+        html += '<section class="idn-sec idn-story"><div class="idn-story__copy">' + head() + text +
+          (ch.quote ? '<p class="idn-quote" data-ir>' + idBrand(ch.quote) + '</p>' : '') + '</div>' + side + '</section>';
+      } else if (ch.type === 'statement') {
+        html += '<section class="idn-sec idn-statement">' + idLabel(ch, n) +
+          '<blockquote class="idn-statement__q" data-ir>' + idBrand(ch.quote) + '</blockquote>' +
+          '<span class="idn-mark idn-mark--soft" data-svg="' + esc(I.mark) + '" data-mark></span>' + text + '</section>';
+      } else if (ch.type === 'traits') {
+        html += '<section class="idn-sec idn-traits"><div class="idn-traits__head">' + head() + text + '</div>' +
+          '<div class="idn-table" role="table"><div class="idn-row idn-row--head" role="row"><span role="columnheader">' + idT(ch.is) + '</span><span role="columnheader">' + idT(ch.isnt) + '</span></div>' +
+          ch.rows.map(function (r) { return '<div class="idn-row" role="row" data-ir><span role="cell">' + idBrand(r[0]) + '</span><span role="cell"><s>' + idBrand(r[1]) + '</s></span></div>'; }).join('') + '</div></section>';
+      } else if (ch.type === 'logo') {
+        html += '<section class="idn-sec idn-logo"><div class="idn-logo__copy">' + head() + text +
+          '<ol class="idn-rules">' + ch.rules.map(function (r) { var v = r[lang] || r.en; return '<li data-ir><b>' + esc(v[0]) + '</b><span>' + esc(v[1]) + '</span></li>'; }).join('') + '</ol></div>' +
+          '<div class="idn-logo__stage"><div class="idn-build" data-svg="' + esc(I.wordmark) + '" data-build role="img" aria-label="' + esc(c.nameEn) + '"></div></div></section>';
+      } else if (ch.type === 'versions') {
+        html += '<section class="idn-sec idn-versions">' + head() + '<div class="idn-tiles">' + ch.items.map(function (v) {
+          return '<figure class="idn-tile" style="background:' + tone(v.bg) + ';color:' + tone(v.ink) + '" data-iclip><span class="idn-tile__logo" data-svg="' + esc(I.logo) + '"></span>' +
+            '<figcaption>' + esc(lang === 'ar' ? v.ar : v.en) + '</figcaption></figure>';
+        }).join('') + '</div>' + text + '</section>';
+      } else if (ch.type === 'colours') {
+        html += '<section class="idn-sec idn-colours">' + head() + '<p class="idn-hint" data-ir>' + idT(ch.copy) + '</p>' +
+          '<div class="idn-chips">' + ch.items.map(function (k) {
+            var rgb = k.hex.match(/\w\w/g).map(function (h) { return parseInt(h, 16); }).join(' ');
+            var dark = parseInt(k.hex.slice(1, 3), 16) < 128;
+            return '<button type="button" class="idn-chip' + (dark ? ' is-dark' : '') + '" style="background:' + k.hex + ';flex-grow:' + k.share + '" data-hex="' + k.hex + '" data-chip>' +
+              '<span class="idn-chip__share">' + k.share + '%</span><span class="idn-chip__name">' + esc(k.name) + '</span>' +
+              '<span class="idn-chip__hex" dir="ltr" data-hexout>' + k.hex + '</span><span class="idn-chip__rgb" dir="ltr">RGB ' + rgb + '</span>' +
+              '<span class="idn-chip__role">' + esc(lang === 'ar' ? k.ar : k.en) + '</span></button>';
+          }).join('') + '</div>' +
+          '<p class="idn-sub" data-ir>' + idT(ch.productLabel) + '</p><div class="idn-prod">' + ch.product.map(function (k) {
+            return '<button type="button" class="idn-swatch" data-hex="' + k.hex + '" data-chip><i style="background:' + k.hex + '"></i><span>' + esc(k.name) +
+              '<small dir="ltr" data-hexout>' + k.hex + '</small><small>' + idBrand(k.en) + '</small></span></button>';
+          }).join('') + '</div></section>';
+      } else if (ch.type === 'type') {
+        html += '<section class="idn-sec idn-type">' + head() + '<div class="idn-faces">' + ch.fonts.map(function (f) {
+          return '<div class="idn-face" data-ir><span class="idn-face__aa idn-f-' + f.font + '" lang="en">Aa</span><b class="idn-face__name">' + esc(f.name) + '</b>' +
+            '<span class="idn-face__role">' + idT(f.role) + '</span><p>' + idT(f.text) + '</p></div>';
+        }).join('') + '</div><ul class="idn-scale">' + ch.scale.map(function (s) {
+          return '<li data-ir><span class="idn-scale__k">' + esc(s[0]) + '</span><span class="idn-scale__v idn-f-' + s[1] + '" lang="en" dir="ltr">' + esc(s[2]) + '</span></li>';
+        }).join('') + '</ul>' + (function (A) {
+          if (!A) return '';
+          // Arabic block: the same cards and size rows as the English above, laid out right to left
+          return '<div class="idn-ar" dir="rtl"><p class="idn-sub" data-ir>' + idT(A.label) + '</p><div class="idn-faces">' + A.faces.map(function (f) {
+            return '<div class="idn-face" data-ir><span class="idn-face__glyph">' + idImg(f.img, '', 'أبجد · ' + f.name) + '</span><b class="idn-face__name" dir="ltr">' + esc(f.name) + '</b>' +
+              '<span class="idn-face__role">' + idT(f.role) + '</span><p>' + idT(f.text) + '</p></div>';
+          }).join('') + '</div><ul class="idn-scale idn-scale--ar">' + A.scale.map(function (s) {
+            return '<li data-ir><span class="idn-scale__k" dir="ltr">' + esc(s[0]) + '</span><span class="idn-scale__v">' + idImg(s[1], 'idn-arline idn-arline--' + s[2], s[0]) + '</span></li>';
+          }).join('') + '</ul><p class="idn-text idn-ar__note" data-ir>' + idT(A.note) + '</p></div>';
+        })(ch.arabic) + '</section>';
+      } else if (ch.type === 'photos') {
+        html += '<section class="idn-sec idn-photosec">' + head() +
+          '<div class="idn-do"><p class="idn-tag"><b>' + idT(ch.doLabel) + '</b>' + idT(ch.doText) + '</p><div class="idn-do__grid">' +
+            ch.do.map(function (s) { return '<figure class="idn-fig" data-iclip>' + idImg(s) + '</figure>'; }).join('') + '</div></div>' +
+          '<div class="idn-avoid"><p class="idn-tag idn-tag--x"><b>' + idT(ch.avoidLabel) + '</b>' + idT(ch.avoidText) + '</p><div class="idn-avoid__grid">' +
+            ch.avoid.map(function (s) { return '<figure class="idn-fig" data-iclip>' + idImg(s) + '</figure>'; }).join('') + '</div></div></section>';
+      } else if (ch.type === 'divider') {
+        html += '<section class="idn-sec idn-divider">' + idLabel(ch, n) + '<h2 class="idn-divider__t" data-ir>' + idT(ch.title) + '</h2>' +
+          '<span class="idn-mark" data-svg="' + esc(I.mark) + '" data-mark></span></section>';
+      } else if (ch.type === 'instagram') {
+        html += '<section class="idn-sec idn-insta"><div>' + head() + text + '</div>' +
+          '<div class="idn-profile" data-iclip lang="en" dir="ltr"><div class="idn-profile__top">' + idImg(ch.avatar, 'idn-profile__avatar') +
+            '<div><b>' + esc(ch.handle) + '</b>' + ch.bio.map(function (l, i) { return '<span' + (i ? '' : ' class="is-name"') + '>' + esc(l) + '</span>'; }).join('') + '</div></div>' +
+            '<ul class="idn-profile__hl">' + ch.highlights.map(function (h) { return '<li>' + idImg(h[1]) + '<span>' + esc(h[0]) + '</span></li>'; }).join('') + '</ul></div></section>';
+      } else if (ch.type === 'grid') {
+        html += '<section class="idn-sec idn-gridsec"><div class="idn-gridsec__copy">' + head() + text + '</div><div class="idn-pairs">' + ch.pairs.map(function (pr) {
+          return '<div class="idn-compare" style="--x:50%" data-compare data-iclip>' + idImg(pr[1]) + '<div class="idn-compare__top">' + idImg(pr[0]) + '</div>' +
+            '<span class="idn-compare__line" aria-hidden="true"></span><input type="range" min="0" max="100" value="50" aria-label="' + esc(t.idnCompare) + '"></div>';
+        }).join('') + '</div></section>';
+      } else if (ch.type === 'gallery') {
+        html += '<section class="idn-sec idn-gallery">' + head() + text + '<div class="idn-gallery__row">' +
+          ch.images.map(function (s) { return '<figure class="idn-fig" data-iclip>' + idImg(s) + '</figure>'; }).join('') + '</div></section>';
+      } else if (ch.type === 'close') {
+        html += '<footer class="idn-sec idn-close"><div class="idn-close__logo" data-svg="' + esc(I.logo) + '" data-ir></div>' +
+          '<p class="idn-quote" data-ir>' + idBrand(ch.quote) + '</p><p class="idn-credit" data-ir>' + idT(ch.credit) + '</p>' +
+          '<a class="idn-back idn-back--end" href="#/client/' + esc(c.id) + '" data-link>' + (lang === 'ar' ? '→ ' : '← ') + coName(c) + '</a></footer>';
+      }
+    });
+    return html + '</article>';
+  }
+
+  var idnSvgCache = {};
+  function idnSvg(url) {
+    if (!idnSvgCache[url]) idnSvgCache[url] = fetch(url).then(function (r) { return r.text(); }).then(function (s) {
+      return s.replace(/<\?xml[^>]*>/, '').replace(/<!--[\s\S]*?-->/g, '').replace(/fill:\s*#[0-9a-fA-F]{3,6};?/g, 'fill:currentColor;')
+        .replace(/\s(id|x|y|style)="(?!fill)[^"]*"/g, function (m, k) { return k === 'style' ? m : ''; });
+    });
+    return idnSvgCache[url];
+  }
+  function idnFonts(th) {
+    var id = 'idn-fonts-' + th.head.replace(/\W/g, '');
+    if (!th.fonts || document.getElementById(id)) return;
+    var l = document.createElement('link');
+    l.id = id; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?' + th.fonts + '&display=swap';
+    document.head.appendChild(l);
+  }
+  // The logo chapter: the wordmark draws its outline, fills in, then its construction appears (cap line, baseline,
+  // the unit X and the ½X clear space), all measured from the SVG itself.
+  function idnBuild(box) {
+    var svg = $('svg', box); if (!svg) return;
+    var paths = $$('path', svg), NS = 'http://www.w3.org/2000/svg';
+    var bb = svg.getBBox(), last = paths[paths.length - 1].getBBox();
+    var X = last.height, cap = last.y, base = last.y + last.height, h = X / 2;
+    var vb = svg.viewBox.baseVal, pad = h + X * .25;
+    svg.setAttribute('viewBox', [bb.x - pad, bb.y - pad, bb.width + pad * 2, bb.height + pad * 2].join(' '));
+    var g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'idn-guides');
+    var mk = function (tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); g.appendChild(e); return e; };
+    var L0 = bb.x - pad, R0 = bb.x + bb.width + pad;
+    mk('line', { x1: L0, x2: R0, y1: cap, y2: cap });
+    mk('line', { x1: L0, x2: R0, y1: base, y2: base });
+    mk('rect', { x: bb.x - h, y: bb.y - h, width: bb.width + X, height: bb.height + X, class: 'idn-guides__clear' });
+    mk('line', { x1: bb.x - X * .12, x2: bb.x - X * .12, y1: cap, y2: base, class: 'idn-guides__x' });
+    var tx = mk('text', { x: bb.x - X * .2, y: cap + X / 2, 'text-anchor': 'end', 'dominant-baseline': 'middle' }); tx.textContent = 'X';
+    var th2 = mk('text', { x: bb.x - h / 2, y: bb.y - h / 2, 'text-anchor': 'middle', 'dominant-baseline': 'middle' }); th2.textContent = '½X';
+    svg.insertBefore(g, svg.firstChild);
+    if (!motion) { box.classList.add('is-built'); return; }
+    paths.forEach(function (pth) { var len = pth.getTotalLength(); pth.style.strokeDasharray = len; pth.style.strokeDashoffset = len; });
+    var tl = G.timeline({ paused: true });
+    tl.to(paths, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut', stagger: .15 })
+      .add(function () { box.classList.add('is-filled'); }, '-=.3')
+      .fromTo($$('line, rect', g), { autoAlpha: 0 }, { autoAlpha: 1, duration: M.short, stagger: .12, ease: M.ui }, '+=.25')
+      .fromTo($$('text', g), { autoAlpha: 0 }, { autoAlpha: 1, duration: M.short, ease: M.ui }, '<.2');
+    ST.create({ trigger: box, start: 'top 75%', once: true, onEnter: function () { tl.play(); } });
+    cleanups.push(function () { tl.kill(); });
+  }
+  function bindIdentity() {
+    var art = $('[data-idn]', view); if (!art) return;
+    var p = projectById(current.param), th = p.identity.theme;
+    idnFonts(th);
+    $$('[data-svg]', art).forEach(function (el) {
+      idnSvg(el.getAttribute('data-svg')).then(function (svg) {
+        if (!document.contains(el)) return;
+        el.innerHTML = svg;
+        if (el.hasAttribute('data-build')) idnBuild(el);
+        if (motion && el.hasAttribute('data-mark')) G.from(el, { xPercent: lang === 'ar' ? 40 : -40, autoAlpha: 0, duration: M.slow, ease: M.out, scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+        if (motion && el.classList.contains('idn-hero__logo')) G.from($$('path', el), { yPercent: 30, autoAlpha: 0, duration: M.slow, ease: M.out, stagger: .004, delay: .15 });
+      });
+    });
+    // colour chips copy their code
+    $$('[data-chip]', art).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var hex = b.getAttribute('data-hex'), out = $('[data-hexout]', b);
+        var done = function () { out.textContent = ui().idnCopied; clearTimeout(b._t); b._t = setTimeout(function () { out.textContent = hex; }, 1400); };
+        if (navigator.clipboard) navigator.clipboard.writeText(hex).then(done, done); else done();
+      });
+    });
+    // before / after: annotated grid over the final post
+    $$('[data-compare]', art).forEach(function (cmp) {
+      var r = $('input', cmp);
+      r.addEventListener('input', function () { cmp.style.setProperty('--x', r.value + '%'); });
+    });
+    if (!motion) return;
+    $$('[data-ir]', art).forEach(function (el) {
+      G.from(el, { y: 36, autoAlpha: 0, duration: M.slow, ease: M.out, clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+    });
+    $$('[data-iclip]', art).forEach(function (el) {
+      G.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: M.slow, ease: M.move, clearProps: 'clipPath', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+    });
+    var chips = $('.idn-chips', art);
+    if (chips) G.from($$('.idn-chip', chips), { flexGrow: 0.001, duration: 1.4, ease: M.move, stagger: .08, scrollTrigger: { trigger: chips, start: 'top 80%', once: true } });
+    $$('.idn-row s', art).forEach(function (s) {
+      ST.create({ trigger: s, start: 'top 85%', once: true, onEnter: function () { s.classList.add('is-struck'); } });
+    });
+    // the hero logo drifts up a little as the page scrolls
+    G.to('.idn-hero__logo', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.idn-hero', start: 'top top', end: 'bottom top', scrub: true } });
+  }
+
   function companyView(c) {
     var t = ui();
     var about = L(c, 'about'), role = L(c, 'role'), ind = L(c, 'industry');
@@ -1149,6 +1373,7 @@
       });
     }
     if (current.name === 'client') bindCompany();
+    if (current.name === 'identity') bindIdentity();
     if (current.name === 'home') { bindFresh(); bindKit(); }
     bindPreviews(view);
     if (current.name === 'rig') bindRig();
@@ -1163,10 +1388,13 @@
 
 
   /* YouTube previews: a card whose piece is on YouTube plays it muted and looping while it is on screen
-     (at most 4 at once, never with reduced motion or data saver); off screen the player is removed and the
-     poster stays. Clicking the card opens the viewer, which plays it from the start with sound. */
-  var previewIO = null, previewOn = [];
-  var MAX_PREVIEWS = 4;
+     (at most MAX_PREVIEWS at once, never with reduced motion or data saver); off screen the player is removed and
+     the poster stays. Cards that are on screen while every slot is busy wait in `previewWant` and start as soon as
+     a slot frees. Players start loading a little before the card reaches the screen, and the player API is fetched
+     as soon as a page has YouTube cards. Clicking the card opens the viewer, which plays it from the start with sound. */
+  var previewIO = null, previewOn = [], previewWant = [];
+  // a desktop grid shows up to 8 cards at once; phones show 1–2, and 4 players is plenty there
+  var MAX_PREVIEWS = window.matchMedia('(min-width: 1024px)').matches ? 8 : 4;
   var previewsAllowed = !reduce && !(navigator.connection && navigator.connection.saveData);
   // The YouTube player API is loaded only when the first preview is needed.
   var ytReady = null;
@@ -1189,11 +1417,23 @@
     var f = media.querySelector('.yt-preview');
     if (f) f.parentNode.removeChild(f);
     media.classList.remove('is-previewing');
+    var was = previewOn.length;
     previewOn = previewOn.filter(function (m) { return m !== media; });
+    if (previewOn.length < was) previewNext();
+  }
+  // A slot freed: start the next card that is still on screen and waiting.
+  function previewNext() {
+    previewWant = previewWant.filter(function (m) { return document.contains(m) && !m._yt && previewOn.indexOf(m) === -1; });
+    if (previewWant.length && previewOn.length < MAX_PREVIEWS) {
+      var m = previewWant.shift();
+      previewStart(m, m.getAttribute('data-yt'));
+    }
   }
   function previewStart(media, id) {
     previewOn = previewOn.filter(function (m) { return document.contains(m); });
-    if (media._yt || previewOn.length >= MAX_PREVIEWS) return;
+    if (media._yt || previewOn.indexOf(media) !== -1) return;
+    if (previewOn.length >= MAX_PREVIEWS) { if (previewWant.indexOf(media) === -1) previewWant.push(media); return; }
+    previewWant = previewWant.filter(function (m) { return m !== media; });
     previewOn.push(media);
     loadYT().then(function (YT) {
       if (!document.contains(media) || previewOn.indexOf(media) === -1 || media._yt) return;
@@ -1202,7 +1442,8 @@
       media.appendChild(slot);
       media._yt = new YT.Player(slot, {
         videoId: id, host: 'https://www.youtube-nocookie.com',
-        playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: id, controls: 0, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0 },
+        // no loop/playlist vars: with them YouTube refuses many videos (error 150); the loop is done in onStateChange
+        playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0 },
         events: {
           onReady: function (e) {
             var f = e.target.getIframe();
@@ -1211,12 +1452,13 @@
           },
           // reveal only once it is really playing, after YouTube's own title overlay has faded
           onStateChange: function (e) {
+            if (e.data === 0) { e.target.seekTo(0, true); e.target.playVideo(); return; }
             if (e.data === 1 && !media.classList.contains('is-previewing')) {
               clearTimeout(media._ytShow);
-              media._ytShow = setTimeout(function () { media.classList.add('is-previewing'); }, 2600);
+              media._ytShow = setTimeout(function () { media.classList.add('is-previewing'); }, 1600);
             }
           },
-          onError: function () { previewStop(media); }
+          onError: function () { media.setAttribute('data-yt-failed', ''); previewStop(media); }
         }
       });
     }).catch(function () { previewOn = previewOn.filter(function (m) { return m !== media; }); });
@@ -1232,16 +1474,18 @@
       previewIO = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
           var media = en.target, id = media.getAttribute('data-yt');
-          if (en.isIntersecting && en.intersectionRatio >= .5) previewStart(media, id); else previewStop(media);
+          if (en.isIntersecting && !media.hasAttribute('data-yt-failed')) previewStart(media, id);
+          else { previewWant = previewWant.filter(function (m) { return m !== media; }); previewStop(media); }
         });
-      }, { threshold: [0, .5] });
-      cleanups.push(function () { previewIO.disconnect(); previewIO = null; previewOn = []; });
+      }, { rootMargin: '150px 0px', threshold: 0 });
+      cleanups.push(function () { previewIO.disconnect(); previewIO = null; previewOn = []; previewWant = []; });
     }
     $$('[data-project]', ctx || view).forEach(function (card) {
       var p = projectById(card.getAttribute('data-project'));
       var media = card.querySelector('.item__media, .fresh__media, .reel__media');
       if (!p || !p.youtube || !media || media.hasAttribute('data-yt')) return;
       media.setAttribute('data-yt', p.youtube);
+      loadYT().catch(function () {});
       previewIO.observe(media);
     });
   }
@@ -1804,6 +2048,8 @@
   function openViewer(id, from) {
     var p = projectById(id);
     if (!p) return;
+    // an identity is a page of its own, not a viewer slide
+    if (p.identity) { location.hash = '#/identity/' + id; return; }
     lastFocus = from || document.activeElement;
     var box = from && from.closest ? from.closest('.grid, .reel__track, .fresh__track') : null;
     viewerList = box ? $$('[data-project]', box).map(function (el) { return el.getAttribute('data-project'); }) : [id];

@@ -79,7 +79,7 @@ window.SITE = {
     { id: 'mb', parent: 'mb-engineering', members: ['mb-engineering', 'sha7en', 'mb-logistics', 'mb-industrial', 'mb-electrical', 'beta-electric', 'hd-hyundai-electric', 'matador'] }
   ],
 
-  currentClients: ['maher-waleed', 'triora', 'mb-engineering', 'sha7en', 'mb-logistics', 'mb-industrial', 'mb-electrical', 'beta-electric', 'hd-hyundai-electric', 'matador'],
+  currentClients: ['maher-waleed', 'triora', 'dea', 'mb-engineering', 'sha7en', 'mb-logistics', 'mb-industrial', 'mb-electrical', 'beta-electric', 'hd-hyundai-electric', 'matador'],
 
   /* Clients & industries (home strip) and the full-screen company view (#/client/<id>). Owner-approved copy.
      logo: full-colour logo on transparency; logoMono: the same in one ink colour (clients strip). null = name as wordmark.
@@ -96,11 +96,27 @@ window.SITE = {
         industryEn: 'Beauty Center: Skin & Hair Care', industryAr: 'مركز تجميل وعناية بالبشرة والشعر',
         aboutEn: 'A beauty center offering skin and hair treatments, from HydraFacial and OxyGeneo to Dermapen.',
         aboutAr: 'مركز تجميل بيقدّم جلسات العناية بالبشرة والشعر، من <bdi dir="ltr">HydraFacial</bdi> و <bdi dir="ltr">OxyGeneo</bdi> لحد <bdi dir="ltr">Dermapen</bdi>.',
-        roleEn: 'Editing and motion graphics for the center’s reels.', roleAr: 'مونتاج وموشن جرافيك لريلز المركز.',
+        roleEn: 'Editing and motion graphics for the center’s reels, through Triora Agency.', roleAr: 'مونتاج وموشن جرافيك لريلز المركز، عن طريق <bdi dir="ltr">Triora Agency</bdi>.',
         categories: [
           { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '',
             items: ['mw-reel-01', 'mw-reel-02', 'mw-reel-03', 'mw-reel-04', 'mw-reel-05', 'mw-reel-06', 'mw-reel-07', 'mw-reel-08', 'mw-reel-09', 'mw-reel-10'] }
         ] }, logo('maher-waleed')),
+      co({ id: 'dea', nameEn: 'DÉA Pharmaceutical Skincare', nameAr: 'ديا للعناية بالبشرة (<bdi dir="ltr">DÉA Pharmaceutical Skincare</bdi>)', short: 'DÉA',
+        industryEn: 'Pharmaceutical Skincare', industryAr: 'عناية دوائية بالبشرة',
+        aboutEn: 'An Egyptian skincare brand founded by a pharmacist: considered care for the routines you keep.',
+        aboutAr: 'علامة مصرية للعناية بالبشرة أسستها صيدلانية: عناية مدروسة للروتين اللي بتحافظي عليه.',
+        roleEn: 'Brand identity: logo system, colour, typography, photography direction and social templates, through Triora Agency.',
+        roleAr: 'الهوية البصرية: نظام اللوجو والألوان والخطوط واتجاه التصوير وتمبلتس السوشيال، عن طريق <bdi dir="ltr">Triora Agency</bdi>.',
+        categories: [{ key: 'identity', labelEn: 'Brand identity', labelAr: 'الهوية البصرية', introEn: '', introAr: '', items: ['dea-identity'] }] }, logo('dea')),
+      co({ id: 'refit-clinic', nameEn: 'ReFit Clinic', nameAr: 'عيادة ريفت (<bdi dir="ltr">ReFit Clinic</bdi>)', short: 'ReFit Clinic',
+        industryEn: 'Physical Therapy & Rehabilitation', industryAr: 'علاج طبيعي وتأهيل',
+        aboutEn: 'A physical therapy and rehabilitation clinic.',
+        aboutAr: 'عيادة علاج طبيعي وتأهيل.',
+        roleEn: 'Editing and motion graphics for the clinic’s reels, through Triora Agency.', roleAr: 'مونتاج وموشن جرافيك لريلز العيادة، عن طريق <bdi dir="ltr">Triora Agency</bdi>.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '',
+            items: ['refit-reel-01', 'refit-reel-02', 'refit-reel-03', 'refit-reel-04', 'refit-reel-05', 'refit-reel-06', 'refit-reel-07', 'refit-reel-08', 'refit-reel-09', 'refit-reel-10', 'refit-reel-11', 'refit-reel-12', 'refit-reel-13', 'refit-reel-14', 'refit-reel-15', 'refit-reel-16', 'refit-reel-17', 'refit-reel-18', 'refit-reel-19', 'refit-reel-20'] }
+        ] }, logo('refit-clinic')),
       co({ id: 'mb-engineering', nameEn: 'MB Engineering Group', nameAr: 'مجموعة إم بي للهندسة (<bdi dir="ltr">MB Engineering Group</bdi>)',
         industryEn: 'Engineering, Industrial & Electrical Holding Group', industryAr: 'مجموعة هندسية وصناعية وكهربائية',
         aboutEn: 'Founded in 1981 and listed on the Egyptian Exchange, MB Engineering Group is a leading Egyptian industrial and engineering group operating across electrical manufacturing, distribution, logistics, and EV charging, serving Egypt and over 20 export markets.',
@@ -212,7 +228,11 @@ window.SITE = {
         industryEn: 'Creative & Marketing Agency', industryAr: 'وكالة إبداعية وتسويقية',
         aboutEn: 'A strategy-first creative and marketing agency based in 6th of October City, partnering with brands on social media management, content strategy, video production, brand photography, and graphic design.',
         aboutAr: 'وكالة إبداعية وتسويقية في مدينة 6 أكتوبر تعتمد منهجية استراتيجية في إدارة السوشيال ميديا وصناعة المحتوى وإنتاج الفيديو والتصوير الإعلاني والتصميم الجرافيكي.',
-        roleEn: 'Multimedia Specialist (part-time): the agency’s own visual identity and motion campaigns.', roleAr: 'أخصائي مالتي ميديا (دوام جزئي): الهوية البصرية للوكالة نفسها وحملات الموشن.' }),
+        roleEn: 'Multimedia Specialist (part-time): the agency’s own visual identity and motion campaigns.', roleAr: 'أخصائي مالتي ميديا (دوام جزئي): الهوية البصرية للوكالة نفسها وحملات الموشن.',
+        categories: [
+          { key: 'videos', labelEn: 'Reels', labelAr: 'ريلز', introEn: '', introAr: '', items: ['triora-reel-01', 'triora-reel-02'] },
+          { key: 'logo', labelEn: 'Logo animation', labelAr: 'لوجو أنيميشن', introEn: '', introAr: '', items: ['triora-logo-01', 'triora-logo-02'] }
+        ] }, logo('triora')),
       co({ id: 'kosharista', nameEn: 'Kosharista', nameAr: 'كشريستا (<bdi dir="ltr">Kosharista</bdi>)',
         industryEn: 'Food & Beverage — Egyptian Restaurant', industryAr: 'مطاعم ومأكولات مصرية',
         aboutEn: 'A modern Egyptian koshary restaurant located in Champs Elysees Mall in the New Administrative Capital, serving signature koshary portions for dine-in, plaza seating, and delivery.',
@@ -345,6 +365,7 @@ window.SITE = {
     { id: 'print', ratio: '16:9', en: { name: 'Print & Advertising', desc: 'Catalogues, brochures, billboards and exhibition stands.' }, ar: { name: 'الطباعة والإعلان', desc: 'كتالوجات وبروشورات ولوحات إعلانية وأجنحة معارض.' } },
     { id: 'reels', ratio: '9:16', en: { name: 'Reels & Short Videos', desc: 'Vertical edits and motion graphics for short-form platforms.' }, ar: { name: 'الريلز والفيديوهات القصيرة', desc: 'مونتاج طولي وموشن جرافيك لمنصات الفيديو القصير.' } },
     { id: 'cinematics', ratio: '16:9', en: { name: 'Cinematics & Commercials', desc: 'Brand films and horizontal commercials.' }, ar: { name: 'السينماتك والإعلانات', desc: 'أفلام للعلامات التجارية وإعلانات أفقية.' } },
+    { id: 'identity', ratio: '4:5', en: { name: 'Brand Identity', desc: 'Logo systems, colour, type and the rules that hold a brand together.' }, ar: { name: 'الهوية البصرية', desc: 'أنظمة لوجو وألوان وخطوط، والقواعد اللي بتمسك العلامة مع بعض.' } },
     { id: 'motion', ratio: '16:9', en: { name: 'Logo Animation', desc: 'Logos brought to life for openers, endings and brand moments.' }, ar: { name: 'لوجو أنيميشن', desc: 'لوجوهات بتتحرك للبدايات والنهايات ولحظات العلامة.' } },
     { id: 'ai', ratio: '16:9', en: { name: 'AI Video Production', desc: 'Commercial video made with generative tools, directed shot by shot.' }, ar: { name: 'إنتاج فيديو بالذكاء الاصطناعي', desc: 'فيديو تجاري بأدوات التوليد، متوجّه لقطة بلقطة.' } }
   ],
@@ -568,6 +589,118 @@ window.SITE = {
         en: { title: tt ? tt[0] : 'Reel ' + n, role: EDIT_EN, decision: null },
         ar: { title: tt ? tt[1] : 'ريلز ' + n, role: EDIT_AR, decision: null } });
     });
+    /* DÉA visual identity (Triora, Dec 2026): a case-study page at #/identity/dea-identity, built from the deck
+       DEA-Brand-Identity.ai and the brand kit. Every identity uses the same `identity` shape: theme (the brand's
+       own exact colours and fonts), then chapters drawn in order by identityView() in app.js. Text is { en, ar };
+       brand copy (taglines, quotes) stays in the brand's language and fonts. Images live in assets/identity/<id>/. */
+    (function () {
+      var D = 'assets/identity/dea/';
+      list.push({ id: 'dea-identity', category: 'identity', type: 'identity', ratio: '4:5', client: 'dea', poster: D + 'cover.webp',
+        en: { title: 'DÉA brand identity', role: 'Brand identity', decision: null },
+        ar: { title: 'هوية DÉA البصرية', role: 'هوية بصرية', decision: null },
+        identity: {
+          year: '2026', studio: 'Triora Agency',
+          theme: { bg: '#F5F1EB', ink: '#252525', soft: '#E5BAC8', calm: '#A7B4A1',
+            head: 'DM Serif Display', text: 'Jost', fonts: 'family=DM+Serif+Display&family=Jost:wght@300;400;500' },
+          logo: D + 'logo-full_charcoal.svg', wordmark: D + 'wordmark_charcoal.svg', mark: D + 'mark_charcoal.svg',
+          intro: { en: 'The story of a name, and the system built around it.', ar: 'حكاية اسم، والنظام اللي اتبنى حواليه.' },
+          scope: { en: ['Brand story', 'Logo system', 'Colour', 'Typography, English + Arabic', 'Photography', 'Social media system'],
+                   ar: ['حكاية العلامة', 'نظام اللوجو', 'الألوان', 'الخطوط، عربي وإنجليزي', 'التصوير', 'نظام السوشيال ميديا'] },
+          chapters: [
+            { type: 'story', label: { en: 'The name', ar: 'الاسم' }, title: { en: 'It starts with a name.', ar: 'كل حاجة بتبدأ باسم.' },
+              text: { en: 'DÉA comes from the founder’s own name. The accent on the É is deliberate: a small, sharp mark that turns a name into a signature. It is the one detail that belongs to no one else, and the thread that runs through this whole identity.',
+                      ar: 'اسم <bdi dir="ltr">DÉA</bdi> جاي من اسم المؤسسة نفسها. والعلامة اللي فوق الـ <bdi dir="ltr">É</bdi> مقصودة: علامة صغيرة وحادة بتحوّل الاسم لتوقيع. هي التفصيلة الوحيدة اللي مش بتاعة حد تاني، والخيط اللي ماشي في الهوية كلها.' },
+              accent: 'soft' },
+            { type: 'story', label: { en: 'The founder', ar: 'المؤسسة' }, title: { en: 'A pharmacist behind the counter.', ar: 'صيدلانية ورا الكاونتر.' },
+              text: { en: 'DÉA is founded by a pharmacist who can explain every choice in the formula. That is the brand’s reason to believe: not a claim printed on the pack, but a person who answers the question.',
+                      ar: 'مؤسسة <bdi dir="ltr">DÉA</bdi> صيدلانية تقدر تشرح كل اختيار في التركيبة. ده سبب إن الناس تصدّق العلامة: مش ادعاء مطبوع على العلبة، لكن إنسانة بترد على السؤال.' },
+              images: [D + 'founder.webp'], note: { en: 'From DÉA’s Instagram', ar: 'من انستجرام <bdi dir="ltr">DÉA</bdi>' } },
+            { type: 'story', label: { en: 'The moment', ar: 'اللحظة' }, title: { en: 'Made for the moments in between.', ar: 'معمولة للحظات اللي في النص.' },
+              text: { en: 'It travels in a bag, waits in the car, hangs from its pink charm. The idea the brand grows from: care that stays within reach.',
+                      ar: 'بتتنقل في الشنطة، وبتستنى في العربية، ومتعلقة من الحلقة البمبي بتاعتها. ومن هنا الفكرة اللي العلامة بتكبر منها: عناية دايماً في متناول إيدك.' },
+              images: [D + 'moment-bag.webp', D + 'moment-car.webp', D + 'moment-go.webp'], quote: 'Within reach.' },
+            { type: 'statement', bg: 'ink', label: { en: 'The promise', ar: 'الوعد' }, quote: 'Considered care for the routines you keep.',
+              text: { en: 'Luxury that doesn’t need to shout. The results speak louder.', ar: 'فخامة مش محتاجة تعلّي صوتها. النتايج بتتكلم أعلى.' } },
+            { type: 'traits', label: { en: 'The character', ar: 'الشخصية' }, title: { en: 'Who DÉA is, and who she isn’t.', ar: 'مين <bdi dir="ltr">DÉA</bdi>، ومين لأ.' },
+              text: { en: 'The sage and the caregiver: knowledge, explained gently.', ar: 'الحكيمة والراعية: معرفة، بتتشرح بهدوء.' },
+              is: { en: 'She is', ar: 'هي' }, isnt: { en: 'She isn’t', ar: 'مش هي' },
+              rows: [['Calm', 'Cold'], ['Precise and honest', 'Technical and complicated'], ['Warm, everyday', 'Ordinary, cheap'], ['Expert, modest', 'Superior or medical'], ['Sensory: texture, scent', 'Over the top, fake glow']] },
+            { type: 'logo', label: { en: 'The logo', ar: 'اللوجو' }, title: { en: 'The shapes are the founder’s.', ar: 'الأشكال بتاعة المؤسسة.' },
+              text: { en: 'The master logo: the DÉA wordmark with its tagline, centred on one optical axis. The shapes are the founder’s, unchanged. Only the alignment and the spacing were corrected.',
+                      ar: 'اللوجو الأساسي: كلمة <bdi dir="ltr">DÉA</bdi> مع الشعار تحتها، على محور بصري واحد. الأشكال بتاعة المؤسسة زي ما هي، والتعديل كان في المحاذاة والمسافات بس.' },
+              rules: [
+                { en: ['Unit X', 'Cap height of D, É, A. Every measure is a fraction of X.'], ar: ['الوحدة X', 'ارتفاع الحروف الكبيرة. كل مقاس في اللوجو جزء من X.'] },
+                { en: ['Stems', 'Verticals 0.13X, horizontals 0.11X, thinned on purpose so they look equally heavy.'], ar: ['السيقان', 'الرأسي 0.13X والأفقي 0.11X، أرفع عن قصد عشان يبانوا بنفس التقل.'] },
+                { en: ['The É accent', 'A tapered wedge, edges at about 43° and 52°, sitting 0.05X above the cap line.'], ar: ['علامة الـ É', 'إسفين مدبب بزوايا حوالي 43° و52°، فوق خط الحروف بـ 0.05X.'] },
+                { en: ['Spacing', 'D to É 0.17X. É to A 0.09X, because the A’s diagonal opens the gap.'], ar: ['المسافات', 'من D لـ É ‏0.17X، ومن É لـ A ‏0.09X لأن ميل الـ A بيفتح المسافة.'] },
+                { en: ['Tagline', 'Cap height X ÷ 4.3. Gap from the wordmark baseline: 0.30X.'], ar: ['الشعار', 'ارتفاعه X ÷ 4.3، وبُعده عن خط الكلمة 0.30X.'] },
+                { en: ['Clear space', '½X on all sides, from the accent, the tagline and its ends.'], ar: ['المساحة الفاضية', '½X من كل الجهات، من العلامة والشعار وأطرافه.'] }
+              ] },
+            { type: 'versions', label: { en: 'Versions and size', ar: 'النسخ والمقاسات' }, title: { en: 'Three versions, one logo.', ar: 'تلات نسخ، لوجو واحد.' },
+              items: [{ bg: 'bg', ink: 'ink', en: 'Charcoal on ivory · primary', ar: 'فحمي على عاجي · الأساسية' },
+                      { bg: 'ink', ink: 'bg', en: 'Ivory on charcoal', ar: 'عاجي على فحمي' },
+                      { bg: 'soft', ink: 'ink', en: 'Charcoal on blush', ar: 'فحمي على وردي' }],
+              text: { en: 'Full logo: 120 px wide on screen, 35 mm in print. Below that, the wordmark alone, minimum 16 px tall.',
+                      ar: 'اللوجو الكامل: 120 بكسل عرض على الشاشة و35 مم في الطباعة. أصغر من كده تُستخدم الكلمة لوحدها، بارتفاع 16 بكسل على الأقل.' } },
+            { type: 'colours', label: { en: 'Colour', ar: 'الألوان' }, title: { en: 'Warm ground, one strong ink.', ar: 'أرضية دافية، وحبر واحد قوي.' },
+              copy: { en: 'Click a colour to copy its code', ar: 'اضغط على أي لون عشان تنسخ الكود' },
+              items: [{ name: 'Warm Ivory', hex: '#F5F1EB', share: 60, en: 'Backgrounds, space', ar: 'الخلفيات والمساحة' },
+                      { name: 'Charcoal', hex: '#252525', share: 20, en: 'Logo, type, information', ar: 'اللوجو والكتابة والمعلومات' },
+                      { name: 'Blush', hex: '#E5BAC8', share: 10, en: 'Soft fields, hand care', ar: 'المساحات الناعمة والعناية باليد' },
+                      { name: 'Sage', hex: '#A7B4A1', share: 10, en: 'Guidance, calm details', ar: 'الإرشاد والتفاصيل الهادية' }],
+              product: [{ name: 'Charm Pink', hex: '#FAACCD', en: 'La Crème Main', ar: 'La Crème Main' },
+                        { name: 'Cica Teal', hex: '#6EA99E', en: 'Hyalu Cica Serum', ar: 'Hyalu Cica Serum' }],
+              productLabel: { en: 'Product colours', ar: 'ألوان المنتجات' }, shareLabel: { en: 'Proportion in a layout', ar: 'النسبة في التصميم' } },
+            { type: 'type', label: { en: 'Typography', ar: 'الخطوط' }, title: { en: 'Two languages, one calm voice.', ar: 'لغتين، وصوت هادي واحد.' },
+              fonts: [{ name: 'DM Serif Display', role: { en: 'Headlines', ar: 'العناوين' }, font: 'head', text: { en: 'Already in the logo’s tagline. High contrast and elegant, used large and sparingly.', ar: 'موجود أصلاً في شعار اللوجو. تباين عالي وشياكة، بيُستخدم كبير وبقلة.' } },
+                      { name: 'Jost', role: { en: 'Text and labels', ar: 'النصوص والعناوين الصغيرة' }, font: 'text', text: { en: 'A clean geometric sans with light weights. Calm next to the serif, readable on a phone.', ar: 'خط هندسي نضيف بأوزان خفيفة. هادي جنب الخط السيريف، وسهل يتقري على الموبايل.' } }],
+              scale: [['Headline', 'head', 'Considered care.'], ['Subhead', 'head', 'For the routines you keep.'], ['Body', 'text', 'Apply to clean, dry hands. Keep it in your bag.'], ['Label', 'label', 'La Crème Main · 50 ml']],
+              /* Arabic specimens are images cut from the client's PDF: the Thmanyah licence does not allow serving the fonts. */
+              arabic: {
+                label: { en: 'Arabic', ar: 'العربي' },
+                faces: [{ name: 'Thmanyah Serif Display', img: D + 'ar-serif.webp', role: { en: 'Arabic headlines', ar: 'العناوين العربي' }, text: { en: 'Partner to DM Serif Display: the same calm contrast, in Arabic.', ar: 'شريك <bdi dir="ltr">DM Serif Display</bdi>: نفس التباين الهادي، بالعربي.' } },
+                        { name: 'Thmanyah Sans', img: D + 'ar-sans.webp', role: { en: 'Arabic text', ar: 'النصوص العربي' }, text: { en: 'Partner to Jost: light, open, easy on a phone screen.', ar: 'شريك <bdi dir="ltr">Jost</bdi>: خفيف ومفتوح وسهل على شاشة الموبايل.' } }],
+                scale: [['Headline', D + 'ar-headline.webp', 'h1'], ['Subhead', D + 'ar-subhead.webp', 'h2'], ['Body', D + 'ar-body.webp', 'h3'], ['Label', D + 'ar-label.webp', 'h4']],
+                note: { en: 'Right aligned, right to left. About 10% larger than the English beside it. Never letter-spaced, slanted or outlined.', ar: 'محاذاة يمين ومن اليمين للشمال. أكبر بحوالي 10% من الإنجليزي اللي جنبه. من غير تباعد بين الحروف، ولا ميل، ولا خط خارجي.' }
+              } },
+            { type: 'photos', label: { en: 'Photography', ar: 'التصوير' }, title: { en: 'Real pack. Real skin. Daylight.', ar: 'عبوة حقيقية. بشرة حقيقية. ضوء نهار.' },
+              doLabel: { en: 'Do', ar: 'اعمل' }, avoidLabel: { en: 'Avoid', ar: 'تجنّب' },
+              doText: { en: 'The real label and the real amount. Soft side daylight. One ordinary prop that shows the moment.', ar: 'الملصق الحقيقي والكمية الحقيقية. ضوء نهار جانبي ناعم. وحاجة عادية واحدة بتحكي اللحظة.' },
+              avoidText: { en: 'Stock models and borrowed styles. Dark night shots where the pack loses its colour.', ar: 'موديلز الستوك والأساليب المنقولة. ولقطات الليل الضلمة اللي العبوة بتفقد فيها لونها.' },
+              do: [D + 'photo-do-p04.webp', D + 'photo-do-p06.webp', D + 'photo-do-p08.webp', D + 'photo-do-p12.webp'], avoid: [D + 'photo-avoid-p05.webp', D + 'photo-avoid-p10.webp'] },
+            { type: 'divider', label: { en: 'The brand in use', ar: 'العلامة وهي شغالة' }, title: { en: 'The brand in use.', ar: 'العلامة وهي شغالة.' } },
+            { type: 'instagram', label: { en: 'Instagram', ar: 'انستجرام' }, title: { en: 'The first thing she’s seen in.', ar: 'أول حاجة بتتشاف فيها.' },
+              text: { en: 'The client asked for this first: the bio and the highlights. A profile people can read in three seconds.', ar: 'العميلة طلبت ده الأول: البايو والهايلايتس. بروفايل يتقري في تلات ثواني.' },
+              handle: 'deabeauty.egypt', avatar: D + 'social-01-profile-picture-1080x1080.webp',
+              bio: ['DÉA', 'Pharmaceutical skincare, formulated by a pharmacist.', 'Results speak louder.', 'La Crème Main · Hyalu Cica Serum', 'Order by DM'],
+              highlights: [['Products', D + 'social-02-highlight-products-1080x1920.webp'], ['Clients', D + 'social-03-highlight-clients-1080x1920.webp'], ['Reviews', D + 'social-04-highlight-reviews-1080x1920.webp'], ['Routine', D + 'social-05-highlight-routine-1080x1920.webp']] },
+            { type: 'grid', label: { en: 'The social grid', ar: 'شبكة السوشيال' }, title: { en: 'One grid for every post.', ar: 'شبكة واحدة لكل بوست.' },
+              text: { en: '90 px margin on a 1080 px post. Headline at the top, product in the middle, label and logo on one bottom line. Drag the line to see the grid.',
+                      ar: 'هامش 90 بكسل على بوست 1080. العنوان فوق، والمنتج في النص، والكلام الصغير واللوجو على خط واحد تحت. اسحب الخط عشان تشوف الشبكة.' },
+              pairs: [[D + 'grid-1-hero-en-1080x1350_annotated.webp', D + 'social-v2_1-hero-en-1080x1350.webp'], [D + 'grid-2-hero-ar-1080x1350_annotated.webp', D + 'social-v2_2-hero-ar-1080x1350.webp']] },
+            { type: 'gallery', label: { en: 'Templates', ar: 'التمبلتس' }, title: { en: 'Ready to use.', ar: 'جاهزة للاستخدام.' },
+              text: { en: 'Seventeen templates at real size, with live text in English and Arabic.', ar: 'سبعتاشر تمبلت بالمقاس الحقيقي، والكلام فيهم قابل للتعديل بالعربي والإنجليزي.' },
+              images: [D + 'social-v2_1-hero-en-1080x1350.webp', D + 'social-v2_2-hero-ar-1080x1350.webp', D + 'social-v2_3-product-detail-1080x1350.webp', D + 'social-v2_4-statement-bilingual-1080x1350.webp', D + 'social-v2_5-story-ar-1080x1920.webp', D + 'social-v2_6-carousel-cover-1080x1350.webp'] },
+            { type: 'close', quote: 'Within reach.', credit: { en: 'Brand identity by Abdelmoneim Diab at Triora Agency · December 2026', ar: 'الهوية البصرية: عبدالمنعم دياب مع <bdi dir="ltr">Triora Agency</bdi> · ديسمبر 2026' } }
+          ]
+        } });
+    })();
+    /* ReFit Clinic (physical therapy & rehabilitation, past client): YouTube Shorts, in the order the owner sent them.
+       16-20 are the newest (sent 2026-12-10) and lead `fresh`. */
+    ['R4QW5o111gk', 'axvKysU1BeI', '2m5FOftvp9Q', 'IrZem50OGYQ', 'FpoDZrwiEMg', 'GSBiqlptKS4', 'hIgFJFUP-nQ', 'Jyvv-Wxt05k', 'CjuAAy-FJkg', '54CJP_aB_xg', 'yuw4ulpWLVs', 'eeVkWAuvHJs', 'o7hJJI9ndEk', 'D6iheMkfu5c', 'GjgZJ_A3Ngs', '-adVsYtHQ-U', 'e9XZd_2px2U', 'B2DtfJVP5-Q', 'ZxK1wYW34xw', 'EatmRLIUVKo'].forEach(function (id, i) {
+      var n = String(i + 1).padStart(2, '0');
+      list.push({ id: 'refit-reel-' + n, category: 'reels', type: 'video', youtube: id, ratio: '9:16', client: 'refit-clinic',
+        en: { title: 'Reel ' + n, role: EDIT_EN, decision: null },
+        ar: { title: 'ريلز ' + n, role: EDIT_AR, decision: null } });
+    });
+    /* Triora Agency: YouTube videos the owner sent (Dec 2026): two vertical reels (Shorts) and two horizontal logo animations. */
+    [['triora-logo-01', 'motion', 'PAqBvAvz4Co', '16:9', ['Triora Lens: logo animation', 'تريورا لينس: لوجو أنيميشن'], ['Logo animation', 'لوجو أنيميشن']],
+     ['triora-logo-02', 'motion', 'XEPvzAQblpA', '16:9', ['Triora SignalDot: logo animation', 'تريورا سيجنال دوت: لوجو أنيميشن'], ['Logo animation', 'لوجو أنيميشن']],
+     ['triora-reel-01', 'reels', 'kCRGEbJupfA', '9:16', ['Reel 01', 'ريلز 01'], [EDIT_EN, EDIT_AR]],
+     ['triora-reel-02', 'reels', 'q5ITYqgInYE', '9:16', ['Reel 02', 'ريلز 02'], [EDIT_EN, EDIT_AR]]].forEach(function (v) {
+      list.push({ id: v[0], category: v[1], type: 'video', youtube: v[2], ratio: v[3], client: 'triora',
+        en: { title: v[4][0], role: v[5][0], decision: null }, ar: { title: v[4][1], role: v[5][1], decision: null } });
+    });
     return list;
   })(),
 
@@ -730,12 +863,24 @@ window.SITE = {
 
   /* Fresh off the timeline (home): the newest work, newest first. Each entry points at a project in
      `projects` and carries the month it was finished.
-     STAND-INS: these six are existing pieces used only to preview the layout. Replace them with the new work. */
+     Kept equal to the list picked in the admin dashboard (Supabase), 2026-12-10. */
   fresh: [
+    { id: 'dea-identity', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'refit-reel-16', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'refit-reel-17', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'refit-reel-18', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'refit-reel-19', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'refit-reel-20', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
     { id: 'mw-reel-01', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'whwm-video-07', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'whwm-video-17', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
     { id: 'mw-reel-02', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
     { id: 'mw-reel-03', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
-    { id: 'mw-reel-04', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } }
+    { id: 'whwm-video-21', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'mw-reel-04', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'an-reel-04', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'ag-reel-02', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } },
+    { id: 'ag-reel-04', date: { en: 'Dec 2026', ar: 'ديسمبر 2026' } }
   ],
 
   /* The rig (#/rig): the owner's workstation, read from the machine on 2026-12-08.
@@ -826,6 +971,8 @@ window.SITE = {
       langLabel: 'Language',
       toolsApps: 'Software', toolsAi: 'AI tools', kitTitle: 'Toolkit', kitHint: 'Point at a tool', kitClose: 'Close',
       kitLead: 'I build AI workflows that plan my tasks, speed up my edits and produce content, all running on my own machine.',
+      idnKind: 'Brand identity', idnCopied: 'Copied', idnCompare: 'Show the grid',
+      freshKinds: { all: 'All', video: 'Videos', identity: 'Brand identity', design: 'Design' },
       freshTitle: 'Fresh off the t{i}meline', freshIntro: 'The newest pieces, straight from the edit. Newest first.', freshNew: 'New', freshLink: 'New work',
       rigGiant: 'THE R{I}G', rigIntro: 'The machine every frame is made on. Turn it, point at a part, click to look inside.', rigWhole: 'Whole rig', rigHint: 'Drag to turn. Click a part to look inside.', rigFallback: 'The 3D view needs WebGL. Here is the full spec sheet.', rigUse: 'What it means for your project', rigUses: ['4K editing and colour grading without proxies', 'GPU rendering in Blender and After Effects', 'AI video and image tools run on my own machine, so files stay private']
     },
@@ -901,6 +1048,8 @@ window.SITE = {
       langLabel: 'اللغة',
       toolsApps: 'البرامج', toolsAi: 'أدوات الذكاء الاصطناعي', kitTitle: 'الأدوات', kitHint: 'قف على أي أداة', kitClose: 'اقفل',
       kitLead: 'بعمل ورك فلو بالذكاء الاصطناعي بينظّم تاسكاتي، ويسرّع المونتاج، ويطلّع المحتوى، وكله شغال على جهازي.',
+      idnKind: 'هوية بصرية', idnCopied: 'اتنسخ', idnCompare: 'اظهر الشبكة',
+      freshKinds: { all: 'الكل', video: 'فيديوهات', identity: 'هوية بصرية', design: 'تصميم' },
       freshTitle: 'طازة من التايم لاين', freshIntro: 'أحدث الشغل، خارج من المونتاج على طول. الأحدث الأول.', freshNew: 'جديد', freshLink: 'شغل جديد',
       rigGiant: 'الجهاز', rigIntro: 'الجهاز اللي كل فريم بيتعمل عليه. لفّه، وقف على أي قطعة، ودوس عشان تدخل جواه.', rigWhole: 'الجهاز كله', rigHint: 'اسحب عشان تلف. دوس على قطعة عشان تدخل جوه.', rigFallback: 'العرض الـ 3D محتاج WebGL. دي المواصفات كاملة.', rigUse: 'ده يفرق في مشروعك إزاي', rigUses: ['مونتاج وتلوين <bdi dir="ltr">4K</bdi> من غير بروكسي', 'رندر على كارت الشاشة في <bdi dir="ltr">Blender</bdi> و <bdi dir="ltr">After Effects</bdi>', 'أدوات الفيديو والصور بالذكاء الاصطناعي شغالة على جهازي، فملفاتك بتفضل عندي']
     }
