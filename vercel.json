@@ -5,19 +5,32 @@
   "cleanUrls": true,
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [{ "type": "host", "value": "abdelmoneim-portfolio-theta.vercel.app" }],
-      "destination": "https://www.abdelmoneimdiab.com/:path*",
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "abdelmoneim-portfolio-theta.vercel.app"
+        }
+      ],
+      "destination": "https://www.abdelmoneimdiab.com/$1",
       "permanent": true
     },
     {
-      "source": "/:path*",
-      "has": [{ "type": "host", "value": "abdelmoneim-portfolio-pink.vercel.app" }],
-      "destination": "https://www.abdelmoneimdiab.com/:path*",
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "abdelmoneim-portfolio-pink.vercel.app"
+        }
+      ],
+      "destination": "https://www.abdelmoneimdiab.com/$1",
       "permanent": true
     }
   ],
   "rewrites": [
-    { "source": "/", "destination": "/index.html" }
+    {
+      "source": "/",
+      "destination": "/index.html"
+    }
   ]
 }
