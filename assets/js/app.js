@@ -1362,6 +1362,8 @@
   // Its copy lives here, not in the dashboard's ui strings, so the form works whatever the database holds.
   // The printable CV page (/cv, cv.html). Label kept here like FORM_T, not in the dashboard's ui strings.
   var CV_T = { en: 'View my CV', ar: 'السيرة الذاتية <bdi dir="ltr">(CV)</bdi>' };
+  // CV in the header bar and the full-screen menu (menu label uses the same {signature} letters as the other items)
+  var CV_NAV = { en: { bar: 'CV', menu: 'C{V}' }, ar: { bar: 'السيرة الذاتية', menu: 'السيرة الذاتية' } };
   function cvLink(cls) { return '<a class="' + cls + '" href="/cv">' + CV_T[lang === 'ar' ? 'ar' : 'en'] + '</a>'; }
 
   var FORM_T = {
@@ -2430,11 +2432,15 @@
 
   function renderMenu() {
     var t = ui(), c = S.contact;
-    $('#menuNav').innerHTML = ['home', 'work', 'experience', 'rig', 'contact'].map(function (r) {
-      var label = sig(t.navSig[r]);
-      return '<a class="menu__link" href="#/' + (r === 'home' ? '' : r) + '" data-route="' + r + '" aria-label="' + esc(t.nav[r]) + '">' +
+    var cvn = CV_NAV[lang === 'ar' ? 'ar' : 'en'];
+    $('#menuNav').innerHTML = ['home', 'work', 'experience', 'rig', 'contact', 'cv'].map(function (r) {
+      var cv = r === 'cv', label = sig(cv ? cvn.menu : t.navSig[r]);
+      return '<a class="menu__link" href="' + (cv ? '/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" aria-label="' + esc(cv ? cvn.bar : t.nav[r]) + '">' +
         '<span class="menu__roll"><span class="menu__word">' + label + '</span><span class="menu__word" aria-hidden="true">' + label + '</span></span></a>';
     }).join('');
+    var cvBar = $('#cvLink');
+    // Arabic: the full label on wide screens, "CV" on phones so the header bar keeps one line
+    if (cvBar) { cvBar.innerHTML = lang === 'ar' ? '<span class="cv-link__full">' + esc(cvn.bar) + '</span><span class="cv-link__short" lang="en">CV</span>' : 'CV'; cvBar.setAttribute('aria-label', cvn.bar); }
     $('#menuFoot').innerHTML =
       '<a class="u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a>' +
       '<span class="menu__socials">' + c.socials.slice(0, 3).map(function (s) {

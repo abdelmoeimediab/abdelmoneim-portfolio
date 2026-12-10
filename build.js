@@ -60,8 +60,8 @@ const analytics = { clarityId: clarityId || null, vercel: true };
     fs.writeFileSync(path.join(OUT, f), html);
   });
   fs.cpSync('assets', path.join(OUT, 'assets'), { recursive: true });
-  // SEO files served from the site root (https://www.abdelmoneimdiab.com/robots.txt, /sitemap.xml).
-  ['robots.txt', 'sitemap.xml'].forEach((f) => { if (fs.existsSync(f)) fs.copyFileSync(f, path.join(OUT, f)); });
+  // Files served from the site root: robots.txt, sitemap.xml, and the CV PDF that /cv downloads.
+  ['robots.txt', 'sitemap.xml', 'Abdelmoneim_Ashraf_Diab_CV.pdf'].forEach((f) => { if (fs.existsSync(f)) fs.copyFileSync(f, path.join(OUT, f)); });
   if (content) fs.writeFileSync(path.join(OUT, 'assets/js/content.js'), content);
 
   if (url) {

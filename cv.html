@@ -13,7 +13,20 @@
   <meta property="og:url" content="https://www.abdelmoneimdiab.com/cv">
   <meta property="og:image" content="https://www.abdelmoneimdiab.com/assets/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#E7E5DE">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"ProfilePage","url":"https://www.abdelmoneimdiab.com/cv","name":"CV · Abdelmoneim Ashraf Diab","inLanguage":"en",
+   "mainEntity":{"@type":"Person","@id":"https://www.abdelmoneimdiab.com/#person","name":"Abdelmoneim Diab","alternateName":["Abdelmoneim Ashraf Diab","عبد المنعم دياب","عبد المنعم أشرف دياب"],"jobTitle":"Multimedia Designer","url":"https://www.abdelmoneimdiab.com/"}}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Serif:ital@1&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+  <script>
+    // Same theme as the rest of the site (saved choice, otherwise the device setting).
+    (function () { var th = null; try { th = localStorage.getItem('theme'); } catch (e) {}
+      if (th !== 'dark' && th !== 'light') th = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', th); })();
+  </script>
   <link rel="preload" href="/assets/fonts/source-sans-pro-400.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="/assets/fonts/source-sans-pro-700.woff" as="font" type="font/woff" crossorigin>
   <style>
@@ -21,23 +34,47 @@
     @font-face { font-family: 'CV Sans'; src: url('/assets/fonts/source-sans-pro-400.woff') format('woff'); font-weight: 400; font-display: block; }
     @font-face { font-family: 'CV Sans'; src: url('/assets/fonts/source-sans-pro-700.woff') format('woff'); font-weight: 700; font-display: block; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { background: #e9e9e6; color: #000; -webkit-text-size-adjust: 100%; }
-    body { font-family: 'CV Sans', 'Source Sans Pro', 'Source Sans 3', Arial, sans-serif; font-variant-ligatures: none; font-kerning: normal; }
+    /* the frame: the portfolio's own identity (stone, ink, one teal accent, Gloock + Schibsted Grotesk), flat */
+    :root { --stone: #E7E5DE; --stone-2: #DAD7CD; --stone-3: #CBC7BA; --ink: #1C2320; --ink-2: #565C57; --teal: #00AA83; --teal-ink: #00694F;
+            --f-display: 'Gloock', 'Times New Roman', serif; --f-sans: 'Schibsted Grotesk', system-ui, sans-serif; --pad: clamp(20px, 4vw, 56px); }
+    html[data-theme="dark"] { --stone: #0C1210; --stone-2: #131B18; --stone-3: #26322D; --ink: #ECEAE3; --ink-2: #98A29C; --teal-ink: #3FD9B0; color-scheme: dark; }
+    html { background: var(--stone); color: var(--ink); -webkit-text-size-adjust: 100%; }
+    body { font-family: var(--f-sans); }
     a { color: inherit; text-decoration: none; }
     strong, b { font-weight: 700; }
+    :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 
-    /* action bar (screen only) */
-    .actions { position: sticky; top: 0; z-index: 2; display: flex; justify-content: center; gap: 10px; padding: 12px 16px; background: #e9e9e6; font: 600 14px/1 'CV Sans', Arial, sans-serif; }
-    .actions a, .actions button { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border: 1px solid #1c2321; border-radius: 2px; background: #fff; color: #1c2321; font: inherit; cursor: pointer; }
-    .actions button { background: #1c2321; color: #fff; }
-    .actions a:hover, .actions button:hover { background: #00aa83; border-color: #00aa83; color: #fff; }
-    .actions :focus-visible { outline: 2px solid #00aa83; outline-offset: 2px; }
+    .top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 76px; padding-inline: var(--pad); background: var(--stone); }
+    .mark { display: flex; align-items: center; gap: 12px; }
+    .mark__glyph { width: 11px; height: 20px; background: var(--teal); transition: width .5s cubic-bezier(.16,1,.3,1), height .5s cubic-bezier(.16,1,.3,1); }
+    .mark:hover .mark__glyph { width: 22px; height: 12px; }
+    .mark__text { display: flex; flex-direction: column; line-height: 1.15; }
+    .mark__name { font-weight: 600; font-size: 15px; }
+    .mark__lab { font-size: 13px; color: var(--ink-2); }
+    .dl { display: inline-flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--ink); color: var(--stone); font: 600 14px/1 var(--f-sans);
+          transition: background-color .3s cubic-bezier(.16,1,.3,1), color .3s cubic-bezier(.16,1,.3,1); }
+    .dl__glyph { width: 8px; height: 14px; background: var(--teal); transition: width .5s cubic-bezier(.16,1,.3,1), height .5s cubic-bezier(.16,1,.3,1), background-color .3s; }
+    .dl:hover { background: var(--teal); color: var(--ink); }
+    .dl:hover .dl__glyph { width: 14px; height: 8px; background: var(--ink); }
 
-    /* the A4 sheet */
-    .stage { display: flex; justify-content: center; padding: 8px 12px 40px; }
+    /* hero, set like the identity case-study pages: small caps label row, big display title, short intro */
+    .hero { padding: clamp(36px, 7vh, 88px) var(--pad) clamp(28px, 5vh, 56px); }
+    .label { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; font: 500 12px/1 var(--f-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-2); }
+    .label b { color: var(--ink); font-weight: 600; }
+    .hero h1 { font: 400 clamp(44px, 7.2vw, 120px)/.98 var(--f-display); letter-spacing: -.01em; margin: clamp(28px, 5vh, 56px) 0 clamp(18px, 3vh, 28px); max-width: 12ch; }
+    .hero h1 em { font-family: 'Instrument Serif', serif; font-style: italic; color: var(--teal-ink); }
+    .hero p { font: 400 clamp(17px, 1.5vw, 22px)/1.45 var(--f-sans); color: var(--ink-2); max-width: 46ch; }
+    .hero p strong { color: var(--ink); font-weight: 600; }
+
+    /* the plate the sheet sits on, with a caption row under it */
+    .plate { margin: 0 var(--pad); background: var(--stone-2); padding: clamp(16px, 5vw, 72px) 12px; display: flex; justify-content: center; }
+    .caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding: 16px var(--pad) clamp(48px, 9vh, 96px); font: 500 12px/1.4 var(--f-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+
+    /* the A4 sheet (always the CV's own black on white, in either theme) */
+    .sheet { font-family: 'CV Sans', 'Source Sans Pro', 'Source Sans 3', Arial, sans-serif; font-variant-ligatures: none; font-kerning: normal; color: #000; }
     .fit { flex: none; }
     .sheet { position: relative; width: 595.28pt; height: 841.89pt; overflow: hidden; background: #fff; padding: 0 28.38pt 0 28.3pt;
-             outline: 1px solid #d6d6d2; font-size: 9pt; line-height: 9.75pt; transform-origin: 0 0; }
+             font-size: 9pt; line-height: 9.75pt; transform-origin: 0 0; }
     .sheet a:hover { text-decoration: underline; }
 
     /* header: baselines 45.8 / 64.5 / 83.2pt */
@@ -70,8 +107,8 @@
     @page { size: A4; margin: 0; }
     @media print {
       html, body { background: #fff; width: 210mm; height: 297mm; }
-      .actions { display: none !important; }
-      .stage { display: block; padding: 0; }
+      .top, .hero, .caption { display: none !important; }
+      .plate { display: block; margin: 0; padding: 0; background: #fff; }
       .fit { width: auto !important; height: auto !important; }
       .sheet { transform: none !important; width: 210mm; height: 297mm; outline: 0; break-inside: avoid; page-break-after: avoid; }
       .sheet a:hover { text-decoration: none; }
@@ -81,12 +118,21 @@
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-  <nav class="actions" aria-label="CV actions">
-    <button type="button" id="printCv">Download / Print PDF</button>
-    <a href="/">Back to Portfolio</a>
-  </nav>
+  <header class="top">
+    <a class="mark" href="/" aria-label="Abdelmoneim Diab, back to the portfolio">
+      <span class="mark__glyph" aria-hidden="true"></span>
+      <span class="mark__text"><span class="mark__name">Abdelmoneim Diab</span><span class="mark__lab">Visual &amp; Motion Lab</span></span>
+    </a>
+    <a class="dl" href="/Abdelmoneim_Ashraf_Diab_CV.pdf" download="Abdelmoneim_Ashraf_Diab_CV.pdf" type="application/pdf"><span class="dl__glyph" aria-hidden="true"></span>Download PDF</a>
+  </header>
 
-  <main class="stage">
+  <section class="hero">
+    <div class="label"><span><b>Curriculum Vitae</b></span><span>Cairo, Egypt</span><span>Updated Dec 2026</span></div>
+    <h1>Abdelmoneim Ashraf D<em>i</em>ab</h1>
+    <p><strong>Multimedia Designer</strong> for brand identity, motion graphics and AI video production. The full CV below is the same one-page document as the PDF.</p>
+  </section>
+
+  <main class="plate">
     <div class="fit" id="fit"><article class="sheet" id="sheet" aria-label="Curriculum vitae of Abdelmoneim Ashraf Diab">
       <header class="head">
         <h1 class="name">Abdelmoneim Ashraf Diab</h1>
@@ -188,6 +234,7 @@
       <p class="grid"><span>Arabic – Native</span><span>English – Proficient in Reading &amp; Listening</span></p>
     </article></div>
   </main>
+  <p class="caption"><span>A4 · One page</span><span>ATS-friendly PDF · All links clickable</span></p>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="ico-link" viewBox="0 0 5.69 5.65"><path d="M2.67 4.33L2.09 4.91C1.90 5.09 1.68 5.18 1.42 5.18C1.16 5.18 0.94 5.09 0.75 4.91C0.57 4.72 0.48 4.51 0.48 4.25C0.48 3.99 0.57 3.77 0.75 3.59L1.86 2.49C2.05 2.30 2.27 2.21 2.53 2.21C2.79 2.21 3.01 2.30 3.20 2.49C3.31 2.60 3.39 2.74 3.44 2.89C3.46 2.87 3.48 2.85 3.50 2.83L3.81 2.52C3.74 2.38 3.65 2.25 3.53 2.14C3.40 2.01 3.25 1.91 3.07 1.83C2.90 1.76 2.72 1.73 2.53 1.73C2.34 1.73 2.16 1.76 1.99 1.83C1.82 1.91 1.66 2.01 1.53 2.14L0.41 3.25C0.28 3.38 0.18 3.54 0.11 3.71C0.04 3.88 0.00 4.06 0.00 4.25C0.00 4.43 0.04 4.61 0.11 4.79C0.18 4.96 0.28 5.11 0.41 5.24C0.55 5.38 0.70 5.48 0.87 5.55C1.05 5.62 1.23 5.65 1.42 5.65C1.60 5.65 1.78 5.62 1.96 5.55C2.13 5.48 2.28 5.38 2.42 5.24L3.28 4.38L3.16 4.38C3.00 4.39 2.83 4.37 2.67 4.33ZM5.28 0.41C5.15 0.28 5.00 0.18 4.82 0.11C4.65 0.04 4.47 0.00 4.28 0.00C4.09 0.00 3.91 0.04 3.74 0.11C3.57 0.18 3.41 0.28 3.28 0.41L2.41 1.27L2.53 1.27C2.70 1.27 2.86 1.29 3.03 1.34L3.61 0.76C3.80 0.58 4.02 0.48 4.28 0.48C4.54 0.48 4.76 0.58 4.94 0.76C5.13 0.94 5.22 1.16 5.22 1.42C5.22 1.67 5.13 1.89 4.94 2.08L3.83 3.18C3.65 3.36 3.42 3.45 3.16 3.45C2.91 3.45 2.68 3.36 2.50 3.18C2.38 3.06 2.30 2.93 2.26 2.77C2.24 2.79 2.21 2.81 2.19 2.83L1.89 3.13C1.96 3.27 2.05 3.40 2.16 3.52C2.29 3.65 2.45 3.75 2.62 3.82C2.79 3.89 2.98 3.93 3.16 3.93C3.35 3.93 3.53 3.89 3.70 3.82C3.88 3.75 4.03 3.65 4.16 3.52L5.28 2.41C5.41 2.28 5.51 2.13 5.58 1.96C5.65 1.78 5.69 1.60 5.69 1.42C5.69 1.23 5.65 1.05 5.58 0.88C5.51 0.71 5.41 0.55 5.28 0.42Z"/></symbol>
@@ -195,12 +242,11 @@
 
   <script>
     // Print button, and on narrow screens the whole A4 sheet scales down to fit (print always uses the real size).
-    document.getElementById('printCv').addEventListener('click', function () { window.print(); });
     (function () {
       // scaled with a transform (not zoom) so the text wraps exactly as on the printed A4 page
       var sheet = document.getElementById('sheet'), box = document.getElementById('fit'), W = 595.28 * 96 / 72, H = 841.89 * 96 / 72;
       function fit() {
-        var s = Math.min(1, (document.documentElement.clientWidth - 24) / W);
+        var s = Math.min(1, (box.parentNode.clientWidth - 24) / W);
         sheet.style.transform = s < 1 ? 'scale(' + s.toFixed(4) + ')' : '';
         box.style.width = (W * s) + 'px'; box.style.height = (H * s) + 'px';
       }
