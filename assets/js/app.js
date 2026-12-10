@@ -81,16 +81,42 @@
     if (name === 'client' && !(h[1] && companyById(h[1]))) name = 'home';
     if (name === 'identity' && !(h[1] && projectById(h[1]) && projectById(h[1]).identity)) name = 'home';
     var param = name === 'work' && h[1] && catById(h[1]) ? h[1] : name === 'client' || name === 'identity' ? h[1] : name === 'experience' && h[1] === 'certs' ? 'certs' : null;
-    return { name: name, param: param };
+    // a company page's tab is its own step in history (#/client/<id>/<tab>), so Back / the phone's swipe returns to
+    // the tab before instead of leaving the company
+    var tab = name === 'client' && h[2] ? decodeURIComponent(h[2]) : null;
+    return { name: name, param: param, tab: tab };
+  }
+
+  // Position of this page in the visitor's history inside the site (0 = the first page they opened). Kept in
+  // history.state so Back / Forward know it; the in-page Back links use history.back() when there is a page before.
+  var navIdx = -1;
+  function markHistory() {
+    var st = history.state || {};
+    if (typeof st.idx === 'number') { navIdx = st.idx; return; }
+    navIdx = navIdx < 0 ? 0 : navIdx + 1;
+    try { history.replaceState(Object.assign({}, st, { idx: navIdx }), ''); } catch (e) {}
+  }
+  function goBack(fallback) {
+    if (navIdx > 0) history.back(); else location.hash = fallback;
   }
 
   function onRoute() {
     if (!viewer.hidden) closeViewer(true);
     if (menuOpen) closeMenu(true);
+    markHistory();
     var r = parse();
     // while a page change is running, compare with where it is going, not with the page still on screen
     var at = busy && navTarget ? navTarget : current;
-    if (at && r.name === at.name && r.param === at.param) return;
+    if (at && r.name === at.name && r.param === at.param) {
+      // same company, another tab: switch the tab in place (or, mid page change, open the page on that tab)
+      if (r.name === 'client' && r.tab !== at.tab) {
+        at.tab = r.tab;
+        if (current && current.name === 'client' && current.param === r.param && current._tab) current._tab(r.tab);
+      }
+      return;
+    }
+    // leaving a company page for Home (Back link or swipe): land on the clients list, where it was opened from
+    if (current && current.name === 'client' && r.name === 'home') returnTo = 'clients';
     if (!busy && current && r.name === 'work' && current.name === 'work') { current = r; updateWork(true); return; }
     if (!current || !motion) { pendingMorph = cleanMorph(); show(r); enter(r); return; }
     if (r.name === 'client' && pendingMorph && !busy) { morphToCompany(r); return; }
@@ -122,12 +148,13 @@
     var dir = depth(r) >= depth(current) ? 1 : -1;
     var tl = G.timeline({ onComplete: function () { busy = false; navTl = null; } });
     if (!midway) tl.set(curtain, { y: 0, yPercent: 100 * dir });
-    tl.fromTo(curtainLabel, { yPercent: 60 * dir, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: M.short, ease: M.out }, .2)
-      .to(curtain, { yPercent: 0, duration: M.short + .1, ease: M.move }, 0)
+    // Quick curtain (about 0.7 s in all, was about 1.5 s): the owner found the slide too long (2026-12-10).
+    tl.fromTo(curtainLabel, { yPercent: 40 * dir, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: .25, ease: M.out }, .08)
+      .to(curtain, { yPercent: 0, duration: .32, ease: 'power3.inOut' }, 0)
       .add(function () { navShown = true; show(navTarget); })
-      .to(curtainLabel, { yPercent: -40 * dir, autoAlpha: 0, duration: M.fast, ease: M.exit }, '+=.05')
-      .to(curtain, { yPercent: -100 * dir, duration: M.base, ease: M.move }, '<.05')
-      .add(function () { enter(navTarget); }, '<.2');
+      .to(curtainLabel, { yPercent: -30 * dir, autoAlpha: 0, duration: .18, ease: M.exit })
+      .to(curtain, { yPercent: -100 * dir, duration: .38, ease: 'power3.inOut' }, '<')
+      .add(function () { enter(navTarget); }, '<.1');
     navTl = tl;
   }
 
@@ -943,7 +970,7 @@
   function companyCategoryHtml(c, k) {
     var t = ui(), items = (k.items || []).map(projectById).filter(Boolean), intro = L(k, 'intro');
     var ratio = items.length ? items[0].ratio : (k.key === 'videos' ? '9:16' : k.key === 'social' ? '4:5' : '16:9');
-    var body = items.length ? items.map(function (p, i) { return i < SHOW ? itemHtml(p) : itemHtml(p).replace('class="item"', 'class="item" hidden'); }).join('') +
+    var body = items.length ? items.map(function (p, i) { return i < SHOW ? itemHtml(p) : itemHtml(p).replace('<button type="button" class="item', '<button type="button" hidden class="item'); }).join('') +
       (items.length > SHOW ? '<button type="button" class="more" data-more>' + esc(t.showAll) + ' <sup>' + items.length + '</sup></button>' : '') : (function () {
       var g = '', n = ratio === '16:9' ? 2 : 3;
       for (var i = 0; i < n; i++) g += '<div class="item item--ghost" aria-hidden="true"><div class="item__media ' + rc(ratio) + '"></div></div>';
@@ -962,7 +989,8 @@
   function bindCompany() {
     var c = companyById(current.param), box = $('#companyCat');
     var back = $('#companyBack');
-    if (back) back.addEventListener('click', function () { returnTo = 'clients'; });
+    // Back returns to the page the visitor came from (Work, Home, …); opened directly, it goes Home
+    if (back) back.addEventListener('click', function (e) { e.preventDefault(); goBack('#/'); });
     if (!box || !c) return;
     var tabs = $$('.company__tabs button');
     var select = function (i, animate) {
@@ -992,7 +1020,11 @@
     box.setAttribute('role', 'tabpanel');
     tabs.forEach(function (b, i) {
       b.setAttribute('role', 'tab'); b.id = 'ctab-' + i; b.setAttribute('aria-controls', 'companyCat');
-      b.addEventListener('click', function () { if (b.getAttribute('aria-selected') !== 'true') { select(i, true); box.setAttribute('aria-labelledby', b.id); } });
+      b.addEventListener('click', function () {
+        if (b.getAttribute('aria-selected') === 'true') return;
+        // the tab change goes through the URL, so it becomes a history step (onRoute calls current._tab)
+        location.hash = '#/client/' + c.id + (i ? '/' + encodeURIComponent(tabKey(i)) : '');
+      });
       b.addEventListener('keydown', function (e) {
         var fwd = root.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight', back = root.dir === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
         var k = e.key === fwd ? i + 1 : e.key === back ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
@@ -1002,8 +1034,20 @@
         tabs[k].focus(); tabs[k].click();
       });
     });
-    box.setAttribute('aria-labelledby', 'ctab-0');
-    select(0, false);
+    var tabKey = function (i) { var k = c.categories[i] && c.categories[i].key; return k && c.categories.filter(function (x) { return x.key === k; }).length === 1 ? k : String(i); };
+    var tabIndex = function (key) {
+      if (!key) return 0;
+      for (var j = 0; j < c.categories.length; j++) if (tabKey(j) === key) return j;
+      return 0;
+    };
+    var showTab = function (key, animate) {
+      var i = tabIndex(key);
+      if (tabs[i] && tabs[i].getAttribute('aria-selected') === 'true') return;
+      select(i, animate);
+      box.setAttribute('aria-labelledby', 'ctab-' + i);
+    };
+    current._tab = function (key) { showTab(key, true); };
+    showTab(current.tab, false);
     var onR = function () { moveBar(false); };
     window.addEventListener('resize', onR);
     cleanups.push(function () { window.removeEventListener('resize', onR); });
@@ -1127,7 +1171,7 @@
           last = p.client;
           head = '<p class="grid__group"' + (hide ? ' hidden' : '') + '>' + clientName(clientById(p.client)) + '</p>';
         }
-        return head + (hide ? itemHtml(p).replace('class="item"', 'class="item" hidden') : itemHtml(p));
+        return head + (hide ? itemHtml(p).replace('<button type="button" class="item', '<button type="button" hidden class="item') : itemHtml(p));
       }).join('');
       if (items.length > SHOW) body += '<button type="button" class="more" data-more>' + esc(t.showAll) + ' <sup>' + items.length + '</sup></button>';
     } else {
@@ -1150,7 +1194,7 @@
     var t = ui(), d = p[lang];
     var isVideo = p.type === 'video' || p.type === 'carousel';
     return '' +
-      '<button type="button" class="item" data-project="' + esc(p.id) + '" data-cursor="' + esc(isVideo ? t.play : t.view) + '">' +
+      '<button type="button" class="item' + (p.ratio === '16:9' ? ' item--wide' : '') + '" data-project="' + esc(p.id) + '" data-cursor="' + esc(isVideo ? t.play : t.view) + '">' +
         '<span class="item__media ' + rc(p.ratio) + '">' +
           '<img src="' + esc(posterFor(p)) + '" alt="" loading="lazy" decoding="async">' +
           (isVideo ? '<span class="item__play" aria-hidden="true"></span>' : '') +
@@ -1307,8 +1351,132 @@
             '<h2 class="contact-sub">' + esc(t.whatsappLabel) + '</h2><a class="contact-big u" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><bdi dir="ltr">' + esc(c.whatsappNumber) + '</bdi></a></div>' +
           '<div class="contact-block" data-rise><h2>' + esc(t.elsewhere) + '</h2><ul class="contact-list">' + socials + '</ul></div>' +
         '</div>' +
+        contactFormHtml(c) +
         '<div class="contact-foot"><span>' + esc(t.based) + '</span><span>' + esc(S.person[lang].lab) + '</span></div>' +
       '</section>';
+  }
+
+  /* ---------- contact form (posts to /api/contact, sent by Resend) ---------- */
+  // Its copy lives here, not in the dashboard's ui strings, so the form works whatever the database holds.
+  var FORM_T = {
+    en: {
+      title: 'Send a message', intro: 'Tell me about the project. I reply from ',
+      name: 'Name', email: 'Email', phone: 'Phone', service: 'Service', serviceNone: 'Choose a service', optional: 'optional', message: 'Message',
+      services: { identity: 'Brand Identity', motion: 'Motion & Video', direction: 'Art Direction', campaign: 'Creative Campaign', other: 'Other' },
+      send: 'Send message', sending: 'Sending…',
+      ok: 'Thank you. Your message is in, and I’ll reply to your email soon.',
+      fail: 'The message didn’t go through. Please try again, or email me at ',
+      rate: 'Too many messages in a short time. Please try again in a few minutes, or email me at ',
+      errName: 'Please enter your name.', errEmail: 'Please enter a valid email address.', errPhone: 'Please enter a valid phone number.', errMessage: 'Please write a message.'
+    },
+    ar: {
+      title: 'ابعتلي رسالة', intro: 'احكيلي عن المشروع، وهرد عليك من ',
+      name: 'الاسم', email: 'البريد الإلكتروني', phone: 'رقم التليفون', service: 'نوع الخدمة', serviceNone: 'اختار الخدمة', optional: 'اختياري', message: 'الرسالة',
+      services: { identity: 'هوية بصرية', motion: 'موشن وفيديو', direction: 'إدارة فنية', campaign: 'حملة إبداعية', other: 'حاجة تانية' },
+      send: 'ابعت الرسالة', sending: 'بتتبعت…',
+      ok: 'شكرًا، رسالتك وصلت. هرد عليك على إيميلك قريب.',
+      fail: 'الرسالة ما اتبعتتش. جرّب تاني، أو ابعتلي على ',
+      rate: 'اتبعت رسايل كتير في وقت قصير. جرّب تاني بعد شوية، أو ابعتلي على ',
+      errName: 'اكتب اسمك.', errEmail: 'اكتب بريد إلكتروني صحيح.', errPhone: 'اكتب رقم تليفون صحيح.', errMessage: 'اكتب رسالتك.'
+    }
+  };
+  var SERVICE_KEYS = ['identity', 'motion', 'direction', 'campaign', 'other'];
+  function contactFormHtml(c) {
+    var f = FORM_T[lang] || FORM_T.en;
+    var intro = esc(f.intro) + '<bdi dir="ltr">' + esc(c.email) + '</bdi>.';
+    var field = function (id, label, input, note) {
+      return '<div class="cform__field cform__field--' + id + '">' +
+        '<label class="cform__label" for="cf-' + id + '">' + esc(label) + (note ? ' <span class="cform__opt">(' + esc(note) + ')</span>' : '') + '</label>' +
+        input + '<p class="cform__err" id="cf-' + id + '-err" aria-live="polite"></p></div>';
+    };
+    return '' +
+      '<form class="cform" id="contactForm" novalidate data-rise>' +
+        '<h2 class="cform__title">' + esc(f.title) + '</h2>' +
+        '<p class="cform__intro">' + intro + '</p>' +
+        '<div class="cform__grid">' +
+          field('name', f.name, '<input class="cform__input" id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="cf-name-err">') +
+          field('email', f.email, '<input class="cform__input" id="cf-email" name="email" type="email" dir="ltr" autocomplete="email" inputmode="email" maxlength="200" required aria-describedby="cf-email-err">') +
+          field('phone', f.phone, '<input class="cform__input" id="cf-phone" name="phone" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" maxlength="30" aria-describedby="cf-phone-err">', f.optional) +
+          field('service', f.service, '<select class="cform__input cform__select" id="cf-service" name="service">' +
+            '<option value="">' + esc(f.serviceNone) + '</option>' +
+            SERVICE_KEYS.map(function (k) { return '<option value="' + k + '">' + esc(f.services[k]) + '</option>'; }).join('') +
+          '</select>', f.optional) +
+          field('message', f.message, '<textarea class="cform__input cform__area" id="cf-message" name="message" rows="5" maxlength="5000" required aria-describedby="cf-message-err"></textarea>') +
+        '</div>' +
+        // honeypot: hidden from people and screen readers; bots that fill it are dropped by the server
+        '<div class="cform__hp" aria-hidden="true"><label for="cf-website">Website</label><input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
+        '<div class="cform__actions">' +
+          '<button class="btn cform__send" type="submit"><span class="btn__glyph" aria-hidden="true"></span><span class="cform__sendLabel">' + esc(f.send) + '</span></button>' +
+          '<p class="cform__status" role="status" aria-live="polite"></p>' +
+        '</div>' +
+      '</form>';
+  }
+  function bindContactForm() {
+    var form = $('#contactForm', view);
+    if (!form) return;
+    var f = FORM_T[lang] || FORM_T.en, opened = Date.now(), busy = false;
+    var btn = $('.cform__send', form), label = $('.cform__sendLabel', form), status = $('.cform__status', form);
+    var mailLink = function () { return '<a class="u" href="mailto:' + esc(S.contact.email) + '"><bdi dir="ltr">' + esc(S.contact.email) + '</bdi></a>'; };
+    var setErr = function (id, msg) {
+      var input = $('#cf-' + id, form), out = $('#cf-' + id + '-err', form);
+      out.textContent = msg || '';
+      if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+      input.closest('.cform__field').classList.toggle('is-error', !!msg);
+    };
+    var check = function () {
+      var name = form.name.value.trim(), email = form.email.value.trim(), msg = form.message.value.trim(), first = null;
+      setErr('name', name ? '' : f.errName); if (!name) first = first || 'name';
+      var okMail = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i.test(email);
+      setErr('email', okMail ? '' : f.errEmail); if (!okMail) first = first || 'email';
+      var phone = form.phone.value.trim(), digits = phone.replace(/\D/g, '');
+      var okPhone = !phone || (/^\+?[\d\s().-]+$/.test(phone) && digits.length >= 7 && digits.length <= 15);
+      setErr('phone', okPhone ? '' : f.errPhone); if (!okPhone) first = first || 'phone';
+      setErr('message', msg.length >= 2 ? '' : f.errMessage); if (msg.length < 2) first = first || 'message';
+      return first;
+    };
+    ['name', 'email', 'phone', 'message'].forEach(function (id) {
+      $('#cf-' + id, form).addEventListener('input', function () { if ($('#cf-' + id, form).hasAttribute('aria-invalid')) check(); });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (busy) return;
+      status.className = 'cform__status';
+      status.textContent = '';
+      var bad = check();
+      if (bad) { $('#cf-' + bad, form).focus(); return; }
+      busy = true;
+      form.classList.add('is-busy');
+      btn.disabled = true;
+      label.textContent = f.sending;
+      fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: form.name.value, email: form.email.value, phone: form.phone.value, service: form.service.value,
+          message: form.message.value, website: form.website.value, t: Date.now() - opened
+        })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d }; });
+      }).then(function (x) {
+        if (x.status === 200 && x.d.ok) {
+          form.reset();
+          status.className = 'cform__status is-ok';
+          status.textContent = f.ok;
+          return;
+        }
+        if (x.status === 422 && x.d.fields) { check(); }
+        status.className = 'cform__status is-fail';
+        status.innerHTML = esc(x.status === 429 ? f.rate : f.fail) + mailLink() + '.';
+      }).catch(function () {
+        status.className = 'cform__status is-fail';
+        status.innerHTML = esc(f.fail) + mailLink() + '.';
+      }).then(function () {
+        busy = false;
+        form.classList.remove('is-busy');
+        btn.disabled = false;
+        label.textContent = f.send;
+      });
+    });
   }
 
   /* ---------- work: filter + sections ---------- */
@@ -1360,6 +1528,7 @@
     });
     if (current.name === 'work') { bindWork(); if (motion) workMotion(); updateWork(false); }
     if (current.name === 'experience') bindJobs();
+    if (current.name === 'contact') bindContactForm();
     if (current.name === 'home') {
       bindHome();
       buildPeers();
@@ -1411,6 +1580,7 @@
     });
     return ytReady;
   }
+  var TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   function previewStop(media) {
     clearTimeout(media._ytShow);
     if (media._yt) { try { media._yt.destroy(); } catch (e) {} media._yt = null; }
@@ -1453,9 +1623,11 @@
           // reveal only once it is really playing, after YouTube's own title overlay has faded
           onStateChange: function (e) {
             if (e.data === 0) { e.target.seekTo(0, true); e.target.playVideo(); return; }
+            if (e.data === 2) { clearTimeout(media._ytShow); media.classList.remove('is-previewing'); return; }
             if (e.data === 1 && !media.classList.contains('is-previewing')) {
               clearTimeout(media._ytShow);
-              media._ytShow = setTimeout(function () { media.classList.add('is-previewing'); }, 1600);
+              // touch screens: YouTube shows its own pause button for the first seconds, so the poster stays on longer
+              media._ytShow = setTimeout(function () { media.classList.add('is-previewing'); }, TOUCH ? 3200 : 1600);
             }
           },
           onError: function () { media.setAttribute('data-yt-failed', ''); previewStop(media); }
@@ -1526,8 +1698,10 @@
     if (!fontsReady) { document.fonts.ready.then(function () { fontsReady = true; if (current === r) enter(r); }); return; }
     var tl = G.timeline({ defaults: { ease: M.out } });
     var lines = splitHeadings(view);
+    // Home is the first thing people see: its name arrives quicker than other pages' headings.
+    var quick = r.name === 'home';
     lines.forEach(function (chars, i) {
-      tl.from(chars, { yPercent: 115, duration: M.slow, stagger: .028 }, i * .12);
+      tl.from(chars, { yPercent: 115, duration: quick ? .7 : M.slow, stagger: quick ? .016 : .028 }, i * (quick ? .06 : .12));
     });
     var rise = $$('[data-rise]', view);
     if (rise.length) tl.from(rise, { y: 28, autoAlpha: 0, duration: M.long, stagger: .09, clearProps: 'transform' }, .35);
@@ -1583,10 +1757,11 @@
     // Entrance: the portrait appears bottom-up as halftone dots, then resolves into the photo (WebGL);
     // the fallback simply rises in.
     if (glp) {
-      tl.to(glp.state, { reveal: 1, duration: M.hero, ease: M.ui }, .1);
-      tl.to(glp.state, { halftone: 0, duration: M.slow, ease: M.move }, 1.4);
+      // quick entrance (about 1.3 s, was about 2.6 s)
+      tl.to(glp.state, { reveal: 1, duration: .8, ease: M.ui }, 0);
+      tl.to(glp.state, { halftone: 0, duration: .7, ease: M.move }, .55);
     }
-    else tl.from('#heroImg', { yPercent: 14, autoAlpha: 0, duration: M.hero, ease: M.out }, 0);
+    else tl.from('#heroImg', { yPercent: 8, autoAlpha: 0, duration: .8, ease: M.out }, 0);
 
     // Leaving the hero: the name drifts up, the copy lifts away.
     G.to('#heroName', { yPercent: -60, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
@@ -2491,25 +2666,6 @@
     G.ticker.lagSmoothing(0);
   }
 
-  /* ---------- intro (first visit per session) ---------- */
-  function intro(next) {
-    var el = document.getElementById('intro');
-    var seen = root.classList.contains('intro-seen');
-    if (seen || !motion) { el.classList.add('is-done'); next(); return; }
-    el.style.animation = 'none';
-    var frame = document.getElementById('introFrame'), label = document.getElementById('introRatio');
-    var s = frame.parentNode.offsetWidth;
-    var tl = G.timeline({ defaults: { ease: M.move } });
-    tl.from(frame, { scaleY: 0, transformOrigin: 'bottom', duration: M.long, ease: M.out })
-      .to(frame, { width: s * .8, height: s, duration: M.long }, '+=.25').add(function () { label.textContent = '4:5'; }, '<.4')
-      .to(frame, { width: s, height: s * .5625, duration: M.long }, '+=.2').add(function () { label.textContent = '16:9'; }, '<.4')
-      .to(label, { autoAlpha: 0, duration: M.fast }, '+=.15')
-      .to(frame, { width: window.innerWidth * 1.02, height: window.innerHeight * 1.02, duration: M.long }, '<')
-      .add(function () { el.style.background = 'transparent'; next(); })
-      .to(el, parse().name === 'home' ? { autoAlpha: 0, duration: M.short, ease: M.ui } : { clipPath: 'inset(0% 0% 100% 0%)', duration: M.long }, '+=.05')
-      .add(function () { el.classList.add('is-done'); try { sessionStorage.setItem('introSeen', '1'); } catch (e) {} });
-  }
-
   // Crossing the desktop breakpoint switches the morph on or off, so the home view is rebuilt.
   var mqDesk = window.matchMedia('(min-width: 901px)');
   var onMq = function () { if (current && current.name === 'home' && viewer.hidden) { var r = current; current = null; show(r); enter(r); } };
@@ -2522,5 +2678,6 @@
   initLenis();
   window.addEventListener('hashchange', onRoute);
   window.addEventListener('resize', function () { if (current && current.name === 'work') setFilterState(false); });
-  intro(function () { onRoute(); booted = true; });
+  // No loading screen: the first page is drawn at once (the owner asked for a direct, fast entry, 2026-12-10).
+  onRoute(); booted = true;
 })();

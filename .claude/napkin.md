@@ -24,3 +24,22 @@
 ## Do instead
 - Client logos always show their own artwork. In dark mode the logo surfaces (clients strip, MB group panel, company-page logo plate) keep the light stone background so the original colours read.
 - GIFs go with a client's social posts; logo animations get their own "Logo animation" category.
+
+## Mistakes
+- 2026-12-10: the first-visit loader (teal 9:16 → 4:5 → 16:9 frame) and the ~1.5 s page curtain felt slow: "عايز الدخول سلس أوي وسريع".
+
+## Do instead
+- No loading screen: the link opens straight on Home (portrait + name). Keep entrances short (Home portrait ~1.3 s, name ~0.9 s).
+- Page curtain stays quick (~0.7 s total: 0.32 s in, 0.38 s out). Don't lengthen page transitions without asking.
+
+## Mistakes
+- 2026-12-10: Back swipe on a client page skipped its tabs and left for Home; the company "Back" link always went Home. Owner: "رخمة قوي".
+- 2026-12-10: 16:9 previews on phones looked bad: Fresh cards 747px wide on a 375px screen, 16:9 cards shrunk to 161x90 in 2-column grids, YouTube title/share/pause marks over previews.
+
+## Do instead
+- Every tab that changes what a page shows is a history step (`#/client/<id>/<tab>`); in-page Back links use `goBack()` (history.back when there is a page before).
+- Test phones with the built-in browser's mobile preset (375x812, touch); no plugin needed. Never declare globals named `t`/`e` in test scripts: lenis.min.js uses a global `t` (clamp).
+- 16:9 on phones: never wider than the screen, full row in mixed grids, YouTube marks cropped (player 128px taller than the card), reveal after 3.2s on touch.
+
+## Do instead
+- Every approved change goes to the Supabase DB AND Vercel, never only one; report both (2026-12-10, owner: مهم جدًا).

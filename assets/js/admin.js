@@ -11,7 +11,7 @@
   var cfg = window.SUPABASE_CONFIG;
   var DEMO = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]demo\b/.test(location.search);
   var BUCKET = 'portfolio-media';
-  var SITE_ORIGIN = 'https://abdelmoneim-portfolio-theta.vercel.app/';
+  var SITE_ORIGIN = 'https://www.abdelmoneimdiab.com/';
   var sb = null, user = null;
   var data = { site: null, circle: [], projects: [], companies: [] };
   var draft = null, dirty = false, current = 'hero';

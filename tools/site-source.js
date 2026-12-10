@@ -10,7 +10,9 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const ORIGIN = 'https://abdelmoneim-portfolio-theta.vercel.app/';
+const ORIGIN = 'https://www.abdelmoneimdiab.com/';
+// Older origins the database may still hold (before the custom domain, 2026-12-10); stripped the same way.
+const LEGACY_ORIGINS = ['https://abdelmoneimdiab.com/', 'https://abdelmoneim-portfolio-theta.vercel.app/', 'https://abdelmoneim-portfolio-pink.vercel.app/'];
 
 // KEY=value lines from .env (local only, git-ignored); real environment variables win.
 function loadEnv(dir) {
@@ -22,7 +24,11 @@ function loadEnv(dir) {
   });
 }
 
-const rel = (u) => (typeof u === 'string' && u.startsWith(ORIGIN) ? u.slice(ORIGIN.length) : u);
+const rel = (u) => {
+  if (typeof u !== 'string') return u;
+  const o = [ORIGIN].concat(LEGACY_ORIGINS).find((x) => u.startsWith(x));
+  return o ? u.slice(o.length) : u;
+};
 
 async function rows(url, key, table) {
   const res = await fetch(url + '/rest/v1/' + table + '?select=id,payload', {

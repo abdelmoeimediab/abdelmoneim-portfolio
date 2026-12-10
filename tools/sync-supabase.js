@@ -17,7 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const ORIGIN = 'https://abdelmoneim-portfolio-theta.vercel.app/';
+const ORIGIN = 'https://www.abdelmoneimdiab.com/';
 const ctx = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../assets/js/content.js'), 'utf8'), ctx);
 const S = JSON.parse(JSON.stringify(ctx.window.SITE));
