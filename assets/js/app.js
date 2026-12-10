@@ -1672,7 +1672,8 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: form.name.value, email: form.email.value, phone: form.phone.value, service: form.service.value,
-          message: form.message.value, website: form.website.value, t: Date.now() - opened
+          message: form.message.value, website: form.website.value, t: Date.now() - opened,
+          locale: lang === 'ar' ? 'ar' : 'en'
         })
       }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) { return { status: r.status, d: d }; });
