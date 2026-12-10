@@ -1,8 +1,15 @@
 // Contact form endpoint (Vercel Function, Node runtime): POST /api/contact with JSON
 // { name, email, phone (optional), service, message, website (honeypot), t (ms the form was open) }.
-// Sends one email through Resend (https://api.resend.com/emails) to the owner, with Reply-To set to the visitor,
-// so replying from Gmail goes straight to them. RESEND_API_KEY is read here only and never reaches the browser.
+// { ..., locale ('en' | 'ar', the site language the form was sent in) }.
+// Sends the message through Resend (https://api.resend.com/emails) to the owner, with Reply-To set to the visitor,
+// so replying from Gmail goes straight to them. Only after that email is accepted, a confirmation (auto-reply) in the
+// visitor's language goes to the visitor, from and reply-to me@; if it fails the form still reports success.
+// RESEND_API_KEY is read here only and never reaches the browser.
 'use strict';
+
+const { buildAutoReply } = require('./_autoreply');
+const AUTO_FROM = 'Abdelmoneim Diab <me@abdelmoneimdiab.com>';
+const AUTO_REPLY_TO = 'me@abdelmoneimdiab.com';
 
 const TO = ['me@abdelmoneimdiab.com'];
 const FROM = 'Abdelmoneim Portfolio <noreply@abdelmoneimdiab.com>';
@@ -87,19 +94,33 @@ module.exports = async function handler(req, res) {
     'Name: ' + name + '\nEmail: ' + email + '\nPhone: ' + (phone || 'Not given') + '\nInquiry: ' + label + '\n\nMessage:\n' + message + '\n\n' +
     'Reply to this email to answer ' + name + ' directly.\n';
 
+  const send = (payload) => fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+
+  // 1. The owner's notification. If this fails, the visitor sees the error state and nothing else is sent.
   try {
-    const r = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: FROM, to: TO, reply_to: [email], subject, html, text })
-    });
+    const r = await send({ from: FROM, to: TO, reply_to: [email], subject, html, text });
     if (!r.ok) {
       console.error('contact: Resend answered HTTP ' + r.status + ' ' + (await r.text()).slice(0, 300));
       return res.status(502).json({ ok: false, error: 'send' });
     }
-    return res.status(200).json({ ok: true });
   } catch (e) {
     console.error('contact: request to Resend failed: ' + e.message);
     return res.status(502).json({ ok: false, error: 'send' });
   }
+
+  // 2. The visitor's confirmation. Never changes the answer: the message already reached the owner.
+  try {
+    const locale = body.locale === 'ar' ? 'ar' : 'en';
+    const auto = buildAutoReply(name, locale);
+    const r = await send({ from: AUTO_FROM, to: [email], reply_to: [AUTO_REPLY_TO], subject: auto.subject, html: auto.html, text: auto.text });
+    if (!r.ok) console.error('contact: auto-reply answered HTTP ' + r.status + ' ' + (await r.text()).slice(0, 300));
+  } catch (e) {
+    console.error('contact: auto-reply failed: ' + e.message);
+  }
+
+  return res.status(200).json({ ok: true });
 };
