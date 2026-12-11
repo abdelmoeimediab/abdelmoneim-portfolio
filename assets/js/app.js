@@ -28,7 +28,7 @@
     fast: .3, short: .5, base: .7, long: .9, slow: 1.2, hero: 1.8,
     out: 'expo.out',        // arriving
     move: 'expo.inOut',     // travelling across the screen (curtain, morphs)
-    exit: 'power2.in',      // leaving (shorter than the arrival)
+    exit: 'power2.out',     // leaving (shorter than the arrival; ease-out so it answers at once)
     ui: 'power3.out',       // small UI responses
     spring: 'elastic.out(1, .4)'
   };
@@ -2839,6 +2839,9 @@
   document.addEventListener('keydown', function (e) { if (menuOpen && e.key === 'Escape') closeMenu(); });
 
   /* ---------- footer ---------- */
+  // The name marquee can be paused (taste-skill marquee-row; WCAG 2.2.2). Labels live here, not in the DB ui strings.
+  var FOOT_T = { en: { pause: 'Pause motion', play: 'Play motion' }, ar: { pause: 'وقّف الحركة', play: 'شغّل الحركة' } };
+  var footPaused = false;
   function renderFooter() {
     var t = ui(), c = S.contact, p = S.person[lang];
     var run = '';
@@ -2858,7 +2861,16 @@
         '</div>' +
       '</div>' +
       '<div class="foot__marquee" aria-hidden="true"><div class="foot__track">' + run + '</div><div class="foot__track">' + run + '</div></div>' +
-      '<p class="foot__legal"><span>© 2026 ' + esc(p.name.join(' ')) + '</span><span>' + esc(t.rights) + '</span></p>';
+      '<p class="foot__legal"><span>© 2026 ' + esc(p.name.join(' ')) + '</span>' +
+        '<button type="button" class="foot__pause u" id="footPause" aria-pressed="' + footPaused + '">' + esc(FOOT_T[lang][footPaused ? 'play' : 'pause']) + '</button>' +
+        '<span>' + esc(t.rights) + '</span></p>';
+    $('#foot').classList.toggle('is-paused', footPaused);
+    $('#footPause').addEventListener('click', function () {
+      footPaused = !footPaused;
+      $('#foot').classList.toggle('is-paused', footPaused);
+      this.setAttribute('aria-pressed', footPaused);
+      this.textContent = FOOT_T[lang][footPaused ? 'play' : 'pause'];
+    });
   }
 
   function applyChrome() {
