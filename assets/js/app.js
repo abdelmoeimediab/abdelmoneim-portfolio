@@ -3113,14 +3113,14 @@
     var t = ui(), cvn = CV_NAV[lang === 'ar' ? 'ar' : 'en'], nav = $('#topnav'), ct = $('#topContact');
     if (!nav) return;
     nav.setAttribute('aria-label', lang === 'ar' ? 'التنقّل' : 'Primary');
-    nav.innerHTML = ['home', 'work', 'experience', 'cv'].map(function (r) {
+    nav.innerHTML = ['home', 'work', 'experience', 'rig', 'cv'].map(function (r) {
       return '<a class="topnav__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '">' + esc(r === 'cv' ? cvn.bar : t.nav[r]) + '</a>';
     }).join('');
     if (ct) ct.textContent = t.nav.contact;
     var dock = $('#dock');
     if (dock) {
       dock.setAttribute('aria-label', lang === 'ar' ? 'تنقّل سريع' : 'Quick');
-      dock.innerHTML = ['home', 'work', 'experience', 'cv', 'contact'].map(function (r) {
+      dock.innerHTML = ['home', 'work', 'experience', 'rig', 'cv', 'contact'].map(function (r) {
         return '<a class="dock__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" tabindex="-1">' + esc(r === 'cv' ? (lang === 'ar' ? 'السيرة' : 'CV') : t.nav[r]) + '</a>';
       }).join('');
     }

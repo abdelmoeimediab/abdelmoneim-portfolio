@@ -2147,3 +2147,7 @@ html[data-theme="dark"] .whero__line { text-shadow: 0 0 48px rgba(63, 217, 176, 
 .wcard__title { margin: 0; }
 .wcard__link { margin-top: 8px; min-height: 32px; }
 .work-body { padding-top: 0; }
+/* the rig in the mini bar: on narrow phones it gives way first, so the bar never crowds (it stays in the drawer) */
+@media (max-width: 420px) { .dock__link[data-route="rig"] { display: none; } }
+/* 992–1099px: five links + Contact do not fit beside the name; the Menu button stays there */
+@media (min-width: 992px) and (max-width: 1099px) { .topnav, .topnav__contact { display: none; } .menu-btn { display: inline-flex; } }
