@@ -673,7 +673,7 @@
     'kosharista': 'food', 'lafah-w-lazah': 'food', 'sky-hub': 'food', 'whwm': 'food',
     'an-marketing': 'media', 'triora': 'media', 'maghawry': 'media', 'glorivia': 'media', 'yora': 'media'
   };
-  var scInd = 'realestate', scQuery = '', scClient = '', scKind = 'video';
+  var scInd = 'realestate', scQuery = '', scClient = '', scKind = 'yt';
   // the MB companies count as one client
   function scGroupId(cid) {
     var g = (draft.site.groups || []).filter(function (x) { return x.members.indexOf(cid) !== -1; })[0];
@@ -740,6 +740,7 @@
     var q = scQuery.toLowerCase();
     var found = data.projects.filter(function (p) {
       if (scKind === 'video' && p.type !== 'video') return false;
+      if (scKind === 'yt' && !(p.youtube && p.type === 'video')) return false;
       if (scClient && scGroupId(p.client) !== scClient) return false;
       if (!q) return true;
       return (p.en.title + ' ' + p.ar.title + ' ' + coName(companyById(p.client))).toLowerCase().indexOf(q) !== -1;
@@ -761,14 +762,14 @@
           '<span class="pick__t">' + esc(p.ar.title) + '</span><span class="pick__c lat">' + esc(coName(companyById(p.client))) + '</span></button>';
       }).join('') + '</div>' +
       (found.length ? '' : '<p class="empty">مفيش نتايج.</p>');
-    return head('واجهة صفحة الأعمال', 'لكل مجال: العملاء اللي بيظهروا تحت التاب بتاعه، بالترتيب ده، وشغلانة واحدة لكل عميل (الفيديو أو الشغل اللي بيظهر في الكارت). لو اخترت شغلانة تانية لنفس العميل بتاخد مكان القديمة.' +
+    return head('واجهة صفحة الأعمال', 'لكل مجال: العملاء اللي بيظهروا تحت التاب بتاعه، بالترتيب ده، وشغلانة واحدة لكل عميل. الموقع بيعرض بس الفيديوهات اللي بتشتغل لوحدها (يوتيوب)؛ المجال اللي مفيهوش منها مش بيظهر، والصفحة بتقلب بين المجالات لوحدها. لو اخترت شغلانة تانية لنفس العميل بتاخد مكان القديمة.' +
         (saved ? '' : ' <b>لسه متحفظش:</b> اللي قدامك هو الترتيب الافتراضي اللي ظاهر في الموقع دلوقتي.')) +
       block('بار المجالات في الموقع', '<p class="sec__lead">رتّب التابات بالأسهم، وشيل العلامة من أي مجال عشان يتخبّى. أول مجال ظاهر هو اللي الصفحة بتفتح عليه. مجال من غير عملاء مش بيظهر حتى لو متعلّم.</p><div class="list">' + bar + '</div>') +
       block('المجال اللي بتختار شغله', tabs) +
       block('اللي ظاهر في «' + SC_NAMES[scInd] + '»', '<div class="list">' + items + '</div>', list.length + ' عميل') +
       block('ضيف أو غيّر شغلانة عميل', body);
   };
-  var FEAT_KINDS = { video: 'فيديوهات بس', all: 'كل الشغل' };
+  var FEAT_KINDS = { yt: 'بيشتغل لوحده (يوتيوب)', video: 'فيديوهات بس', all: 'كل الشغل' };
   RENDER.showcase.bind = function (pane) {
     bindList(pane, { showcase: scList, sctabs: scTabs });
     $$('[data-sctab]', pane).forEach(function (c) {

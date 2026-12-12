@@ -611,13 +611,11 @@
     var cards = $$('.fresh__card', view);
     if (!cards.length) return;
     var medias = cards.map(function (c) { return $('.fresh__media', c); });
-    G.set(medias, { clipPath: 'inset(100% 0% 0% 0%)' });
-    medias.forEach(function (m) { m.setAttribute('data-pending', ''); });
+    var texts = cards.map(function (c) { return [$('.fresh__meta', c), $('.fresh__name', c), $('.fresh__client', c)]; }).flat().filter(Boolean);
+    G.set(medias, wwFrom('media')); G.set(texts, wwFrom('parent'));
     var st = ST.create({ trigger: '#freshTrack', start: 'top 85%', once: true, onEnter: function () {
-      medias.forEach(function (m) { m.removeAttribute('data-pending'); });
-      G.to(medias, { clipPath: 'inset(0% 0% 0% 0%)', duration: M.slow, ease: M.out, stagger: .08, clearProps: 'clipPath' });
-      G.from(medias.map(function (m) { return m.querySelector('img'); }), { scale: 1.25, duration: M.hero, ease: M.out, stagger: .08, clearProps: 'transform' });
-      G.from(cards.map(function (c) { return [$('.fresh__meta', c), $('.fresh__name', c), $('.fresh__client', c)]; }).flat(), { y: 16, autoAlpha: 0, duration: M.base, ease: M.out, stagger: .03, delay: .3, clearProps: 'all' });
+      G.to(medias, wwTo('media'));
+      G.to(texts, wwTo('parent', { stagger: .028, delay: .2 }));
     } });
     cleanups.push(function () { st.kill(); });
   }
@@ -936,10 +934,10 @@
     });
     if (!motion) return;
     $$('[data-ir]', art).forEach(function (el) {
-      G.from(el, { y: 36, autoAlpha: 0, duration: M.slow, ease: M.out, clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+      wwIn(el, 'parent', el);
     });
     $$('[data-iclip]', art).forEach(function (el) {
-      G.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: M.slow, ease: M.move, clearProps: 'clipPath', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+      wwIn(el, 'media', el);
     });
     var chips = $('.idn-chips', art);
     if (chips) G.from($$('.idn-chip', chips), { flexGrow: 0.001, duration: 1.4, ease: M.move, stagger: .08, scrollTrigger: { trigger: chips, start: 'top 80%', once: true } });
@@ -1220,10 +1218,10 @@
      (see ../reference-analysis/wolfwhale-work.md): letters/words fade up from a small offset and un-blur.
      Which client sits in which industry is our reading of each client's own industry line; the owner checks it. */
   var IND = {
-    en: { hero: 'Work', heroLine: 'Every frame here had a job: move the audience, then move the numbers.', heroLine2: 'Made with care, for the brands that trusted it.',
+    en: { hero: 'Work', heroBig: 'Every frame had a job.', heroLine: 'Move the audience, then move the numbers.', heroLine2: 'Made with care, for the brands that trusted it.',
       client: 'Client', view: 'View Client Work', pieces: function (n) { return n + (n === 1 ? ' piece' : ' pieces'); }, play: 'Play',
       names: { realestate: 'Real Estate', corporate: 'Corporate & B2B', health: 'Healthcare & Medical', food: 'F&B & Hospitality', media: 'Commercials & Media' } },
-    ar: { hero: 'الأعمال', heroLine: 'كل كادر هنا كان ليه شغلانة: يحرّك الجمهور، وبعدها يحرّك الأرقام.', heroLine2: 'معمول بعناية، للبراندات اللي وثقت فيه.',
+    ar: { hero: 'الأعمال', heroBig: 'كل كادر كان ليه شغلانة.', heroLine: 'يحرّك الجمهور، وبعدها يحرّك الأرقام.', heroLine2: 'معمول بعناية، للبراندات اللي وثقت فيه.',
       client: 'العميل', view: 'شوف شغل العميل', pieces: function (n) { return n + ' شغلانة'; }, play: 'تشغيل',
       names: { realestate: 'العقارات', corporate: 'الشركات و B2B', health: 'الصحة والطب', food: 'المطاعم والضيافة', media: 'الإعلانات والميديا' } }
   };
@@ -1238,24 +1236,33 @@
   var indPick = null;
   function it() { return IND[lang] || IND.en; }
   // one card per client (the MB companies as one), with its lead piece: a dashboard pick first, then a wide video
+  // owner (2026-12-12): the showcase shows only pieces that play by themselves (YouTube previews), so every
+  // industry starts playing in front of the visitor; clients and industries without such a piece drop out.
+  function autoPlays(p) { return !!(p && p.youtube && p.type === 'video'); }
+  function leadOf(items, pick) {
+    var yt = items.filter(autoPlays);
+    if (autoPlays(pick)) return pick;
+    return yt.filter(function (p) { return (S.featured || []).indexOf(p.id) !== -1; })[0] ||
+      yt.filter(function (p) { return p.ratio === '16:9'; })[0] || yt[0] || null;
+  }
   function indClients(key) {
-    var picks = (S.showcase && S.showcase[key]) || [];
+    var picks = (S.showcase && S.showcase[key]) || [], out;
     if (picks.length) {
       var seen = {};
-      return picks.map(projectById).filter(Boolean).map(function (p) {
+      out = picks.map(projectById).filter(Boolean).map(function (p) {
         var x = workCompanies().filter(function (w) { return w.members.indexOf(p.client) !== -1; })[0];
         if (!x || seen[x.id]) return null;
         seen[x.id] = true;
-        return { x: x, items: S.projects.filter(function (q) { return x.members.indexOf(q.client) !== -1; }), lead: p };
-      }).filter(Boolean);
+        var items = S.projects.filter(function (q) { return x.members.indexOf(q.client) !== -1; });
+        return { x: x, items: items, lead: leadOf(items, p) };
+      });
+    } else {
+      out = workCompanies().filter(function (x) { return IND_OF[x.co.id] === key; }).map(function (x) {
+        var items = S.projects.filter(function (p) { return x.members.indexOf(p.client) !== -1; });
+        return { x: x, items: items, lead: leadOf(items, null) };
+      });
     }
-    return workCompanies().filter(function (x) { return IND_OF[x.co.id] === key; }).map(function (x) {
-      var items = S.projects.filter(function (p) { return x.members.indexOf(p.client) !== -1; });
-      var lead = items.filter(function (p) { return (S.featured || []).indexOf(p.id) !== -1; })[0] ||
-        items.filter(function (p) { return p.ratio === '16:9' && p.type === 'video'; })[0] ||
-        items.filter(function (p) { return p.type === 'video'; })[0] || items[0];
-      return { x: x, items: items, lead: lead };
-    }).filter(function (c) { return c.lead; });
+    return out.filter(function (c) { return c && c.lead; });
   }
   // tab order, visibility and names: the dashboard's site.showcaseTabs ([{ key, show, en, ar }]) when set
   function indTabs() {
@@ -1273,8 +1280,9 @@
     var w = it();
     return indClients(key).map(function (c, i) {
       var co = c.x.co, p = c.lead, isVideo = p.type === 'video' || p.type === 'carousel';
-      return '<article class="wcard" style="--i:' + i + '">' +
-          '<button type="button" class="wcard__media" data-project="' + esc(p.id) + '" aria-label="' + esc((isVideo ? w.play : '') + ' ' + p[lang].title) + '">' +
+      var ar = p.ratio === '9:16' ? '0.5625' : p.ratio === '4:5' ? '0.8' : p.ratio === '1:1' ? '1' : '1.7778';
+      return '<article class="wcard" style="--i:' + i + ';--ar:' + ar + '">' +
+          '<button type="button" class="wcard__media ' + rc(p.ratio) + '" data-project="' + esc(p.id) + '" aria-label="' + esc((isVideo ? w.play : '') + ' ' + p[lang].title) + '">' +
             '<img src="' + esc(posterFor(p)) + '" alt="" loading="lazy" decoding="async">' +
             (isVideo ? '<span class="wcard__play" aria-hidden="true"><i></i><b>' + esc(w.play) + '</b></span>' : '') +
           '</button>' +
@@ -1294,47 +1302,78 @@
     }).join('');
     return '<header class="whero">' +
         '<div class="whero__bg" aria-hidden="true"><span class="whero__beam"></span><span class="whero__beam whero__beam--b"></span><span class="whero__grain"></span></div>' +
-        '<h1 class="whero__title" data-ww="headline" aria-label="' + esc(w.hero) + '">' + esc(w.hero) + '</h1>' +
-        '<p class="whero__line" data-ww="copy">' + esc(w.heroLine) + '<br>' + esc(w.heroLine2) + '</p>' +
+        '<h1 class="whero__title" data-ww="label">' + esc(w.hero) + '</h1>' +
+        '<p class="whero__line" data-ww="headline" aria-label="' + esc(w.heroBig) + '">' + esc(w.heroBig) + '</p>' +
+        '<p class="whero__sub" data-ww="copy">' + esc(w.heroLine) + ' ' + esc(w.heroLine2) + '</p>' +
         '<div class="wpills" role="group" aria-label="' + esc(w.hero) + '" data-ww="parent">' + pills + '</div>' +
       '</header>' +
       '<div class="wcards" id="wcards" data-ww="media" aria-live="polite">' + indCardsHtml(indPick) + '</div>';
   }
   // wolfwhale filter change: cards fade out in .25s, then back in one after another (.5s, 50ms apart)
+  /* The showcase runs itself (owner, 2026-12-12): the current industry's pieces play, then after CYCLE ms on
+     screen it swipes to the next industry, round and round. It waits while the pointer is on the frames, while
+     the section is off screen or the tab hidden, and for a while after the visitor picks a tab. No cycling with
+     reduced motion. */
+  var CYCLE = 9000, CYCLE_AFTER_PICK = 15000;
   function bindIndustry() {
     var box = $('#wcards'); if (!box) return;
     var bindCards = function () {
       $$('.wcard__media[data-project]', box).forEach(function (b) {
         b.addEventListener('click', function () { openViewer(b.getAttribute('data-project'), b); });
       });
+      bindPreviews(box);
     };
     bindCards();
+    var swapping = false, rtl = root.dir === 'rtl';
+    var select = function (k, auto) {
+      if (k === indPick || swapping) return;
+      var keys = indKeys(), dir = keys.indexOf(k) > keys.indexOf(indPick) ? 1 : -1;
+      if (auto) dir = 1;
+      if (rtl) dir = -dir;
+      indPick = k;
+      $$('.wpill', view).forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-ind') === k)); });
+      var swap = function () {
+        releasePreviews(box);
+        box.innerHTML = indCardsHtml(k);
+        bindCards();
+        if (motion) G.fromTo($$('.wcard', box), { x: 60 * dir, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: .9, ease: 'power3.out', stagger: .08, clearProps: 'transform', onComplete: function () { swapping = false; } });
+        else swapping = false;
+        if (ST) ST.refresh();
+      };
+      if (!motion) { swap(); return; }
+      swapping = true;
+      G.to($$('.wcard', box), { x: -60 * dir, autoAlpha: 0, duration: .4, ease: 'power2.out', stagger: .04, onComplete: swap });
+    };
+    var hold = 0, inView = false, hover = false, elapsed = 0, last = Date.now();
     $$('.wpill', view).forEach(function (b) {
-      b.addEventListener('click', function () {
-        var k = b.getAttribute('data-ind');
-        if (k === indPick) return;
-        indPick = k;
-        $$('.wpill', view).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        var swap = function () {
-          box.innerHTML = indCardsHtml(k);
-          bindCards();
-          if (!reduce) {
-            box.classList.add('is-starting');
-            void box.offsetWidth;   // let the cards paint hidden, then let them fade in
-          }
-          box.classList.remove('is-out', 'is-starting');
-          if (ST) ST.refresh();
-        };
-        if (reduce) { swap(); return; }
-        box.classList.add('is-out');
-        setTimeout(swap, 250);
-      });
+      b.addEventListener('click', function () { hold = Date.now() + CYCLE_AFTER_PICK; elapsed = 0; select(b.getAttribute('data-ind'), false); });
     });
+    if (!motion) return;
+    box.addEventListener('pointerenter', function () { hover = true; });
+    box.addEventListener('pointerleave', function () { hover = false; });
+    box.addEventListener('focusin', function () { hover = true; });
+    box.addEventListener('focusout', function () { hover = false; });
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }, { threshold: .35 }) : null;
+    if (io) io.observe(box); else inView = true;
+    var iv = setInterval(function () {
+      var now = Date.now(), dt = now - last; last = now;
+      var keys = indKeys();
+      if (keys.length < 2 || !inView || hover || document.hidden || swapping || now < hold || !viewer.hidden) return;
+      elapsed += dt;
+      if (elapsed < CYCLE) return;
+      elapsed = 0;
+      select(keys[(keys.indexOf(indPick) + 1) % keys.length], true);
+    }, 250);
+    cleanups.push(function () { clearInterval(iv); if (io) io.disconnect(); });
   }
   // the wolfwhale entrance, value for value (their page timeline, defaults power3.out)
   function wwEnter(tl) {
     var h = $('[data-ww="headline"]', view), copy = $('[data-ww="copy"]', view),
-      pills = $('[data-ww="parent"]', view), media = $('[data-ww="media"]', view);
+      pills = $('[data-ww="parent"]', view), media = $('[data-ww="media"]', view), label = $('[data-ww="label"]', view);
+    if (label) {
+      G.set(label, { autoAlpha: 0, y: '0.4em', filter: 'blur(0.18em)' });
+      tl.to(label, { autoAlpha: 1, y: '0em', filter: 'blur(0em)', duration: 1.35, ease: 'power3.out', clearProps: 'filter' }, 0.16);
+    }
     if (h) {
       // English by letter; Arabic by word (letters would break Arabic joining)
       var hs = Split ? new Split(h, { type: lang === 'ar' ? 'words' : 'chars, words', charsClass: 'ww-char', wordsClass: 'ww-word' }) : null;
@@ -1509,6 +1548,8 @@
       '</button>';
   }
 
+  // Experience header (owner, 2026-12-12): only the first phrase is big
+  var EXP_T = { en: { big: 'Where I’ve worked', sub: 'and what I was responsible for in each place.' }, ar: { big: 'الأماكن اللي اشتغلت فيها', sub: 'وكنت مسؤول عن إيه في كل مكان.' } };
   function experienceView() {
     var t = ui(), p = S.person[lang];
     var jobs = S.experience.map(function (j) {
@@ -1529,9 +1570,13 @@
         '</article>';
     }).join('');
     return '' +
+      '<section class="work experience-top"><header class="whero">' +
+        '<div class="whero__bg" aria-hidden="true"><span class="whero__beam"></span><span class="whero__beam whero__beam--b"></span><span class="whero__grain"></span></div>' +
+        '<h1 class="whero__title" data-ww="label">' + esc(t.experienceTitle) + '</h1>' +
+        '<p class="whero__line" data-ww="headline" aria-label="' + esc(EXP_T[lang].big) + '">' + esc(EXP_T[lang].big) + '</p>' +
+        '<p class="whero__sub" data-ww="copy">' + esc(EXP_T[lang].sub) + '</p>' +
+      '</header></section>' +
       '<section class="page experience">' +
-        '<h1 class="page-title"><span class="line-mask"><span data-split>' + esc(t.experienceTitle) + '</span></span></h1>' +
-        '<p class="page-intro" data-rise>' + esc(t.experienceIntro) + '</p>' +
         '<div class="timeline"><span class="timeline__rail" aria-hidden="true"><span class="timeline__fill"></span></span>' + jobs + '</div>' +
         '<div class="edu"><h2>' + esc(t.education) + '</h2><div class="edu__list">' +
           (p.education || []).map(function (e) {
@@ -1733,9 +1778,9 @@
         '<div class="chat__direct" data-rise>' +
           '<div class="chat__directHead"><h2>' + esc(k.direct) + '</h2><p>' + esc(k.directLine) + '</p></div>' +
           '<div class="chat__ways">' +
-            '<a class="chat__way" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><span>' + esc(t.whatsappLabel) + '</span><bdi dir="ltr">' + esc(c.whatsappNumber) + '</bdi></a>' +
-            '<a class="chat__way" href="' + esc(c.tel) + '"><span>' + esc(t.phone) + '</span><bdi dir="ltr">' + esc(c.phone) + '</bdi></a>' +
-            '<a class="chat__way" href="mailto:' + esc(c.email) + '"><span>' + esc(t.email) + '</span><bdi dir="ltr">' + esc(c.email).replace('@', '<wbr>@') + '</bdi></a>' +
+            '<a class="chat__way" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><span>' + esc(t.whatsappLabel) + '</span><bdi dir="ltr" data-fit>' + esc(c.whatsappNumber) + '</bdi></a>' +
+            '<a class="chat__way" href="' + esc(c.tel) + '"><span>' + esc(t.phone) + '</span><bdi dir="ltr" data-fit>' + esc(c.phone) + '</bdi></a>' +
+            '<a class="chat__way" href="mailto:' + esc(c.email) + '"><span>' + esc(t.email) + '</span><bdi dir="ltr" data-fit>' + esc(c.email) + '</bdi></a>' +
           '</div>' +
           '<p class="chat__socials">' + socials + '</p>' +
         '</div>' +
@@ -2032,6 +2077,7 @@
 
   /* ---------- binding ---------- */
   function bindView() {
+    fitAll(view); if (document.fonts) document.fonts.ready.then(function () { fitAll(); });
     if (current.name === 'work') { bindWork(); if (motion) workMotion(); updateWork(false); }
     if (current.name === 'experience') bindJobs();
     if (current.name === 'contact') { bindContactForm(); bindChat(); }
@@ -2161,7 +2207,7 @@
     }
     $$('[data-project]', ctx || view).forEach(function (card) {
       var p = projectById(card.getAttribute('data-project'));
-      var media = card.querySelector('.item__media, .fresh__media');
+      var media = card.classList.contains('wcard__media') ? card : card.querySelector('.item__media, .fresh__media');
       if (!p || !p.youtube || !media || media.hasAttribute('data-yt')) return;
       media.setAttribute('data-yt', p.youtube);
       loadYT().catch(function () {});
@@ -2196,9 +2242,7 @@
   function preBuild(el) {
     var parts = $('.wpre__parts', el);
     // which mark is which (brand names, the same in both languages) and the other AI tools from the Toolkit list
-    var gpu = ((S.rig || []).filter(function (x) { return x.part === 'gpu'; })[0] || {}).en;
-    var gpuName = gpu && gpu.v ? gpu.v.replace(/^NVIDIA\s+GeForce\s+/i, '') : '';
-    var labs = [['Claude', 'Anthropic'], ['Antigravity', 'Google'], [lang === 'ar' ? 'جهاز الذكاء الاصطناعي' : 'Local AI workstation', gpuName]];
+    var labs = [['Claude', 'Anthropic'], ['Antigravity', 'Google'], [lang === 'ar' ? 'جهاز الذكاء الاصطناعي' : 'Local AI workstation', '']];
     $('.wpre__labels', el).innerHTML = labs.map(function (l, i) {
       return '<span class="wpre__lab" style="--x:' + [20, 50, 80][i] + '%"><b>' + esc(l[0]) + '</b>' + (l[1] ? '<i>' + esc(l[1]) + '</i>' : '') + '</span>';
     }).join('');
@@ -2304,6 +2348,53 @@
     preOn = false; busy = false;
   }
 
+  /* ---------- site-wide motion (owner, 2026-12-12: "the whole site takes the Work motion") ----------
+     wolfwhale.com/work values: everything fades up a fraction of an em and un-blurs, power3.out, long and soft.
+     label: small names; headline: big type by letter (Arabic by word); copy: paragraphs by word;
+     parent: blocks one after another; media: images and videos rise and settle. Scroll reveals start at
+     'top 85%' and run once. See ../reference-analysis/wolfwhale-work.md. */
+  var WW = {
+    label: { y: '0.4em', blur: '0.18em', d: 1.35, st: .07 },
+    headline: { y: '0.3em', blur: '0.2em', d: 1.45, st: .022 },
+    copy: { y: '0.7em', blur: '0.2em', d: 1.45, st: .028 },
+    parent: { y: '0.75em', blur: '0.2em', d: 1.45, st: .11 },
+    media: { y: '1.05em', scale: .985, d: 2.05, st: .12 }
+  };
+  function wwFrom(kind) {
+    var k = WW[kind], f = { autoAlpha: 0, y: k.y };
+    if (k.blur) f.filter = 'blur(' + k.blur + ')';
+    if (k.scale) f.scale = k.scale;
+    return f;
+  }
+  function wwTo(kind, extra) {
+    var k = WW[kind], t = { autoAlpha: 1, y: '0em', duration: k.d, ease: 'power3.out', stagger: k.st, clearProps: 'transform,filter' };
+    if (k.blur) t.filter = 'blur(0em)';
+    if (k.scale) t.scale = 1;
+    return Object.assign(t, extra || {});
+  }
+  // on a timeline at a position, or on scroll (trigger element, once)
+  function wwIn(targets, kind, at, tl) {
+    if (!targets || (targets.length === 0)) return null;
+    if (tl) return tl.fromTo(targets, wwFrom(kind), wwTo(kind), at);
+    return G.fromTo(targets, wwFrom(kind), wwTo(kind, { scrollTrigger: { trigger: at, start: 'top 85%', once: true } }));
+  }
+
+  /* ---------- one line, never split (owner, 2026-12-12) ----------
+     [data-fit]: emails, numbers and single long words keep one line; on a narrow screen their size steps down
+     until they fit the space they have (never below 11px). Runs after each page render and on resize. */
+  function fitAll(ctx) {
+    $$('[data-fit]', ctx || document).forEach(function (el) {
+      el.style.fontSize = '';
+      var box = el.parentElement, avail = box.clientWidth - (parseFloat(getComputedStyle(box).paddingLeft) || 0) - (parseFloat(getComputedStyle(box).paddingRight) || 0);
+      var need = el.scrollWidth;
+      if (!avail || need <= avail) return;
+      var size = parseFloat(getComputedStyle(el).fontSize);
+      el.style.fontSize = Math.max(11, Math.floor(size * avail / need * 0.98 * 10) / 10) + 'px';
+    });
+  }
+  var fitT = 0;
+  window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(function () { fitAll(); }, 120); });
+
   /* ---------- entrance animations ---------- */
   function splitHeadings(ctx) {
     var targets = [];
@@ -2325,14 +2416,11 @@
     var tl = G.timeline({ defaults: { ease: M.out } });
     var lines = splitHeadings(view);
     // Home is the first thing people see: its name arrives quicker than other pages' headings.
-    var quick = r.name === 'home';
-    lines.forEach(function (chars, i) {
-      tl.from(chars, { yPercent: 115, duration: quick ? .7 : M.slow, stagger: quick ? .016 : .028 }, i * (quick ? .06 : .12));
-    });
+    lines.forEach(function (chars, i) { wwIn(chars, 'headline', .24 + i * .12, tl); });
     var rise = $$('[data-rise]', view);
-    if (rise.length) tl.from(rise, { y: 28, autoAlpha: 0, duration: M.long, stagger: .09, clearProps: 'transform' }, .35);
+    if (rise.length) wwIn(rise, 'parent', .32, tl);
 
-    if (r.name === 'work' || r.name === 'contact') wwEnter(tl);
+    if (r.name === 'work' || r.name === 'contact' || r.name === 'experience') wwEnter(tl);
     if (r.name === 'home') homeMotion(tl);
     if (r.name === 'experience') experienceMotion();
     linesMotion(tl);
@@ -2407,9 +2495,7 @@
     G.to('.hero__copy', { y: -80, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: '50% top', scrub: true } });
 
     // About: paragraphs and numbers arrive as they enter.
-    $$('[data-reveal]', view).forEach(function (el) {
-      G.from(el, { y: 44, autoAlpha: 0, duration: M.slow, ease: M.out, clearProps: 'all', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
-    });
+    $$('[data-reveal]', view).forEach(function (el) { wwIn(el, 'parent', el); });
     // The lead sentence fills with colour as it scrolls through: grey, then teal at the leading edge, then ink.
     var lead = $('[data-fill]', view);
     // Arabic is never split (splitting breaks letter joins and the order of the English words inside <bdi>),
@@ -2699,11 +2785,11 @@
   function linesMotion(tl) {
     $$('[data-lines]', view).forEach(function (title, i) {
       if (lang === 'en' && Split) {
-        var s = new Split(title, { type: 'lines', mask: 'lines' });
+        var s = new Split(title, { type: 'lines' });
         cleanups.push(function () { s.revert(); });
-        tl.from(s.lines, { yPercent: 110, duration: M.slow, stagger: .1 }, .15 + i * .1);
+        wwIn(s.lines, 'copy', .24 + i * .1, tl);
       } else {
-        tl.from(title, { y: 40, autoAlpha: 0, duration: M.slow }, .15 + i * .1);
+        wwIn(title, 'headline', .24 + i * .1, tl);
       }
     });
   }
@@ -2712,20 +2798,14 @@
     if (!motion) return;
     var medias = $$('.item__media', box);
     if (!medias.length) return;
-    G.set(medias, { clipPath: 'inset(100% 0% 0% 0%)' });
-    medias.forEach(function (m) { m.setAttribute('data-pending', ''); });
+    G.set(medias, wwFrom('media'));
     var made = ST.batch(medias, {
       id: 'work', start: 'top 92%', once: true,
-      onEnter: function (batch) {
-        batch.forEach(function (m) { m.removeAttribute('data-pending'); });
-        G.to(batch, { clipPath: 'inset(0% 0% 0% 0%)', duration: M.slow, ease: M.out, stagger: .07, clearProps: 'clipPath' });
-        G.from(batch.map(function (m) { return m.querySelector('img'); }).filter(Boolean), { scale: 1.25, duration: M.slow, ease: M.out, stagger: .07, clearProps: 'transform' });
-      }
+      onEnter: function (batch) { G.to(batch, wwTo('media', { stagger: .07 })); }
     });
     Array.prototype.push.apply(workTriggers, made);
     $$('.cat__head', box).forEach(function (h) {
-      var tw = G.from(h.children, { y: 24, autoAlpha: 0, duration: M.long, ease: M.out, stagger: .08, clearProps: 'all',
-        scrollTrigger: { trigger: h, start: 'top 85%', once: true } });
+      var tw = wwIn(h.children, 'parent', h);
       if (tw.scrollTrigger) workTriggers.push(tw.scrollTrigger);
     });
   }
@@ -2794,14 +2874,12 @@
     if (fill) {
       G.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.timeline', start: 'top 75%', end: 'bottom 60%', scrub: .6 } });
     }
-    $$('.job', view).forEach(function (j) {
-      G.from(j.children, { y: 36, autoAlpha: 0, duration: M.long, ease: M.out, stagger: .08, clearProps: 'all',
-        scrollTrigger: { trigger: j, start: 'top 88%', once: true } });
-    });
-    G.from('.edu', { y: 30, autoAlpha: 0, duration: M.long, ease: M.out, clearProps: 'all', scrollTrigger: { trigger: '.edu', start: 'top 92%', once: true } });
+    $$('.job', view).forEach(function (j) { wwIn(j.children, 'parent', j); });
+    if ($('.edu', view)) wwIn($('.edu', view), 'parent', $('.edu', view));
     if ($('.certs', view)) {
-      G.from('.certs__head > *', { y: 24, autoAlpha: 0, duration: M.long, ease: M.out, stagger: .08, clearProps: 'all', scrollTrigger: { trigger: '.certs', start: 'top 88%', once: true } });
-      G.from('.certs .cert', { x: (root.dir === 'rtl' ? -1 : 1) * 90, autoAlpha: 0, duration: M.slow, ease: M.out, stagger: .05, clearProps: 'all', scrollTrigger: { trigger: '.certs__track', start: 'top 90%', once: true } });
+      wwIn($$('.certs__head > *', view), 'parent', $('.certs', view));
+      var cs = $$('.certs .cert', view);
+      if (cs.length) G.fromTo(cs, wwFrom('media'), wwTo('media', { stagger: .06, scrollTrigger: { trigger: $('.certs__track', view), start: 'top 85%', once: true } }));
     }
   }
 
@@ -3137,23 +3215,18 @@
     for (var i = 0; i < 4; i++) run += '<span class="foot__name">' + sig(t.footName) + '</span>' + STAR;
     $('#foot').innerHTML =
       '<div class="foot__top"><span>' + esc(p.name.join(' ')) + '</span>' + STAR + '<span>' + esc(t.edition) + '</span></div>' +
-      '<div class="foot__grid">' +
-        '<div class="foot__col">' +
-          '<p class="foot__k">' + esc(t.phone) + '</p><a class="u" href="' + esc(c.tel) + '"><bdi dir="ltr">' + esc(c.phone) + '</bdi></a>' +
-          '<p class="foot__k">' + esc(t.whatsappLabel) + '</p><a class="u" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><bdi dir="ltr">' + esc(c.whatsappNumber) + '</bdi></a>' +
-          '<p class="foot__k">' + esc(t.email) + '</p><a class="u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a>' +
-        '</div>' +
-        '<div class="foot__col foot__col--end">' +
-          '<p class="foot__k">' + esc(t.elsewhere) + '</p>' +
-          c.socials.map(function (s) { return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>'; }).join('') +
-          cvLink('u') +
-        '</div>' +
-      '</div>' +
+      // owner (2026-12-12): one small row across the site's width: the email and the accounts, no phone numbers
+      '<nav class="foot__links" aria-label="' + esc(t.elsewhere) + '">' +
+        '<a class="u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a>' +
+        c.socials.map(function (s) { return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>'; }).join('') +
+        cvLink('u') +
+      '</nav>' +
       '<div class="foot__marquee" aria-hidden="true"><div class="foot__track">' + run + '</div><div class="foot__track">' + run + '</div></div>' +
       '<p class="foot__legal"><span>© 2026 ' + esc(p.name.join(' ')) + '</span>' +
         '<button type="button" class="foot__pause u" id="footPause" aria-pressed="' + footPaused + '">' + esc(FOOT_T[lang][footPaused ? 'play' : 'pause']) + '</button>' +
         '<span>' + esc(t.rights) + '</span></p>';
     $('#foot').classList.toggle('is-paused', footPaused);
+    fitAll($('#foot'));
     $('#footPause').addEventListener('click', function () {
       footPaused = !footPaused;
       $('#foot').classList.toggle('is-paused', footPaused);

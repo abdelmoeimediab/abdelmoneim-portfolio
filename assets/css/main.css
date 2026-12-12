@@ -2082,3 +2082,68 @@ html[dir="rtl"] .lrows.is-paused .lrows__pause i { border-left: 0; border-right:
 }
 .chat .cform__title { font: 500 clamp(26px, 2.4vw, 38px)/1.1 'Schibsted Grotesk', sans-serif; letter-spacing: -.02em; }
 html[lang="ar"] .chat .cform__title { font-family: 'Alexandria', sans-serif; letter-spacing: 0; line-height: 1.4; }
+
+/* ---------- Round 5 (owner, 2026-12-12) ---------- */
+/* nothing splits in two: emails, numbers and words keep together; [data-fit] shrinks instead (fitAll) */
+[data-fit] { display: inline-block; max-width: 100%; white-space: nowrap; overflow-wrap: normal; }
+.chat__way bdi, .contact-big { overflow-wrap: normal; }
+a[href^="mailto:"] bdi, a[href^="tel:"] bdi, a[href*="wa.me"] bdi { white-space: nowrap; }
+
+/* Work / Experience header: the page name is small, the line under it is the big headline */
+.whero__title { font: 600 clamp(13px, 1vw, 16px)/1.2 'Schibsted Grotesk', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); text-shadow: none; }
+html[lang="ar"] .whero__title { font: 600 clamp(14px, 1.1vw, 17px)/1.4 'Alexandria', sans-serif; letter-spacing: 0; }
+html[data-theme="dark"] .whero__title { text-shadow: none; }
+.whero__line { max-width: 20ch; margin: clamp(14px, 2.4vh, 24px) auto 0; font: 500 clamp(32px, 5.4vw, 92px)/1.04 'Schibsted Grotesk', sans-serif; letter-spacing: -.035em; color: var(--ink); text-wrap: balance; }
+html[lang="ar"] .whero__line { font-family: 'Alexandria', sans-serif; font-weight: 700; letter-spacing: 0; line-height: 1.3; max-width: 22ch; }
+html[data-theme="dark"] .whero__line { text-shadow: 0 0 48px rgba(63, 217, 176, .14); }
+@media (min-width: 1600px) { .whero__line { font-size: calc(5.4 * var(--u)); } }
+
+/* Experience: the same header, the page in a centred column */
+.experience-top .whero { padding-bottom: clamp(8px, 2vh, 24px); }
+.experience { max-width: 1180px; margin-inline: auto; }
+.experience .timeline { margin-top: clamp(32px, 6vh, 72px); }
+
+/* Work type tabs and company logos: wrap in centred rows on small screens (they used to scroll and lose the start) */
+@media (max-width: 1100px) {
+  .work-body .filters, .work-body .wcos { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; white-space: normal; justify-content: center; }
+  .work-body .filters button { white-space: nowrap; }
+}
+
+/* a closed fit list takes no room and its hidden lines cannot overlap what follows */
+.fit__in { min-height: 0; }
+.fit:not(.is-open) .fit__in { visibility: hidden; transition: visibility 0s linear .5s; }
+.fit.is-open .fit__in { visibility: visible; }
+
+/* footer: email + accounts in one small row across the site's width */
+.foot__links { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px clamp(14px, 2vw, 28px);
+  margin: clamp(32px, 6vh, 64px) 0 clamp(20px, 3vh, 32px); font-size: clamp(12px, 1vw, 14px); font-weight: 500; }
+.foot__links a { white-space: nowrap; }
+@media (max-width: 640px) { .foot__links { justify-content: center; gap: 8px 18px; } }
+/* site-wide motion (2026-12-12): headings fade up and un-blur, so their wrappers no longer clip them */
+.line-mask, .work-giant__in { overflow: visible; }
+
+/* ---------- Work showcase as a self-running screening room (owner, 2026-12-12) ----------
+   Frames keep the piece's own shape (vertical Shorts stay vertical) at one shared height, centred in a row;
+   the YouTube preview plays inside and the play mark steps aside once it is running. */
+.wcards { --h: clamp(320px, 56svh, 600px); display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: clamp(28px, 4vh, 48px) clamp(18px, 2vw, 32px); }
+@media (min-width: 1100px) { .wcards { max-width: min(92vw, 1600px); } }
+.wcard { flex: none; width: min(100%, calc(var(--h) * var(--ar, 1.7778))); opacity: 1; transition: none; }
+.wcard__media { aspect-ratio: var(--ar, 1.7778); }
+.wcard__media .yt-preview { border-radius: inherit; }
+.wcard__play { transition: opacity .4s ease; }
+.wcard__media.is-previewing .wcard__play { opacity: 0; }
+.wcard__media.is-previewing::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+@media (max-width: 760px) { .wcards { --h: clamp(300px, 62svh, 560px); } }
+/* only the first phrase is big; the rest is a normal line under it (owner, 2026-12-12) */
+.whero__line { max-width: 16ch; font-size: clamp(40px, 6.6vw, 112px); }
+@media (min-width: 1600px) { .whero__line { font-size: calc(6.6 * var(--u)); } }
+.whero__sub { max-width: 40ch; margin: clamp(16px, 2.6vh, 26px) auto 0; font-size: clamp(17px, 1.45vw, 23px); line-height: 1.45; color: color-mix(in srgb, var(--ink) 30%, var(--ink-2)); text-wrap: balance; }
+@media (min-width: 1600px) { .whero__sub { font-size: calc(1.4 * var(--u)); } }
+/* Work showcase spacing (owner, 2026-12-12): the link under each frame stays with its frame, with clear room
+   before the next section; name, title and link sit on an even rhythm */
+.wcards { margin-bottom: clamp(88px, 15vh, 180px); }
+.wcard__body { padding: 18px 2px 0; display: grid; justify-items: start; gap: 6px; }
+.wcard__client { margin: 0; }
+.wcard__title { margin: 0; }
+.wcard__link { margin-top: 8px; min-height: 32px; }
+.work-body { padding-top: 0; }
