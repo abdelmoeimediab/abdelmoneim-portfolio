@@ -223,3 +223,6 @@ html[data-theme="dark"] .btn--teal:hover:not(:disabled) { color: #0C1210; }
 @media (prefers-reduced-motion: reduce) { .an-live__dot.is-on { animation: none; } }
 .an-bar-row .tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .an-bar-row .tabs button { white-space: nowrap; }
+
+/* industry bar rows that are hidden on the site */
+.card.is-off { opacity: .55; }

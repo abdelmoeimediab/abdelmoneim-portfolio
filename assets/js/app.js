@@ -124,6 +124,8 @@
     // leaving a company page for Home (Back link or swipe): land on the clients list, where it was opened from
     if (current && current.name === 'client' && r.name === 'home') returnTo = 'clients';
     if (!busy && current && r.name === 'work' && current.name === 'work') { current = r; updateWork(true); return; }
+    if (preOn) preCancel();
+    if (motion && r.name === 'work' && !(current && current.name === 'work')) { pendingMorph = cleanMorph(); if (busy) stopNav(); workPreload(r); return; }
     if (!current || !motion) { pendingMorph = cleanMorph(); show(r); enter(r); return; }
     if (r.name === 'client' && pendingMorph && !busy) { morphToCompany(r); return; }
     pendingMorph = cleanMorph();
@@ -609,13 +611,11 @@
     var cards = $$('.fresh__card', view);
     if (!cards.length) return;
     var medias = cards.map(function (c) { return $('.fresh__media', c); });
-    G.set(medias, { clipPath: 'inset(100% 0% 0% 0%)' });
-    medias.forEach(function (m) { m.setAttribute('data-pending', ''); });
+    var texts = cards.map(function (c) { return [$('.fresh__meta', c), $('.fresh__name', c), $('.fresh__client', c)]; }).flat().filter(Boolean);
+    G.set(medias, wwFrom('media')); G.set(texts, wwFrom('parent'));
     var st = ST.create({ trigger: '#freshTrack', start: 'top 85%', once: true, onEnter: function () {
-      medias.forEach(function (m) { m.removeAttribute('data-pending'); });
-      G.to(medias, { clipPath: 'inset(0% 0% 0% 0%)', duration: M.slow, ease: M.out, stagger: .08, clearProps: 'clipPath' });
-      G.from(medias.map(function (m) { return m.querySelector('img'); }), { scale: 1.25, duration: M.hero, ease: M.out, stagger: .08, clearProps: 'transform' });
-      G.from(cards.map(function (c) { return [$('.fresh__meta', c), $('.fresh__name', c), $('.fresh__client', c)]; }).flat(), { y: 16, autoAlpha: 0, duration: M.base, ease: M.out, stagger: .03, delay: .3, clearProps: 'all' });
+      G.to(medias, wwTo('media'));
+      G.to(texts, wwTo('parent', { stagger: .028, delay: .2 }));
     } });
     cleanups.push(function () { st.kill(); });
   }
@@ -934,10 +934,10 @@
     });
     if (!motion) return;
     $$('[data-ir]', art).forEach(function (el) {
-      G.from(el, { y: 36, autoAlpha: 0, duration: M.slow, ease: M.out, clearProps: 'transform,opacity,visibility', scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+      wwIn(el, 'parent', el);
     });
     $$('[data-iclip]', art).forEach(function (el) {
-      G.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: M.slow, ease: M.move, clearProps: 'clipPath', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
+      wwIn(el, 'media', el);
     });
     var chips = $('.idn-chips', art);
     if (chips) G.from($$('.idn-chip', chips), { flexGrow: 0.001, duration: 1.4, ease: M.move, stagger: .08, scrollTrigger: { trigger: chips, start: 'top 80%', once: true } });
@@ -1149,13 +1149,13 @@
     navTl._morph = true;
   }
 
-  /* ---------- work page (owner, 2026-12-11): an orbit of selected pieces, then the work by type or by company ----------
+  /* ---------- work page: industry showcase on top (2026-12-12), then the work by type or by company ----------
      No "All" dump: the visitor picks a type (Social Media Design, Reels, Shorts, Videos, plus Brand Identity / Print
      while those hold work) and can narrow it to one company. Labels live here, not in the database ui strings. */
   var WORK_T = {
     en: {
-      byType: 'Browse by type', byCompany: 'Or by company', allCo: 'All companies', openCo: 'Open the company page',
-      prev: 'Previous piece', next: 'Next piece', drag: 'Drag, or use the arrows', none: 'No pieces of this type for this company yet.',
+      byType: 'Browse by type', byCompany: 'Or by company', allTitle: 'Every piece, by type', allLine: 'Pick a format, then narrow it to one brand.', allCo: 'All companies', openCo: 'Open the company page',
+      none: 'No pieces of this type for this company yet.',
       tabs: {
         social: ['Social Media Design', 'Campaign posts, carousels and motion posts built for the feed.'],
         reels: ['Reels', 'Vertical edits and motion graphics for Instagram and Facebook Reels.'],
@@ -1166,8 +1166,8 @@
       }
     },
     ar: {
-      byType: 'اتفرّج حسب النوع', byCompany: 'أو حسب الشركة', allCo: 'كل الشركات', openCo: 'افتح صفحة الشركة',
-      prev: 'الشغل اللي قبله', next: 'الشغل اللي بعده', drag: 'اسحب، أو استخدم الأسهم', none: 'لسه مفيش شغل من النوع ده للشركة دي.',
+      byType: 'اتفرّج حسب النوع', byCompany: 'أو حسب الشركة', allTitle: 'كل الشغل، حسب النوع', allLine: 'اختار الشكل، وبعدها ضيّقه على براند واحد.', allCo: 'كل الشركات', openCo: 'افتح صفحة الشركة',
+      none: 'لسه مفيش شغل من النوع ده للشركة دي.',
       tabs: {
         social: ['تصميم السوشيال ميديا', 'بوستات حملات وكاروسيل وبوستات متحركة معمولة للفيد.'],
         reels: ['ريلز', 'مونتاج طولي وموشن جرافيك لريلز إنستجرام وفيسبوك.'],
@@ -1178,7 +1178,8 @@
       }
     }
   };
-  var WORK_TABS = ['social', 'reels', 'shorts', 'videos', 'identity', 'print'];
+  // Shorts first: the Work page opens on them, so a video is already playing (owner, 2026-12-12)
+  var WORK_TABS = ['shorts', 'reels', 'social', 'videos', 'identity', 'print'];
   // old #/work/<category> links still land on the right type
   var CAT_TO_TAB = { social: 'social', reels: 'reels', cinematics: 'videos', motion: 'videos', ai: 'videos', identity: 'identity', print: 'print' };
   function wt() { return WORK_T[lang] || WORK_T.en; }
@@ -1211,17 +1212,195 @@
   }
   function workTabs(coId) { return WORK_TABS.filter(function (k) { return workItems(k, null).length; }); }
 
+  /* ---------- work header + clients by industry (owner mockup, 2026-12-12) ----------
+     The owner's Photoshop mockup: WORK, one line under it, five industry pills, then one card per client
+     (lead piece, client, what was done, link to the client page). Motion copies wolfwhale.com/work exactly
+     (see ../reference-analysis/wolfwhale-work.md): letters/words fade up from a small offset and un-blur.
+     Which client sits in which industry is our reading of each client's own industry line; the owner checks it. */
+  var IND = {
+    en: { hero: 'Work', heroBig: 'Every frame had a job.', heroLine: 'Move the audience, then move the numbers.', heroLine2: 'Made with care, for the brands that trusted it.',
+      client: 'Client', view: 'View Client Work', pieces: function (n) { return n + (n === 1 ? ' piece' : ' pieces'); }, play: 'Play',
+      names: { realestate: 'Real Estate', corporate: 'Corporate & B2B', health: 'Healthcare & Medical', food: 'F&B & Hospitality', media: 'Commercials & Media' } },
+    ar: { hero: 'الأعمال', heroBig: 'كل كادر كان ليه شغلانة.', heroLine: 'يحرّك الجمهور، وبعدها يحرّك الأرقام.', heroLine2: 'معمول بعناية، للبراندات اللي وثقت فيه.',
+      client: 'العميل', view: 'شوف شغل العميل', pieces: function (n) { return n + ' شغلانة'; }, play: 'تشغيل',
+      names: { realestate: 'العقارات', corporate: 'الشركات و B2B', health: 'الصحة والطب', food: 'المطاعم والضيافة', media: 'الإعلانات والميديا' } }
+  };
+  var IND_KEYS = ['realestate', 'corporate', 'health', 'food', 'media'];
+  var IND_OF = {
+    'ag-developers': 'realestate', 'owl-properties': 'realestate', 'bany': 'realestate',
+    'mb-engineering': 'corporate', 'essec-solar': 'corporate', 'rentex': 'corporate', 'planet-of-skills': 'corporate',
+    'refit-clinic': 'health', 'maher-waleed': 'health', 'dea': 'health', 'jal': 'health', 'omouma': 'health',
+    'kosharista': 'food', 'lafah-w-lazah': 'food', 'sky-hub': 'food', 'whwm': 'food',
+    'an-marketing': 'media', 'triora': 'media', 'maghawry': 'media', 'glorivia': 'media', 'yora': 'media'
+  };
+  var indPick = null;
+  function it() { return IND[lang] || IND.en; }
+  // one card per client (the MB companies as one), with its lead piece: a dashboard pick first, then a wide video
+  // owner (2026-12-12): the showcase shows only pieces that play by themselves (YouTube previews), so every
+  // industry starts playing in front of the visitor; clients and industries without such a piece drop out.
+  function autoPlays(p) { return !!(p && p.youtube && p.type === 'video'); }
+  function leadOf(items, pick) {
+    var yt = items.filter(autoPlays);
+    if (autoPlays(pick)) return pick;
+    return yt.filter(function (p) { return (S.featured || []).indexOf(p.id) !== -1; })[0] ||
+      yt.filter(function (p) { return p.ratio === '16:9'; })[0] || yt[0] || null;
+  }
+  function indClients(key) {
+    var picks = (S.showcase && S.showcase[key]) || [], out;
+    if (picks.length) {
+      var seen = {};
+      out = picks.map(projectById).filter(Boolean).map(function (p) {
+        var x = workCompanies().filter(function (w) { return w.members.indexOf(p.client) !== -1; })[0];
+        if (!x || seen[x.id]) return null;
+        seen[x.id] = true;
+        var items = S.projects.filter(function (q) { return x.members.indexOf(q.client) !== -1; });
+        return { x: x, items: items, lead: leadOf(items, p) };
+      });
+    } else {
+      out = workCompanies().filter(function (x) { return IND_OF[x.co.id] === key; }).map(function (x) {
+        var items = S.projects.filter(function (p) { return x.members.indexOf(p.client) !== -1; });
+        return { x: x, items: items, lead: leadOf(items, null) };
+      });
+    }
+    return out.filter(function (c) { return c && c.lead; });
+  }
+  // tab order, visibility and names: the dashboard's site.showcaseTabs ([{ key, show, en, ar }]) when set
+  function indTabs() {
+    var conf = S.showcaseTabs || [], seen = {}, out = [];
+    conf.forEach(function (t) { if (IND_KEYS.indexOf(t.key) !== -1 && !seen[t.key]) { seen[t.key] = true; out.push(t); } });
+    IND_KEYS.forEach(function (k) { if (!seen[k]) out.push({ key: k, show: true }); });
+    return out;
+  }
+  function indName(k) {
+    var t = indTabs().filter(function (x) { return x.key === k; })[0];
+    return (t && t[lang] && String(t[lang]).trim()) || it().names[k];
+  }
+  function indKeys() { return indTabs().filter(function (t) { return t.show !== false && indClients(t.key).length; }).map(function (t) { return t.key; }); }
+  function indCardsHtml(key) {
+    var w = it();
+    return indClients(key).map(function (c, i) {
+      var co = c.x.co, p = c.lead, isVideo = p.type === 'video' || p.type === 'carousel';
+      var ar = p.ratio === '9:16' ? '0.5625' : p.ratio === '4:5' ? '0.8' : p.ratio === '1:1' ? '1' : '1.7778';
+      return '<article class="wcard" style="--i:' + i + ';--ar:' + ar + '">' +
+          '<button type="button" class="wcard__media ' + rc(p.ratio) + '" data-project="' + esc(p.id) + '" aria-label="' + esc((isVideo ? w.play : '') + ' ' + p[lang].title) + '">' +
+            '<img src="' + esc(posterFor(p)) + '" alt="" loading="lazy" decoding="async">' +
+            (isVideo ? '<span class="wcard__play" aria-hidden="true"><i></i><b>' + esc(w.play) + '</b></span>' : '') +
+          '</button>' +
+          '<div class="wcard__body">' +
+            '<p class="wcard__client">' + clientName(co) + '</p>' +
+            '<h2 class="wcard__title">' + esc(p[lang].title) + '</h2>' +
+            '<a class="wcard__link" href="#/client/' + esc(co.id) + '">' + esc(w.view) + ' <span class="wcard__arrow" aria-hidden="true">' + (lang === 'ar' ? '&larr;' : '&rarr;') + '</span></a>' +
+          '</div>' +
+        '</article>';
+    }).join('');
+  }
+  function indHeroHtml() {
+    var w = it(), keys = indKeys();
+    if (!indPick || keys.indexOf(indPick) === -1) indPick = keys[0];
+    var pills = keys.map(function (k) {
+      return '<button type="button" class="wpill" data-ind="' + k + '" aria-pressed="' + (k === indPick) + '"><i aria-hidden="true"></i>' + esc(indName(k)) + '</button>';
+    }).join('');
+    return '<header class="whero">' +
+        '<div class="whero__bg" aria-hidden="true"><span class="whero__beam"></span><span class="whero__beam whero__beam--b"></span><span class="whero__grain"></span></div>' +
+        '<h1 class="whero__title" data-ww="label">' + esc(w.hero) + '</h1>' +
+        '<p class="whero__line" data-ww="headline" aria-label="' + esc(w.heroBig) + '">' + esc(w.heroBig) + '</p>' +
+        '<p class="whero__sub" data-ww="copy">' + esc(w.heroLine) + ' ' + esc(w.heroLine2) + '</p>' +
+        '<div class="wpills" role="group" aria-label="' + esc(w.hero) + '" data-ww="parent">' + pills + '</div>' +
+      '</header>' +
+      '<div class="wcards" id="wcards" data-ww="media" aria-live="polite">' + indCardsHtml(indPick) + '</div>';
+  }
+  // wolfwhale filter change: cards fade out in .25s, then back in one after another (.5s, 50ms apart)
+  /* The showcase runs itself (owner, 2026-12-12): the current industry's pieces play, then after CYCLE ms on
+     screen it swipes to the next industry, round and round. It waits while the pointer is on the frames, while
+     the section is off screen or the tab hidden, and for a while after the visitor picks a tab. No cycling with
+     reduced motion. */
+  var CYCLE = 9000, CYCLE_AFTER_PICK = 15000;
+  function bindIndustry() {
+    var box = $('#wcards'); if (!box) return;
+    var bindCards = function () {
+      $$('.wcard__media[data-project]', box).forEach(function (b) {
+        b.addEventListener('click', function () { openViewer(b.getAttribute('data-project'), b); });
+      });
+      bindPreviews(box);
+    };
+    bindCards();
+    var swapping = false, rtl = root.dir === 'rtl';
+    var select = function (k, auto) {
+      if (k === indPick || swapping) return;
+      var keys = indKeys(), dir = keys.indexOf(k) > keys.indexOf(indPick) ? 1 : -1;
+      if (auto) dir = 1;
+      if (rtl) dir = -dir;
+      indPick = k;
+      $$('.wpill', view).forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-ind') === k)); });
+      var swap = function () {
+        releasePreviews(box);
+        box.innerHTML = indCardsHtml(k);
+        bindCards();
+        if (motion) G.fromTo($$('.wcard', box), { x: 60 * dir, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: .9, ease: 'power3.out', stagger: .08, clearProps: 'transform', onComplete: function () { swapping = false; } });
+        else swapping = false;
+        if (ST) ST.refresh();
+      };
+      if (!motion) { swap(); return; }
+      swapping = true;
+      G.to($$('.wcard', box), { x: -60 * dir, autoAlpha: 0, duration: .4, ease: 'power2.out', stagger: .04, onComplete: swap });
+    };
+    var hold = 0, inView = false, hover = false, elapsed = 0, last = Date.now();
+    $$('.wpill', view).forEach(function (b) {
+      b.addEventListener('click', function () { hold = Date.now() + CYCLE_AFTER_PICK; elapsed = 0; select(b.getAttribute('data-ind'), false); });
+    });
+    if (!motion) return;
+    box.addEventListener('pointerenter', function () { hover = true; });
+    box.addEventListener('pointerleave', function () { hover = false; });
+    box.addEventListener('focusin', function () { hover = true; });
+    box.addEventListener('focusout', function () { hover = false; });
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }, { threshold: .35 }) : null;
+    if (io) io.observe(box); else inView = true;
+    var iv = setInterval(function () {
+      var now = Date.now(), dt = now - last; last = now;
+      var keys = indKeys();
+      if (keys.length < 2 || !inView || hover || document.hidden || swapping || now < hold || !viewer.hidden) return;
+      elapsed += dt;
+      if (elapsed < CYCLE) return;
+      elapsed = 0;
+      select(keys[(keys.indexOf(indPick) + 1) % keys.length], true);
+    }, 250);
+    cleanups.push(function () { clearInterval(iv); if (io) io.disconnect(); });
+  }
+  // the wolfwhale entrance, value for value (their page timeline, defaults power3.out)
+  function wwEnter(tl) {
+    var h = $('[data-ww="headline"]', view), copy = $('[data-ww="copy"]', view),
+      pills = $('[data-ww="parent"]', view), media = $('[data-ww="media"]', view), label = $('[data-ww="label"]', view);
+    if (label) {
+      G.set(label, { autoAlpha: 0, y: '0.4em', filter: 'blur(0.18em)' });
+      tl.to(label, { autoAlpha: 1, y: '0em', filter: 'blur(0em)', duration: 1.35, ease: 'power3.out', clearProps: 'filter' }, 0.16);
+    }
+    if (h) {
+      // English by letter; Arabic by word (letters would break Arabic joining)
+      var hs = Split ? new Split(h, { type: lang === 'ar' ? 'words' : 'chars, words', charsClass: 'ww-char', wordsClass: 'ww-word' }) : null;
+      if (hs) cleanups.push(function () { hs.revert(); });
+      var chars = hs ? (lang === 'ar' ? hs.words : hs.chars) : [h];
+      G.set(chars, { autoAlpha: 0, y: '0.3em', filter: 'blur(0.2em)' });
+      tl.to(chars, { autoAlpha: 1, y: '0em', filter: 'blur(0em)', duration: 1.45, stagger: 0.022, ease: 'power3.out', clearProps: 'filter,willChange' }, 0.24);
+    }
+    if (copy) {
+      var cs = Split ? new Split(copy, { type: 'words', wordsClass: 'ww-cword' }) : null;
+      if (cs) cleanups.push(function () { cs.revert(); });
+      var words = cs ? cs.words : [copy];
+      G.set(words, { autoAlpha: 0, y: '0.7em', filter: 'blur(0.2em)' });
+      tl.to(words, { autoAlpha: 1, y: '0em', filter: 'blur(0em)', duration: 1.45, stagger: 0.028, ease: 'power3.out', clearProps: 'filter' }, 0.58);
+    }
+    if (pills && pills.children.length) {
+      G.set(pills.children, { autoAlpha: 0, y: '0.75em', filter: 'blur(0.2em)' });
+      tl.to(pills.children, { autoAlpha: 1, y: '0em', filter: 'blur(0em)', duration: 1.45, stagger: 0.11, ease: 'power3.out', clearProps: 'transform,filter' }, 0.32);
+    }
+    if (media) {
+      G.set(media, { autoAlpha: 0, y: '1.05em', scale: 0.985, transformOrigin: '50% 50%' });
+      tl.to(media, { autoAlpha: 1, y: '0em', scale: 1, duration: 2.05, ease: 'power3.out', clearProps: 'transform' }, 0.34);
+    }
+  }
+
   function workView() {
     var t = ui(), w = wt();
-    var picks = (S.featured || []).map(projectById).filter(Boolean);
-    var orbit = picks.map(function (p, i) {
-      var isVideo = p.type === 'video' || p.type === 'carousel';
-      return '<button type="button" class="orbit__card" data-project="' + esc(p.id) + '" data-i="' + i + '" data-cursor="' + esc(isVideo ? t.play : t.view) + '">' +
-          '<span class="orbit__media ' + rc(p.ratio) + '"><img src="' + esc(posterFor(p)) + '" alt="" decoding="async"' + (i > 5 ? ' loading="lazy"' : '') + '>' +
-          (isVideo ? '<span class="item__play" aria-hidden="true"></span>' : '') + '</span>' +
-        '</button>';
-    }).join('');
-    var n = picks.length, nn = String(n).padStart(2, '0');
     var tabs = workTabs().map(function (k) {
       return '<button type="button" data-filter="' + k + '">' + esc(w.tabs[k][0]) + '<sup>' + workItems(k).length + '</sup></button>';
     }).join('');
@@ -1232,25 +1411,13 @@
     }).join('');
     return '' +
       '<section class="work">' +
-        '<div class="work-top">' +
-          '<h1 class="work-giant" id="workGiant" aria-label="' + esc(t.workTitle) + '"><span class="work-giant__in"><span data-split>' + sig(t.workGiant) + '</span></span></h1>' +
-          '<p class="page-intro" data-rise>' + esc(t.workIntro) + '</p>' +
-        '</div>' +
-        (n ? '<section class="orbit" id="orbit" aria-roledescription="carousel" aria-label="' + esc(t.selected) + '">' +
-          '<div class="orbit__head"><p class="orbit__label">' + esc(t.selected) + '</p>' +
-            '<p class="orbit__count" aria-hidden="true"><bdi dir="ltr"><span id="orbitIdx">01</span> / ' + nn + '</bdi></p></div>' +
-          '<div class="orbit__stage" id="orbitStage" tabindex="0" aria-label="' + esc(w.drag) + '"><div class="orbit__ring" id="orbitRing">' + orbit + '</div></div>' +
-          '<div class="orbit__foot">' +
-            '<button type="button" class="orbit__btn orbit__btn--prev" id="orbitPrev" aria-label="' + esc(w.prev) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>' +
-            '<p class="orbit__cap" id="orbitCap" aria-live="polite"><span class="orbit__title"></span><span class="orbit__client"></span></p>' +
-            '<button type="button" class="orbit__btn orbit__btn--next" id="orbitNext" aria-label="' + esc(w.next) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>' +
-          '</div>' +
-        '</section>' : '') +
+        indHeroHtml() +
       '<div class="page work-body">' +
         '<div class="browse">' +
-          '<p class="browse__k" data-rise>' + esc(w.byType) + '</p>' +
+          '<h2 class="browse__title" data-rise>' + esc(w.allTitle) + '</h2>' +
+          '<p class="browse__line" data-rise>' + esc(w.allLine) + '</p>' +
           '<div class="filters" role="group" aria-label="' + esc(w.byType) + '" data-rise>' + tabs + '<span class="filters__bar" aria-hidden="true"></span></div>' +
-          '<p class="browse__k browse__k--co" data-rise>' + esc(w.byCompany) + '</p>' +
+
           '<div class="wcos" role="group" aria-label="' + esc(w.byCompany) + '" data-rise>' + cos + '</div>' +
         '</div>' +
         '<div id="workSections"></div>' +
@@ -1270,21 +1437,25 @@
     if (items.length) {
       var order = (S.companies || []).map(function (co) { return co.id; });
       var clients = items.reduce(function (a, p) { if (a.indexOf(p.client) === -1) a.push(p.client); return a; }, []);
-      var grouped = clients.length > 1;
-      if (grouped) items = items.slice().sort(function (a, b) {
-        var i = order.indexOf(a.client), j = order.indexOf(b.client);
-        return (i === -1 ? 999 : i) - (j === -1 ? 999 : j);
-      });
+      // All companies (owner, 2026-12-12): no company headings; the pieces take turns brand by brand, so the first
+      // few already show different clients (each card names its client)
+      var grouped = false;
+      if (clients.length > 1) {
+        clients.sort(function (a, b) { var i = order.indexOf(a), j = order.indexOf(b); return (i === -1 ? 999 : i) - (j === -1 ? 999 : j); });
+        var queues = clients.map(function (c) { return items.filter(function (p) { return p.client === c; }); }), mixed = [];
+        while (mixed.length < items.length) queues.forEach(function (q) { if (q.length) mixed.push(q.shift()); });
+        items = mixed;
+      }
       var last = null;
       body = items.map(function (p, i) {
-        var hide = i >= SHOW, head = '';
+        var hide = i >= WORK_SHOW, head = '';
         if (grouped && p.client !== last) {
           last = p.client;
           head = '<p class="grid__group"' + (hide ? ' hidden' : '') + '>' + clientName(clientById(p.client)) + '</p>';
         }
         return head + (hide ? itemHtml(p).replace('<button type="button" class="item', '<button type="button" hidden class="item') : itemHtml(p));
       }).join('');
-      if (items.length > SHOW) body += '<button type="button" class="more" data-more>' + esc(t.showAll) + ' <sup>' + items.length + '</sup></button>';
+      if (items.length > WORK_SHOW) body += '<button type="button" class="more" data-more>' + esc(t.showAll) + ' <sup>' + items.length + '</sup></button>';
     } else {
       body = '<p class="empty-note">' + esc(w.none) + '</p>';
     }
@@ -1304,7 +1475,8 @@
       '</section>';
   }
 
-  var SHOW = 12;    // pieces a Work section or company tab shows before "Show all"
+  var SHOW = 12;    // pieces a company tab shows before "Show all"
+  var WORK_SHOW = 8; // the Work page grid shows fewer (owner, 2026-12-12)
   function bindMore(box) {
     $$('[data-more]', box).forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1376,6 +1548,8 @@
       '</button>';
   }
 
+  // Experience header (owner, 2026-12-12): only the first phrase is big
+  var EXP_T = { en: { big: 'Where I’ve worked', sub: 'and what I was responsible for in each place.' }, ar: { big: 'الأماكن اللي اشتغلت فيها', sub: 'وكنت مسؤول عن إيه في كل مكان.' } };
   function experienceView() {
     var t = ui(), p = S.person[lang];
     var jobs = S.experience.map(function (j) {
@@ -1396,9 +1570,13 @@
         '</article>';
     }).join('');
     return '' +
+      '<section class="work experience-top"><header class="whero">' +
+        '<div class="whero__bg" aria-hidden="true"><span class="whero__beam"></span><span class="whero__beam whero__beam--b"></span><span class="whero__grain"></span></div>' +
+        '<h1 class="whero__title" data-ww="label">' + esc(t.experienceTitle) + '</h1>' +
+        '<p class="whero__line" data-ww="headline" aria-label="' + esc(EXP_T[lang].big) + '">' + esc(EXP_T[lang].big) + '</p>' +
+        '<p class="whero__sub" data-ww="copy">' + esc(EXP_T[lang].sub) + '</p>' +
+      '</header></section>' +
       '<section class="page experience">' +
-        '<h1 class="page-title"><span class="line-mask"><span data-split>' + esc(t.experienceTitle) + '</span></span></h1>' +
-        '<p class="page-intro" data-rise>' + esc(t.experienceIntro) + '</p>' +
         '<div class="timeline"><span class="timeline__rail" aria-hidden="true"><span class="timeline__fill"></span></span>' + jobs + '</div>' +
         '<div class="edu"><h2>' + esc(t.education) + '</h2><div class="edu__list">' +
           (p.education || []).map(function (e) {
@@ -1504,24 +1682,116 @@
     });
   }
 
+  /* ---------- contact: «Let's chat» (owner, 2026-12-12; idea from janeshaus.com/contact) ----------
+     A clear "good fit / not a good fit" pair, a short form in three steps, then the direct ways to reach me and two
+     moving rows (client logos one way, their industries the other). Copy here, not in the DB ui strings; the fit
+     lines were written by Claude from the owner's positioning and wait for his check. */
+  var CHAT_T = {
+    en: {
+      title: 'Let’s chat',
+      lead: 'Not every project is a fit, by design. I take on work where the video and design have a job to do, and I would rather you know that before we start.',
+      good: ['Good fit', ' if…'], bad: ['Not a good fit', ' if…'],
+      goodList: [
+        'You have a goal the work should move: sales, bookings, or followers that turn into clients.',
+        'You want an idea behind every video, not only clean editing.',
+        'You are open to AI blended with real footage when it serves the idea.',
+        'You see design and video as an investment in the brand.',
+        'You can share your brand files, footage and one person who decides.',
+        'You want someone who plans the content with you, not only after you.'
+      ],
+      badList: [
+        'You are shopping for the lowest price.',
+        'You want another brand’s video copied frame by frame.',
+        'You want volume with no idea or goal behind it.',
+        'You expect endless revisions instead of a clear brief.',
+        'You want it executed without anyone asking why.'
+      ],
+      soundLike: 'Sound like you?', soundLine: 'Tell me a little about you and what you are building.',
+      step: 'Step', of: 'of', next: 'Next', back: 'Back',
+      need: 'What do you need?',
+      direct: 'Rather talk now?', directLine: 'WhatsApp is the fastest. I reply from the email too.',
+      built: ['Brands I’ve built ', 'with'], fields: ['The fields they ', 'work in'],
+      pause: 'Pause the moving rows', play: 'Play the moving rows'
+    },
+    ar: {
+      title: 'يلا نتكلم',
+      lead: 'مش كل مشروع مناسب، وده مقصود. أنا بشتغل على الشغل اللي الفيديو والتصميم فيه ليهم هدف، والأحسن تعرف ده قبل ما نبدأ.',
+      good: ['مناسبين لبعض', ' لو…'], bad: ['مش مناسبين لبعض', ' لو…'],
+      goodList: [
+        'عندك هدف الشغل لازم يحرّكه: مبيعات، حجوزات، أو متابعين يتحوّلوا لعملاء.',
+        'عايز فكرة ورا كل فيديو، مش مونتاج نضيف وبس.',
+        'عندك استعداد إن الذكاء الاصطناعي يتدمج مع تصوير حقيقي لما يخدم الفكرة.',
+        'شايف التصميم والفيديو استثمار في البراند.',
+        'تقدر تبعت ملفات البراند والتصوير، وفيه شخص واحد بياخد القرار.',
+        'عايز حد يخطط المحتوى معاك، مش ينفّذ وراك وبس.'
+      ],
+      badList: [
+        'بتدوّر على أرخص سعر.',
+        'عايز فيديو براند تاني يتنسخ كادر بكادر.',
+        'عايز كمية من غير فكرة ولا هدف وراها.',
+        'متوقع تعديلات مالهاش آخر بدل بريف واضح.',
+        'عايز الشغل يتنفّذ من غير ما حد يسأل ليه.'
+      ],
+      soundLike: 'ده أنت؟', soundLine: 'احكيلي شوية عنك وعن اللي بتبنيه.',
+      step: 'خطوة', of: 'من', next: 'التالي', back: 'رجوع',
+      need: 'محتاج إيه؟',
+      direct: 'تحب نتكلم دلوقتي؟', directLine: 'الواتساب أسرع حاجة، وبرد على الإيميل كمان.',
+      built: ['براندات اشتغلت ', 'معاها'], fields: ['المجالات اللي ', 'شغالين فيها'],
+      pause: 'وقّف الصفوف المتحركة', play: 'شغّل الصفوف المتحركة'
+    }
+  };
   function contactView() {
-    var t = ui(), c = S.contact;
+    var t = ui(), c = S.contact, k = CHAT_T[lang] || CHAT_T.en;
+    var fit = function (id, head, list, good) {
+      return '<div class="fit' + (good ? ' fit--good' : '') + '">' +
+        '<button type="button" class="fit__q" aria-expanded="false" aria-controls="fit-' + id + '" id="fitq-' + id + '">' +
+          '<i class="fit__dot" aria-hidden="true"></i><span class="fit__h"><b>' + esc(head[0]) + '</b>' + esc(head[1]) + '</span><i class="fit__pm" aria-hidden="true"></i></button>' +
+        '<div class="fit__a" id="fit-' + id + '" role="region" aria-labelledby="fitq-' + id + '"><div class="fit__in"><ul>' +
+          list.map(function (x, i) { return '<li style="--i:' + i + '"><i aria-hidden="true"></i>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+          (good ? '<p class="fit__sound" style="--i:' + list.length + '"><b>' + esc(k.soundLike) + '</b> ' + esc(k.soundLine) + '</p>' : '') +
+        '</div></div></div>';
+    };
     var socials = c.socials.map(function (s) {
-      return '<li><a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a></li>';
-    }).join('') + '<li><a class="u" href="' + esc(c.reel) + '" target="_blank" rel="noopener">' + esc(t.reel) + '</a></li>' +
-      '<li>' + cvLink('u') + '</li>';
+      return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>';
+    }).join('') + cvLink('u');
+    // moving rows: client logos (one colour) one way, their industries the other
+    var seenCo = {}, logos = (S.companies || []).filter(function (co) {
+      var g = groupOf(co.id), id = g ? g.id : co.id;
+      if (!co.logo || seenCo[id]) return false; seenCo[id] = true; return true;
+    }).map(function (co) { return '<img class="logo-mono" src="' + esc(co.logoMono || co.logo) + '" alt="' + esc(lang === 'ar' ? coName(co) : co.nameEn) + '" loading="lazy" decoding="async">'; }).join('');
+    // the same industries (and names) as the Work page tabs, repeated so one track is wider than any screen
+    var indOne = indKeys().map(function (key) { return '<span>' + esc(indName(key)) + '</span><i aria-hidden="true"></i>'; }).join('');
+    var inds = indOne + indOne + indOne;
+    var row = function (cls, inner, label) {
+      return '<div class="lrow ' + cls + '" role="group" aria-label="' + esc(label) + '"><div class="lrow__track">' + inner + '</div><div class="lrow__track" aria-hidden="true">' + inner + '</div></div>';
+    };
     return '' +
-      '<section class="page contact">' +
-        '<h1 class="contact-title" data-lines>' + esc(t.contactTitle) + '</h1>' +
-        '<p class="page-intro" data-rise>' + esc(t.contactIntro) + '</p>' +
-        '<div class="contact-grid">' +
-          '<div class="contact-block" data-rise><h2>' + esc(t.email) + '</h2><a class="contact-big u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email).replace('@', '<wbr>@') + '</bdi></a></div>' +
-          '<div class="contact-block" data-rise><h2>' + esc(t.phone) + '</h2><a class="contact-big u" href="' + esc(c.tel) + '"><bdi dir="ltr">' + esc(c.phone) + '</bdi></a>' +
-            '<h2 class="contact-sub">' + esc(t.whatsappLabel) + '</h2><a class="contact-big u" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><bdi dir="ltr">' + esc(c.whatsappNumber) + '</bdi></a></div>' +
-          '<div class="contact-block" data-rise><h2>' + esc(t.elsewhere) + '</h2><ul class="contact-list">' + socials + '</ul></div>' +
+      '<section class="page contact chat">' +
+        '<header class="chat__head">' +
+          '<h1 class="chat__title" data-ww="headline" aria-label="' + esc(k.title) + '">' + esc(k.title) + '</h1>' +
+          '<p class="chat__lead" data-rise>' + esc(k.lead) + '</p>' +
+        '</header>' +
+        '<div class="chat__grid">' +
+          '<div class="chat__fit" data-rise>' + fit('good', k.good, k.goodList, true) + fit('bad', k.bad, k.badList, false) + '</div>' +
+          contactFormHtml(c) +
         '</div>' +
-        contactFormHtml(c) +
-        '<div class="contact-foot"><span>' + esc(t.based) + '</span><span>' + esc(S.person[lang].lab) + '</span></div>' +
+        '<div class="chat__direct" data-rise>' +
+          '<div class="chat__directHead"><h2>' + esc(k.direct) + '</h2><p>' + esc(k.directLine) + '</p></div>' +
+          '<div class="chat__ways">' +
+            '<a class="chat__way" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><span>' + esc(t.whatsappLabel) + '</span><bdi dir="ltr" data-fit>' + esc(c.whatsappNumber) + '</bdi></a>' +
+            '<a class="chat__way" href="' + esc(c.tel) + '"><span>' + esc(t.phone) + '</span><bdi dir="ltr" data-fit>' + esc(c.phone) + '</bdi></a>' +
+            '<a class="chat__way" href="mailto:' + esc(c.email) + '"><span>' + esc(t.email) + '</span><bdi dir="ltr" data-fit>' + esc(c.email) + '</bdi></a>' +
+          '</div>' +
+          '<p class="chat__socials">' + socials + '</p>' +
+        '</div>' +
+      '</section>' +
+      '<section class="lrows" aria-label="' + esc(k.built.join('')) + '">' +
+        '<button type="button" class="lrows__pause" aria-pressed="false" aria-label="' + esc(k.pause) + '" data-on="' + esc(k.pause) + '" data-off="' + esc(k.play) + '"><i aria-hidden="true"></i></button>' +
+        '<h2 class="lrows__h" data-rise>' + esc(k.built[0]) + '<span>' + esc(k.built[1]) + '</span></h2>' +
+        row('lrow--logos', logos, k.built.join('')) +
+        '<h2 class="lrows__h lrows__h--end" data-rise>' + esc(k.fields[0]) + '<span>' + esc(k.fields[1]) + '</span></h2>' +
+        row('lrow--words lrow--rev', inds, k.fields.join('')) +
+        '<div class="page chat__end"><div class="contact-foot"><span>' + esc(t.based) + '</span><span>' + esc(S.person[lang].lab) + '</span></div></div>' +
       '</section>';
   }
 
@@ -1610,25 +1880,49 @@
     };
     return '' +
       '<form class="cform" id="contactForm" novalidate data-rise>' +
-        '<h2 class="cform__title">' + esc(f.title) + '</h2>' +
+        '<div class="cform__top"><h2 class="cform__title">' + esc(f.title) + '</h2>' +
+          '<p class="cform__count" aria-live="polite"><bdi dir="ltr"><span class="cform__n">1</span> / 3</bdi></p></div>' +
         '<p class="cform__intro">' + intro + '</p>' +
-        '<div class="cform__grid">' +
-          field('name', f.name, '<input class="cform__input" id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="cf-name-err">') +
-          field('email', f.email, '<input class="cform__input" id="cf-email" name="email" type="email" dir="ltr" autocomplete="email" inputmode="email" maxlength="200" required aria-describedby="cf-email-err">') +
-          field('phone', f.phone, '<input class="cform__input" id="cf-phone" name="phone" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" maxlength="30" aria-describedby="cf-phone-err">', f.optional) +
-          field('service', f.service, '<select class="cform__input cform__select" id="cf-service" name="service">' +
-            '<option value="">' + esc(f.serviceNone) + '</option>' +
-            SERVICE_KEYS.map(function (k) { return '<option value="' + k + '">' + esc(f.services[k]) + '</option>'; }).join('') +
-          '</select>', f.optional) +
-          field('message', f.message, '<textarea class="cform__input cform__area" id="cf-message" name="message" rows="5" maxlength="5000" required aria-describedby="cf-message-err"></textarea>') +
+        '<div class="cform__steps">' +
+          '<fieldset class="cform__step is-on" data-step="1"><legend class="sr-only">1 / 3</legend><div class="cform__grid">' +
+            field('name', f.name, '<input class="cform__input" id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="cf-name-err">') +
+            field('email', f.email, '<input class="cform__input" id="cf-email" name="email" type="email" dir="ltr" autocomplete="email" inputmode="email" maxlength="200" required aria-describedby="cf-email-err">') +
+          '</div></fieldset>' +
+          '<fieldset class="cform__step" data-step="2" hidden><legend class="cform__label cform__need">' + esc((CHAT_T[lang] || CHAT_T.en).need) + ' <span class="cform__opt">(' + esc(f.optional) + ')</span></legend>' +
+            '<div class="cform__chips" role="radiogroup">' + SERVICE_KEYS.map(function (k) {
+              return '<label class="cform__chip"><input type="radio" name="service" value="' + k + '"><i aria-hidden="true"></i>' + esc(f.services[k]) + '</label>';
+            }).join('') + '</div>' +
+            '<div class="cform__grid">' + field('phone', f.phone, '<input class="cform__input" id="cf-phone" name="phone" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" maxlength="30" aria-describedby="cf-phone-err">', f.optional) + '</div>' +
+          '</fieldset>' +
+          '<fieldset class="cform__step" data-step="3" hidden><legend class="sr-only">3 / 3</legend><div class="cform__grid">' +
+            field('message', f.message, '<textarea class="cform__input cform__area" id="cf-message" name="message" rows="5" maxlength="5000" required aria-describedby="cf-message-err"></textarea>') +
+          '</div></fieldset>' +
         '</div>' +
         // honeypot: hidden from people and screen readers; bots that fill it are dropped by the server
         '<div class="cform__hp" aria-hidden="true"><label for="cf-website">Website</label><input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
         '<div class="cform__actions">' +
-          '<button class="btn cform__send" type="submit"><span class="btn__glyph" aria-hidden="true"></span><span class="cform__sendLabel">' + esc(f.send) + '</span></button>' +
+          '<button class="cform__back" type="button" hidden>' + esc((CHAT_T[lang] || CHAT_T.en).back) + '</button>' +
+          '<button class="btn cform__next" type="button"><span class="btn__glyph" aria-hidden="true"></span><span>' + esc((CHAT_T[lang] || CHAT_T.en).next) + '</span></button>' +
+          '<button class="btn cform__send" type="submit" hidden><span class="btn__glyph" aria-hidden="true"></span><span class="cform__sendLabel">' + esc(f.send) + '</span></button>' +
           '<p class="cform__status" role="status" aria-live="polite"></p>' +
         '</div>' +
       '</form>';
+  }
+  function bindChat() {
+    $$('.fit__q', view).forEach(function (q) {
+      q.addEventListener('click', function () {
+        var open = q.getAttribute('aria-expanded') !== 'true';
+        q.setAttribute('aria-expanded', String(open));
+        q.parentNode.classList.toggle('is-open', open);
+      });
+    });
+    var p = $('.lrows__pause', view), rows = $('.lrows', view);
+    if (p && rows) p.addEventListener('click', function () {
+      var on = !rows.classList.contains('is-paused');
+      rows.classList.toggle('is-paused', on);
+      p.setAttribute('aria-pressed', String(on));
+      p.setAttribute('aria-label', p.getAttribute(on ? 'data-off' : 'data-on'));
+    });
   }
   function bindContactForm() {
     var form = $('#contactForm', view);
@@ -1656,13 +1950,43 @@
     ['name', 'email', 'phone', 'message'].forEach(function (id) {
       $('#cf-' + id, form).addEventListener('input', function () { if ($('#cf-' + id, form).hasAttribute('aria-invalid')) check(); });
     });
+    // three steps: who you are, what you need, the message (each step checks only its own fields)
+    var step = 1, steps = $$('.cform__step', form), nextB = $('.cform__next', form), backB = $('.cform__back', form), num = $('.cform__n', form);
+    var STEP_FIELDS = { 1: ['name', 'email'], 2: ['phone'], 3: ['message'] };
+    var goStep = function (n) {
+      step = n;
+      steps.forEach(function (s) {
+        var on = +s.getAttribute('data-step') === n;
+        s.hidden = !on; s.classList.toggle('is-on', on);
+        if (on && motion) G.fromTo(s, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'power3.out', clearProps: 'all' });
+      });
+      num.textContent = n;
+      backB.hidden = n === 1; nextB.hidden = n === 3; btn.hidden = n !== 3;
+      var first = $('.cform__step.is-on input:not([type=radio]), .cform__step.is-on textarea', form);
+      if (first && n !== 1) first.focus({ preventScroll: true });
+    };
+    nextB.addEventListener('click', function () {
+      var bad = check(); // shows only this step's errors
+      var mine = STEP_FIELDS[step];
+      ['name', 'email', 'phone', 'message'].forEach(function (id) { if (mine.indexOf(id) === -1) setErr(id, ''); });
+      if (bad && mine.indexOf(bad) !== -1) { $('#cf-' + bad, form).focus(); return; }
+      if (step < 3) goStep(step + 1);
+    });
+    backB.addEventListener('click', function () { if (step > 1) goStep(step - 1); });
+    form.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && step < 3 && e.target.tagName === 'INPUT') { e.preventDefault(); nextB.click(); }
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (busy) return;
       status.className = 'cform__status';
       status.textContent = '';
       var bad = check();
-      if (bad) { $('#cf-' + bad, form).focus(); return; }
+      if (bad) {
+        var at = bad === 'name' || bad === 'email' ? 1 : bad === 'phone' ? 2 : 3;
+        if (at !== step) goStep(at);
+        $('#cf-' + bad, form).focus(); return;
+      }
       busy = true;
       form.classList.add('is-busy');
       btn.disabled = true;
@@ -1671,7 +1995,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: form.name.value, email: form.email.value, phone: form.phone.value, service: form.service.value,
+          name: form.name.value, email: form.email.value, phone: form.phone.value, service: (form.querySelector('input[name=service]:checked') || {}).value || '',
           message: form.message.value, website: form.website.value, t: Date.now() - opened,
           locale: lang === 'ar' ? 'ar' : 'en'
         })
@@ -1680,6 +2004,7 @@
       }).then(function (x) {
         if (x.status === 200 && x.d.ok) {
           form.reset();
+          goStep(1);
           status.className = 'cform__status is-ok';
           status.textContent = f.ok;
           return;
@@ -1752,9 +2077,10 @@
 
   /* ---------- binding ---------- */
   function bindView() {
+    fitAll(view); if (document.fonts) document.fonts.ready.then(function () { fitAll(); });
     if (current.name === 'work') { bindWork(); if (motion) workMotion(); updateWork(false); }
     if (current.name === 'experience') bindJobs();
-    if (current.name === 'contact') bindContactForm();
+    if (current.name === 'contact') { bindContactForm(); bindChat(); }
     if (current.name === 'home') {
       bindHome();
       buildPeers();
@@ -1881,7 +2207,7 @@
     }
     $$('[data-project]', ctx || view).forEach(function (card) {
       var p = projectById(card.getAttribute('data-project'));
-      var media = card.querySelector('.item__media, .fresh__media');
+      var media = card.classList.contains('wcard__media') ? card : card.querySelector('.item__media, .fresh__media');
       if (!p || !p.youtube || !media || media.hasAttribute('data-yt')) return;
       media.setAttribute('data-yt', p.youtube);
       loadYT().catch(function () {});
@@ -1905,6 +2231,170 @@
     bindCursorTargets(ctx);
   }
 
+  /* ---------- Work preloader (owner, 2026-12-12) ----------
+     An emerald flow line: particles and a light pulse travel left to right and light up three marks (an AI spark, an
+     arch, a workstation). Meanwhile /work is rendered behind it and its first assets load: fonts, the posters of the
+     first client frames, the YouTube player API (the Shorts below autoplay through it). It leaves when they are
+     ready, after at least 1.4 s (one full pass) and at most 3.5 s. Without motion (reduced motion / no GSAP) the
+     page shows at once. */
+  var preOn = false, preTl = null, preToken = 0;
+  var PRE_MIN = 1400, PRE_MAX = 3500, PRE_PASS = 1.25;
+  function preBuild(el) {
+    var parts = $('.wpre__parts', el);
+    // which mark is which (brand names, the same in both languages) and the other AI tools from the Toolkit list
+    var labs = [['Claude', 'Anthropic'], ['Antigravity', 'Google'], [lang === 'ar' ? 'جهاز الذكاء الاصطناعي' : 'Local AI workstation', '']];
+    $('.wpre__labels', el).innerHTML = labs.map(function (l, i) {
+      return '<span class="wpre__lab" style="--x:' + [20, 50, 80][i] + '%"><b>' + esc(l[0]) + '</b>' + (l[1] ? '<i>' + esc(l[1]) + '</i>' : '') + '</span>';
+    }).join('');
+    var tools = ((S.tools && S.tools.ai) || []).filter(function (x) { return !/claude/i.test(x.name); });
+    $('.wpre__tools', el).innerHTML = tools.map(function (x) { return '<span>' + esc(x.name) + '</span>'; }).join('<i aria-hidden="true"></i>');
+    if (parts.childNodes.length) return;
+    var ns = 'http://www.w3.org/2000/svg', html = '';
+    for (var i = 0; i < 16; i++) html += '<circle class="wpre__p" cx="40" cy="' + (110 + (Math.random() * 14 - 7)).toFixed(1) + '" r="' + (1 + Math.random() * 1.6).toFixed(1) + '"/>';
+    parts.innerHTML = html;
+  }
+  function preRun(el) {
+    var nodes = $$('.wpre__node', el), parts = $$('.wpre__p', el), pulse = $('.wpre__pulse', el);
+    G.set(el, { autoAlpha: 1 });
+    G.set(['.wpre__stage', '.wpre__tools'], { autoAlpha: 1, scale: 1 });
+    G.set('.wpre__base', { scaleX: 0, transformOrigin: '0% 50%' });
+    G.set(nodes, { autoAlpha: 0, y: 8 });
+    G.set($$('.wpre__halo', el), { autoAlpha: 0, scale: .6, transformOrigin: '50% 50%' });
+    G.set(pulse, { x: 0 });
+    var tl = G.timeline();
+    var labs = $$('.wpre__lab', el), tools = $$('.wpre__tools span', el);
+    G.set(labs, { autoAlpha: 0, y: 6 });
+    G.set(tools, { autoAlpha: 0, y: 6 });
+    tl.to('.wpre__base', { scaleX: 1, duration: .55, ease: 'expo.out' }, 0)
+      .to(nodes, { autoAlpha: .55, y: 0, duration: .5, ease: 'power3.out', stagger: .06 }, .05)
+      .to(labs, { autoAlpha: .5, y: 0, duration: .5, ease: 'power3.out', stagger: .06 }, .12)
+      .to(tools, { autoAlpha: .35, y: 0, duration: .45, ease: 'power3.out', stagger: .05 }, .3);
+    // one pass: constant speed (linear) so each mark lights exactly when the pulse reaches it
+    var pass = G.timeline({ repeat: -1 });
+    pass.fromTo(pulse, { x: 0 }, { x: 1120, duration: PRE_PASS, ease: 'none' }, 0);
+    tools.forEach(function (t, i) {
+      var at = .1 + i * (PRE_PASS - .4) / Math.max(1, tools.length - 1);
+      pass.to(t, { autoAlpha: 1, duration: .16, ease: 'power2.out' }, at).to(t, { autoAlpha: .35, duration: .5, ease: 'power2.out' }, at + .2);
+    });
+    nodes.forEach(function (n, ni) {
+      var at = (+n.getAttribute('data-x') + 160 - 40) / 1120 * PRE_PASS - .06;
+      if (labs[ni]) pass.to(labs[ni], { autoAlpha: 1, duration: .18, ease: 'power2.out' }, at).to(labs[ni], { autoAlpha: .5, duration: .6, ease: 'power2.out' }, at + .35);
+      var halo = $('.wpre__halo', n), ico = $('.wpre__ico', n);
+      pass.to(n, { autoAlpha: 1, duration: .18, ease: 'power2.out' }, at)
+          .to(halo, { autoAlpha: 1, scale: 1, duration: .22, ease: 'power2.out' }, at)
+          .to(ico, { scale: 1.06, transformOrigin: '50% 50%', duration: .18, ease: 'power2.out' }, at)
+          .to(ico, { scale: 1, duration: .5, ease: 'power3.out' }, at + .18)
+          .to(halo, { autoAlpha: 0, scale: 1.15, duration: .6, ease: 'power2.out' }, at + .22)
+          .to(n, { autoAlpha: .55, duration: .6, ease: 'power2.out' }, at + .3);
+    });
+    parts.forEach(function (p, i) {
+      var d = .9 + Math.random() * .7;
+      pass.fromTo(p, { attr: { cx: 40 }, autoAlpha: 0 }, { attr: { cx: 960 }, duration: d, ease: 'none' }, (i / parts.length) * PRE_PASS * .9)
+          .to(p, { autoAlpha: .9, duration: .15, ease: 'none' }, (i / parts.length) * PRE_PASS * .9)
+          .to(p, { autoAlpha: 0, duration: .2, ease: 'none' }, (i / parts.length) * PRE_PASS * .9 + d - .2);
+    });
+    tl.add(pass, .2);
+    return tl;
+  }
+  // what /work needs before it is shown: fonts, the first client posters, the YouTube player API
+  function workReady() {
+    var waits = [];
+    if (document.fonts) waits.push(document.fonts.ready);
+    $$('.wcard__media img', view).slice(0, 4).forEach(function (img) {
+      img.loading = 'eager';
+      waits.push(img.decode ? img.decode().catch(function () {}) : Promise.resolve());
+    });
+    if ($('[data-project]', view)) waits.push(loadYT().catch(function () {}));
+    return Promise.all(waits);
+  }
+  function workPreload(r) {
+    var el = $('#wpre'), token = ++preToken, t0 = Date.now(), first = !current;
+    if (!el) { show(r); enter(r); return; }
+    preBuild(el);
+    el.hidden = false; preOn = true; busy = true;
+    if (preTl) preTl.kill();
+    G.set(el, { autoAlpha: first ? 1 : 0 });
+    preTl = preRun(el);
+    var go = function () {
+      if (token !== preToken) return;
+      show(r);           // /work renders behind the overlay and starts loading
+      var done = false;
+      var leave = function () {
+        if (done || token !== preToken) return; done = true;
+        var wait = Math.max(0, PRE_MIN - (Date.now() - t0));
+        setTimeout(function () {
+          if (token !== preToken) return;
+          enter(r);
+          G.to(['.wpre__stage', '.wpre__tools'], { autoAlpha: 0, scale: .985, duration: .45, ease: 'power2.out' });
+          G.to(el, { autoAlpha: 0, duration: .6, ease: 'power2.out', delay: .1, onComplete: function () {
+            if (token !== preToken) return;
+            if (preTl) { preTl.kill(); preTl = null; }
+            el.hidden = true; preOn = false; busy = false;
+          } });
+        }, wait);
+      };
+      workReady().then(leave);
+      setTimeout(leave, Math.max(0, PRE_MAX - (Date.now() - t0)));
+    };
+    if (first) go();
+    else G.to(el, { autoAlpha: 1, duration: .35, ease: 'power2.out', onComplete: go });
+  }
+  // a new page asked for while the preloader is up: drop it at once
+  function preCancel() {
+    preToken++;
+    var el = $('#wpre');
+    if (preTl) { preTl.kill(); preTl = null; }
+    if (el) { G.killTweensOf(el); el.hidden = true; G.set(el, { autoAlpha: 0 }); }
+    preOn = false; busy = false;
+  }
+
+  /* ---------- site-wide motion (owner, 2026-12-12: "the whole site takes the Work motion") ----------
+     wolfwhale.com/work values: everything fades up a fraction of an em and un-blurs, power3.out, long and soft.
+     label: small names; headline: big type by letter (Arabic by word); copy: paragraphs by word;
+     parent: blocks one after another; media: images and videos rise and settle. Scroll reveals start at
+     'top 85%' and run once. See ../reference-analysis/wolfwhale-work.md. */
+  var WW = {
+    label: { y: '0.4em', blur: '0.18em', d: 1.35, st: .07 },
+    headline: { y: '0.3em', blur: '0.2em', d: 1.45, st: .022 },
+    copy: { y: '0.7em', blur: '0.2em', d: 1.45, st: .028 },
+    parent: { y: '0.75em', blur: '0.2em', d: 1.45, st: .11 },
+    media: { y: '1.05em', scale: .985, d: 2.05, st: .12 }
+  };
+  function wwFrom(kind) {
+    var k = WW[kind], f = { autoAlpha: 0, y: k.y };
+    if (k.blur) f.filter = 'blur(' + k.blur + ')';
+    if (k.scale) f.scale = k.scale;
+    return f;
+  }
+  function wwTo(kind, extra) {
+    var k = WW[kind], t = { autoAlpha: 1, y: '0em', duration: k.d, ease: 'power3.out', stagger: k.st, clearProps: 'transform,filter' };
+    if (k.blur) t.filter = 'blur(0em)';
+    if (k.scale) t.scale = 1;
+    return Object.assign(t, extra || {});
+  }
+  // on a timeline at a position, or on scroll (trigger element, once)
+  function wwIn(targets, kind, at, tl) {
+    if (!targets || (targets.length === 0)) return null;
+    if (tl) return tl.fromTo(targets, wwFrom(kind), wwTo(kind), at);
+    return G.fromTo(targets, wwFrom(kind), wwTo(kind, { scrollTrigger: { trigger: at, start: 'top 85%', once: true } }));
+  }
+
+  /* ---------- one line, never split (owner, 2026-12-12) ----------
+     [data-fit]: emails, numbers and single long words keep one line; on a narrow screen their size steps down
+     until they fit the space they have (never below 11px). Runs after each page render and on resize. */
+  function fitAll(ctx) {
+    $$('[data-fit]', ctx || document).forEach(function (el) {
+      el.style.fontSize = '';
+      var box = el.parentElement, avail = box.clientWidth - (parseFloat(getComputedStyle(box).paddingLeft) || 0) - (parseFloat(getComputedStyle(box).paddingRight) || 0);
+      var need = el.scrollWidth;
+      if (!avail || need <= avail) return;
+      var size = parseFloat(getComputedStyle(el).fontSize);
+      el.style.fontSize = Math.max(11, Math.floor(size * avail / need * 0.98 * 10) / 10) + 'px';
+    });
+  }
+  var fitT = 0;
+  window.addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(function () { fitAll(); }, 120); });
+
   /* ---------- entrance animations ---------- */
   function splitHeadings(ctx) {
     var targets = [];
@@ -1926,13 +2416,11 @@
     var tl = G.timeline({ defaults: { ease: M.out } });
     var lines = splitHeadings(view);
     // Home is the first thing people see: its name arrives quicker than other pages' headings.
-    var quick = r.name === 'home';
-    lines.forEach(function (chars, i) {
-      tl.from(chars, { yPercent: 115, duration: quick ? .7 : M.slow, stagger: quick ? .016 : .028 }, i * (quick ? .06 : .12));
-    });
+    lines.forEach(function (chars, i) { wwIn(chars, 'headline', .24 + i * .12, tl); });
     var rise = $$('[data-rise]', view);
-    if (rise.length) tl.from(rise, { y: 28, autoAlpha: 0, duration: M.long, stagger: .09, clearProps: 'transform' }, .35);
+    if (rise.length) wwIn(rise, 'parent', .32, tl);
 
+    if (r.name === 'work' || r.name === 'contact' || r.name === 'experience') wwEnter(tl);
     if (r.name === 'home') homeMotion(tl);
     if (r.name === 'experience') experienceMotion();
     linesMotion(tl);
@@ -1961,7 +2449,19 @@
   function fitName() {
     var el = $('#heroName');
     if (!el) return;
-    if (window.innerWidth <= 900) { el.style.removeProperty('--name-size'); return; }
+    if (window.innerWidth <= 900) {
+      el.style.removeProperty('--name-size');
+      // phones: the portrait starts below the buttons, never under them (owner, 2026-12-12)
+      var hero = $('#hero'), copy = $('.hero__copy', hero);
+      if (hero && copy) {
+        hero.style.minHeight = '';
+        var need = copy.offsetTop + copy.offsetHeight + 14, room = hero.offsetHeight - need;
+        // short phones: the hero grows a little past the screen so the portrait keeps a real size below the buttons
+        if (room < 300) { hero.style.minHeight = (need + 300) + 'px'; room = 300; }
+        hero.style.setProperty('--fig-max', room + 'px');
+      }
+      return;
+    }
     el.style.setProperty('--name-size', '100px');
     var avail = el.clientWidth;
     el.style.insetInlineEnd = 'auto';            // shrink to the text to measure it
@@ -1995,9 +2495,7 @@
     G.to('.hero__copy', { y: -80, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: '50% top', scrub: true } });
 
     // About: paragraphs and numbers arrive as they enter.
-    $$('[data-reveal]', view).forEach(function (el) {
-      G.from(el, { y: 44, autoAlpha: 0, duration: M.slow, ease: M.out, clearProps: 'all', scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
-    });
+    $$('[data-reveal]', view).forEach(function (el) { wwIn(el, 'parent', el); });
     // The lead sentence fills with colour as it scrolls through: grey, then teal at the leading edge, then ink.
     var lead = $('[data-fill]', view);
     // Arabic is never split (splitting breaks letter joins and the order of the English words inside <bdi>),
@@ -2287,11 +2785,11 @@
   function linesMotion(tl) {
     $$('[data-lines]', view).forEach(function (title, i) {
       if (lang === 'en' && Split) {
-        var s = new Split(title, { type: 'lines', mask: 'lines' });
+        var s = new Split(title, { type: 'lines' });
         cleanups.push(function () { s.revert(); });
-        tl.from(s.lines, { yPercent: 110, duration: M.slow, stagger: .1 }, .15 + i * .1);
+        wwIn(s.lines, 'copy', .24 + i * .1, tl);
       } else {
-        tl.from(title, { y: 40, autoAlpha: 0, duration: M.slow }, .15 + i * .1);
+        wwIn(title, 'headline', .24 + i * .1, tl);
       }
     });
   }
@@ -2300,25 +2798,19 @@
     if (!motion) return;
     var medias = $$('.item__media', box);
     if (!medias.length) return;
-    G.set(medias, { clipPath: 'inset(100% 0% 0% 0%)' });
-    medias.forEach(function (m) { m.setAttribute('data-pending', ''); });
+    G.set(medias, wwFrom('media'));
     var made = ST.batch(medias, {
       id: 'work', start: 'top 92%', once: true,
-      onEnter: function (batch) {
-        batch.forEach(function (m) { m.removeAttribute('data-pending'); });
-        G.to(batch, { clipPath: 'inset(0% 0% 0% 0%)', duration: M.slow, ease: M.out, stagger: .07, clearProps: 'clipPath' });
-        G.from(batch.map(function (m) { return m.querySelector('img'); }).filter(Boolean), { scale: 1.25, duration: M.slow, ease: M.out, stagger: .07, clearProps: 'transform' });
-      }
+      onEnter: function (batch) { G.to(batch, wwTo('media', { stagger: .07 })); }
     });
     Array.prototype.push.apply(workTriggers, made);
     $$('.cat__head', box).forEach(function (h) {
-      var tw = G.from(h.children, { y: 24, autoAlpha: 0, duration: M.long, ease: M.out, stagger: .08, clearProps: 'all',
-        scrollTrigger: { trigger: h, start: 'top 85%', once: true } });
+      var tw = wwIn(h.children, 'parent', h);
       if (tw.scrollTrigger) workTriggers.push(tw.scrollTrigger);
     });
   }
 
-  /* ---------- work: giant word + orbit of selected pieces ---------- */
+  /* ---------- work: industry showcase + type/company browse ---------- */
   function fitWide(el, maxH) {
     if (!el) return;
     el.style.setProperty('--fit', '100px');
@@ -2331,8 +2823,9 @@
 
   function bindWork() {
     var giant = $('#workGiant');
+    bindIndustry();
     // the word fills the width, but never more than about a quarter of the screen's height (owner: nothing oversized)
-    var fit = function () { fitWide(giant, Math.min(window.innerHeight * .26, 240)); };
+    var fit = function () { if (giant) fitWide(giant, Math.min(window.innerHeight * .26, 240)); };
     fit();
     if (document.fonts) document.fonts.ready.then(function () { fit(); if (ST) ST.refresh(); });
     window.addEventListener('resize', fit);
@@ -2352,153 +2845,6 @@
         var h = workHash(tab, co);
         if (location.hash !== h) location.hash = h;
       });
-    });
-    bindOrbit();
-  }
-
-  // Selected pieces on a ring that turns in 3D. The piece in front is in focus (its title below); the ring turns
-  // with the arrows, the keyboard, a drag or a click on a side piece, and by itself while it is on screen and
-  // nobody is touching it. No GSAP or reduced motion: it still works, without the timed turning. Without
-  // JavaScript the cards are a plain row that scrolls sideways (CSS), so nothing stays hidden.
-  function bindOrbit() {
-    var sec = $('#orbit'), stage = $('#orbitStage'), ring = $('#orbitRing');
-    if (!sec || !stage || !ring) return;
-    var cards = $$('.orbit__card', ring), n = cards.length;
-    if (!n) return;
-    var t = ui(), idx = $('#orbitIdx'), cap = $('#orbitCap');
-    var capT = cap.querySelector('.orbit__title'), capC = cap.querySelector('.orbit__client');
-    var rtl = root.dir === 'rtl', dirK = rtl ? -1 : 1;
-    var st = { a: 0 }, base = [], R = 0, dragEnd = 0, front = -1, tween = null, auto = 0, inView = false, hold = false;
-    sec.classList.add('is-ring');
-
-    function layout() {
-      // the pieces sit at equal angles around the circle; the radius is the smallest one where two neighbours
-      // (each at its own ratio) never touch, with at least 9 steps' worth of circle so few pieces do not crowd
-      var h = cards[0].querySelector('.orbit__media').offsetHeight || 400;
-      var gap = Math.max(24, h * .12), widths = cards.map(function (c) { return c.querySelector('.orbit__media').offsetWidth || h * .5625; });
-      var steps = Math.max(n, 9), half = Math.PI / steps, need = 0;
-      widths.forEach(function (w, i) { need = Math.max(need, (w + widths[(i + 1) % n]) / 2 + gap); });
-      R = need / (2 * Math.sin(half));
-      base = cards.map(function (c, i) { return i * 360 / steps; });
-      // fewer pieces than steps: spread them evenly over the whole turn instead
-      if (n < steps) base = cards.map(function (c, i) { return i * 360 / n; });
-      ring.style.setProperty('--r', R.toFixed(1) + 'px');
-      render();
-    }
-    function norm(d) { d = ((d + 180) % 360 + 360) % 360 - 180; return d; }
-    function render() {
-      var best = 0, bestD = 1e9;
-      cards.forEach(function (c, i) {
-        var rel = norm(base[i] * dirK + st.a);
-        var ar = Math.abs(rel);
-        var op = ar > 100 ? 0 : 1 - Math.pow(ar / 100, 2) * .75;
-        c.style.transform = 'translate(-50%, -50%) rotateY(' + rel.toFixed(2) + 'deg) translateZ(' + R.toFixed(1) + 'px)';
-        c.style.opacity = op.toFixed(3);
-        c.style.zIndex = String(1000 - Math.round(ar));
-        c.style.pointerEvents = ar > 80 ? 'none' : '';
-        c.tabIndex = -1;
-        if (ar < bestD) { bestD = ar; best = i; }
-      });
-      if (best !== front) {
-        front = best;
-        cards.forEach(function (c, i) { c.classList.toggle('is-front', i === front); c.setAttribute('aria-hidden', String(i !== front)); });
-        cards[front].tabIndex = 0;
-        var p = projectById(cards[front].getAttribute('data-project'));
-        if (idx) idx.textContent = String(front + 1).padStart(2, '0');
-        if (p) { capT.textContent = p[lang].title; capC.innerHTML = clientName(clientById(p.client)); }
-      }
-    }
-    function goTo(i, dur) {
-      i = ((i % n) + n) % n;
-      var target = st.a + norm(-base[i] * dirK - st.a);
-      if (tween) tween.kill();
-      if (!G || !motion || dur === 0) { st.a = target; render(); return; }
-      tween = G.to(st, { a: target, duration: dur || M.long, ease: M.move, onUpdate: render, onComplete: function () { tween = null; } });
-    }
-    function step(d) { goTo(front + d); restart(); }
-    function restart() {
-      clearInterval(auto); auto = 0;
-      if (!motion || !inView || hold) return;
-      auto = setInterval(function () { if (!document.hidden && viewer.hidden) goTo(front + 1); }, 3800);
-    }
-
-    // drag: the ring follows the pointer, then settles on the nearest piece (with a little momentum)
-    var drag = null;
-    stage.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0) return;
-      drag = { x: e.clientX, a: st.a, t: performance.now(), v: 0, moved: false, id: e.pointerId };
-      if (tween) { tween.kill(); tween = null; }
-      clearInterval(auto); auto = 0;
-    });
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-    function onMove(e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var dx = e.clientX - drag.x;
-      if (Math.abs(dx) > 6 && !drag.moved) { drag.moved = true; sec.classList.add('is-dragging'); }
-      if (!drag.moved) return;
-      var degPerPx = 360 / (2 * Math.PI * R) * .9, now = performance.now();
-      var na = drag.a + dx * degPerPx;
-      drag.v = (na - st.a) / Math.max(1, now - drag.t) * 16; drag.t = now;
-      st.a = na; render();
-    }
-    function onUp(e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var moved = drag.moved, v = drag.v;
-      drag = null;
-      sec.classList.remove('is-dragging');
-      if (!moved) return;
-      dragEnd = performance.now();
-      // project the throw a little, then snap to the piece that lands in front
-      // (the throw adds at most half a step, so a fast flick moves one piece, not a random number of them)
-      var stepDeg = base.length > 1 ? Math.abs(base[1] - base[0]) : 360, land = st.a + Math.max(-stepDeg / 2, Math.min(stepDeg / 2, v * 4)), best = 0, bestD = 1e9;
-      base.forEach(function (b, i) { var d = Math.abs(norm(b * dirK + land)); if (d < bestD) { bestD = d; best = i; } });
-      goTo(best, M.long);
-      restart();
-    }
-    // a drag must not open the piece under the pointer
-    cards.forEach(function (c, i) {
-      c.addEventListener('click', function (e) {
-        if (performance.now() - dragEnd < 350) { e.preventDefault(); return; }
-        if (i !== front) { goTo(i); restart(); return; }
-        openViewer(c.getAttribute('data-project'), c);
-      });
-    });
-    $('#orbitPrev').addEventListener('click', function () { step(-1); });
-    $('#orbitNext').addEventListener('click', function () { step(1); });
-    stage.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault();
-      var d = e.key === 'ArrowRight' ? 1 : -1;
-      step(rtl ? -d : d);
-    });
-    sec.addEventListener('pointerenter', function () { hold = true; restart(); });
-    sec.addEventListener('pointerleave', function () { hold = false; restart(); });
-    sec.addEventListener('focusin', function () { hold = true; restart(); });
-    sec.addEventListener('focusout', function () { hold = false; restart(); });
-    var io = new IntersectionObserver(function (en) { inView = en[0].isIntersecting; restart(); }, { threshold: .35 });
-    io.observe(sec);
-
-    var onResize = function () { layout(); goTo(front < 0 ? 0 : front, 0); };
-    window.addEventListener('resize', onResize);
-    layout();
-    goTo(0, 0);
-    // entrance: the ring swings in from a quarter turn while the section comes on screen
-    if (motion) {
-      var from = st.a - 90 * dirK;
-      var target = st.a;
-      st.a = from; render();
-      var tw = G.to(st, { a: target, duration: M.slow * 1.6, ease: M.out, onUpdate: render, paused: true });
-      var trig = ST.create({ trigger: sec, start: 'top 80%', once: true, onEnter: function () { tw.play(); } });
-      cleanups.push(function () { tw.kill(); trig.kill(); });
-    }
-    cleanups.push(function () {
-      clearInterval(auto); if (tween) tween.kill(); io.disconnect();
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
     });
   }
 
@@ -2528,14 +2874,12 @@
     if (fill) {
       G.fromTo(fill, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.timeline', start: 'top 75%', end: 'bottom 60%', scrub: .6 } });
     }
-    $$('.job', view).forEach(function (j) {
-      G.from(j.children, { y: 36, autoAlpha: 0, duration: M.long, ease: M.out, stagger: .08, clearProps: 'all',
-        scrollTrigger: { trigger: j, start: 'top 88%', once: true } });
-    });
-    G.from('.edu', { y: 30, autoAlpha: 0, duration: M.long, ease: M.out, clearProps: 'all', scrollTrigger: { trigger: '.edu', start: 'top 92%', once: true } });
+    $$('.job', view).forEach(function (j) { wwIn(j.children, 'parent', j); });
+    if ($('.edu', view)) wwIn($('.edu', view), 'parent', $('.edu', view));
     if ($('.certs', view)) {
-      G.from('.certs__head > *', { y: 24, autoAlpha: 0, duration: M.long, ease: M.out, stagger: .08, clearProps: 'all', scrollTrigger: { trigger: '.certs', start: 'top 88%', once: true } });
-      G.from('.certs .cert', { x: (root.dir === 'rtl' ? -1 : 1) * 90, autoAlpha: 0, duration: M.slow, ease: M.out, stagger: .05, clearProps: 'all', scrollTrigger: { trigger: '.certs__track', start: 'top 90%', once: true } });
+      wwIn($$('.certs__head > *', view), 'parent', $('.certs', view));
+      var cs = $$('.certs .cert', view);
+      if (cs.length) G.fromTo(cs, wwFrom('media'), wwTo('media', { stagger: .06, scrollTrigger: { trigger: $('.certs__track', view), start: 'top 85%', once: true } }));
     }
   }
 
@@ -2544,7 +2888,7 @@
     var t = setTimeout(function () {
       // #heroImg is hidden on purpose while the morph stands in for it.
       var figSel = root.classList.contains('is-gl') ? '.hero__copy' : '#heroImg';
-      $$('[data-rise], [data-split], [data-lines], ' + figSel + ', .job > *, .edu, .cat__head > *, .cert, .certs__head > *', view.parentNode).forEach(function (el) {
+      $$('[data-rise], [data-split], [data-lines], [data-ww], [data-ww="parent"] > *, .ww-char, .ww-word, .ww-cword, ' + figSel + ', .job > *, .edu, .cat__head > *, .cert, .certs__head > *', view.parentNode).forEach(function (el) {
         var cs = getComputedStyle(el);
         if (cs.visibility === 'hidden' || +cs.opacity < .05) { el.style.opacity = 1; el.style.visibility = 'visible'; el.style.transform = 'none'; }
       });
@@ -2579,7 +2923,7 @@
     // an identity is a page of its own, not a viewer slide
     if (p.identity) { location.hash = '#/identity/' + id; return; }
     lastFocus = from || document.activeElement;
-    var box = from && from.closest ? from.closest('.grid, .orbit__ring, .fresh__track') : null;
+    var box = from && from.closest ? from.closest('.grid, .wcards, .fresh__track') : null;
     viewerList = box ? $$('[data-project]', box).map(function (el) { return el.getAttribute('data-project'); }) : [id];
     viewerIdx = Math.max(0, viewerList.indexOf(id));
     fillViewer(p);
@@ -2764,7 +3108,28 @@
   });
 
   /* ---------- header, language ---------- */
+  // desktop top bar (owner, 2026-12-12): Home · Work · Experience · CV in the middle, Contact on the right
+  function renderTopNav() {
+    var t = ui(), cvn = CV_NAV[lang === 'ar' ? 'ar' : 'en'], nav = $('#topnav'), ct = $('#topContact');
+    if (!nav) return;
+    nav.setAttribute('aria-label', lang === 'ar' ? 'التنقّل' : 'Primary');
+    nav.innerHTML = ['home', 'work', 'experience', 'rig', 'cv'].map(function (r) {
+      return '<a class="topnav__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '">' + esc(r === 'cv' ? cvn.bar : t.nav[r]) + '</a>';
+    }).join('');
+    if (ct) ct.textContent = t.nav.contact;
+    var dock = $('#dock');
+    if (dock) {
+      dock.setAttribute('aria-label', lang === 'ar' ? 'تنقّل سريع' : 'Quick');
+      dock.innerHTML = ['home', 'work', 'experience', 'rig', 'cv', 'contact'].map(function (r) {
+        return '<a class="dock__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" tabindex="-1">' + esc(r === 'cv' ? (lang === 'ar' ? 'السيرة' : 'CV') : t.nav[r]) + '</a>';
+      }).join('');
+    }
+  }
   function setNav() {
+    $$('.topnav__link, .topnav__contact, .dock__link').forEach(function (a) {
+      var r = a.getAttribute('data-route'), on = current && (current.name === r || (r === 'work' && current.name === 'client'));
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     $$('.menu__link').forEach(function (a) {
       var r = a.getAttribute('data-route');
       if (current && current.name === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -2789,6 +3154,7 @@
         return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>';
       }).join('') + '</span>';
     $('#menuBtnLabel').textContent = menuOpen ? t.menuClose : t.menu;
+    renderTopNav();
     $$('.menu__link').forEach(function (a) {
       a.addEventListener('click', function () { closeMenu(true); });
     });
@@ -2802,6 +3168,7 @@
     menuBtn.setAttribute('aria-expanded', 'true');
     $('#menuBtnLabel').textContent = ui().menuClose;
     root.classList.add('menu-open');
+    setDock(false);
     // the page behind the menu leaves the tab order and the screen reader while it is open
     view.inert = true; document.getElementById('foot').inert = true;
     header.classList.remove('is-hidden');
@@ -2848,23 +3215,18 @@
     for (var i = 0; i < 4; i++) run += '<span class="foot__name">' + sig(t.footName) + '</span>' + STAR;
     $('#foot').innerHTML =
       '<div class="foot__top"><span>' + esc(p.name.join(' ')) + '</span>' + STAR + '<span>' + esc(t.edition) + '</span></div>' +
-      '<div class="foot__grid">' +
-        '<div class="foot__col">' +
-          '<p class="foot__k">' + esc(t.phone) + '</p><a class="u" href="' + esc(c.tel) + '"><bdi dir="ltr">' + esc(c.phone) + '</bdi></a>' +
-          '<p class="foot__k">' + esc(t.whatsappLabel) + '</p><a class="u" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><bdi dir="ltr">' + esc(c.whatsappNumber) + '</bdi></a>' +
-          '<p class="foot__k">' + esc(t.email) + '</p><a class="u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a>' +
-        '</div>' +
-        '<div class="foot__col foot__col--end">' +
-          '<p class="foot__k">' + esc(t.elsewhere) + '</p>' +
-          c.socials.map(function (s) { return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>'; }).join('') +
-          cvLink('u') +
-        '</div>' +
-      '</div>' +
+      // owner (2026-12-12): one small row across the site's width: the email and the accounts, no phone numbers
+      '<nav class="foot__links" aria-label="' + esc(t.elsewhere) + '">' +
+        '<a class="u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a>' +
+        c.socials.map(function (s) { return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>'; }).join('') +
+        cvLink('u') +
+      '</nav>' +
       '<div class="foot__marquee" aria-hidden="true"><div class="foot__track">' + run + '</div><div class="foot__track">' + run + '</div></div>' +
       '<p class="foot__legal"><span>© 2026 ' + esc(p.name.join(' ')) + '</span>' +
         '<button type="button" class="foot__pause u" id="footPause" aria-pressed="' + footPaused + '">' + esc(FOOT_T[lang][footPaused ? 'play' : 'pause']) + '</button>' +
         '<span>' + esc(t.rights) + '</span></p>';
     $('#foot').classList.toggle('is-paused', footPaused);
+    fitAll($('#foot'));
     $('#footPause').addEventListener('click', function () {
       footPaused = !footPaused;
       $('#foot').classList.toggle('is-paused', footPaused);
@@ -2986,11 +3348,21 @@
     }
   })();
 
-  var lastY = 0;
+  var lastY = 0, dockOn = false;
+  // the mini bar: on while the top bar is tucked away, never over the menu or the viewer
+  function setDock(on) {
+    var d = $('#dock'); if (!d) return;
+    on = on && !menuOpen && viewer.hidden;
+    if (on === dockOn) return;
+    dockOn = on;
+    d.classList.toggle('is-on', on);
+    $$('.dock__link', d).forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+  }
   function onScroll(y) {
     setHeaderTone(y);
     if (y > lastY + 6 && y > 140) header.classList.add('is-hidden');
     else if (y < lastY - 6 || y < 140) header.classList.remove('is-hidden');
+    setDock(header.classList.contains('is-hidden') && y > 260);
     lastY = y;
   }
 

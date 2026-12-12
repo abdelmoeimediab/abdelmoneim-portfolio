@@ -254,7 +254,7 @@
     { id: 'about', label: 'نبذة عني', paths: ['person.aboutImage', 'person.en.about', 'person.ar.about'] },
     { id: 'numbers', label: 'الأرقام والمعلومات', paths: ['info', 'currentClients'] },
     { id: 'fresh', label: 'أحدث الشغل', paths: ['fresh'] },
-    { id: 'featured', label: 'دايرة صفحة الأعمال', paths: ['featured'] },
+    { id: 'showcase', label: 'واجهة صفحة الأعمال', paths: ['showcase', 'showcaseTabs'] },
     { id: 'circle', label: 'شركاء الإبداع' },
     { id: 'contact', label: 'التواصل والروابط', paths: ['contact'] },
     { id: 'analytics', label: 'الإحصائيات' }
@@ -661,56 +661,144 @@
     await saveSite(['fresh']);
   };
 
-  /* Selected pieces: the orbit at the top of the Work page (site.featured, a list of project ids, in order) */
-  var featQuery = '', featClient = '', featKind = 'video';
-  var FEAT_KINDS = { video: 'فيديوهات بس', all: 'كل الشغل' };
-  RENDER.featured = function () {
-    var list = draft.site.featured || [];
+  /* Work page showcase (owner, 2026-12-12): per industry, one piece per client, in order.
+     Saved as site.showcase = { realestate: [project ids], corporate: [...], health, food, media }.
+     Until it is saved the site shows a default (same rule as SC_DEFAULT below, mirrored from app.js IND_OF). */
+  var SC_KEYS = ['realestate', 'corporate', 'health', 'food', 'media'];
+  var SC_NAMES = { realestate: 'العقارات', corporate: 'الشركات و B2B', health: 'الصحة والطب', food: 'المطاعم والضيافة', media: 'الإعلانات والميديا' };
+  var SC_DEFAULT = {
+    'ag-developers': 'realestate', 'owl-properties': 'realestate', 'bany': 'realestate',
+    'mb-engineering': 'corporate', 'essec-solar': 'corporate', 'rentex': 'corporate', 'planet-of-skills': 'corporate',
+    'refit-clinic': 'health', 'maher-waleed': 'health', 'dea': 'health', 'jal': 'health', 'omouma': 'health',
+    'kosharista': 'food', 'lafah-w-lazah': 'food', 'sky-hub': 'food', 'whwm': 'food',
+    'an-marketing': 'media', 'triora': 'media', 'maghawry': 'media', 'glorivia': 'media', 'yora': 'media'
+  };
+  var scInd = 'realestate', scQuery = '', scClient = '', scKind = 'yt';
+  // the MB companies count as one client
+  function scGroupId(cid) {
+    var g = (draft.site.groups || []).filter(function (x) { return x.members.indexOf(cid) !== -1; })[0];
+    return g ? g.id : cid;
+  }
+  function scGroupParent(cid) {
+    var g = (draft.site.groups || []).filter(function (x) { return x.members.indexOf(cid) !== -1; })[0];
+    return g ? g.parent : cid;
+  }
+  function scDefaults() {
+    var out = {}, seen = {};
+    SC_KEYS.forEach(function (k) { out[k] = []; });
+    data.companies.forEach(function (c) {
+      var gid = scGroupId(c.id), key = SC_DEFAULT[scGroupParent(c.id)];
+      if (!key || seen[gid]) return;
+      var items = data.projects.filter(function (p) { return scGroupId(p.client) === gid; });
+      var feat = draft.site.featured || [];
+      var lead = items.filter(function (p) { return feat.indexOf(p.id) !== -1; })[0] ||
+        items.filter(function (p) { return p.ratio === '16:9' && p.type === 'video'; })[0] ||
+        items.filter(function (p) { return p.type === 'video'; })[0] || items[0];
+      if (!lead) return;
+      seen[gid] = true;
+      out[key].push(lead.id);
+    });
+    return out;
+  }
+  function scList() {
+    if (!draft.site.showcase) draft.site.showcase = scDefaults();   // shown as it is live now; saved only on «حفظ»
+    SC_KEYS.forEach(function (k) { if (!draft.site.showcase[k]) draft.site.showcase[k] = []; });
+    return draft.site.showcase[scInd];
+  }
+  // the industry bar: order, show / hide, optional names (site.showcaseTabs); the first shown tab opens the page
+  function scTabs() {
+    var conf = draft.site.showcaseTabs || [], seen = {}, out = [];
+    conf.forEach(function (t) { if (SC_KEYS.indexOf(t.key) !== -1 && !seen[t.key]) { seen[t.key] = true; out.push(t); } });
+    SC_KEYS.forEach(function (k) { if (!seen[k]) out.push({ key: k, show: true, en: '', ar: '' }); });
+    draft.site.showcaseTabs = out;
+    return out;
+  }
+  var SC_EN = { realestate: 'Real Estate', corporate: 'Corporate & B2B', health: 'Healthcare & Medical', food: 'F&B & Hospitality', media: 'Commercials & Media' };
+  RENDER.showcase = function () {
+    var list = scList(), saved = !!(data.site && data.site.showcase);
+    var bar = scTabs().map(function (t, i, all) {
+      var n = (draft.site.showcase[t.key] || []).length;
+      return '<div class="card' + (t.show === false ? ' is-off' : '') + '">' +
+        '<div class="card__body">' +
+          '<label class="chip"><input type="checkbox" data-sctab="' + i + '"' + (t.show === false ? '' : ' checked') + '> <b>' + SC_NAMES[t.key] + '</b> <span class="lat">' + SC_EN[t.key] + ' · ' + n + ' عميل</span>' +
+            (i === 0 || all.slice(0, i).every(function (x) { return x.show === false; }) ? (t.show === false ? '' : ' <span class="lat">← الصفحة بتفتح عليه</span>') : '') + '</label>' +
+          pair('اسم تاني (اختياري)', 'site.showcaseTabs.' + i + '.en', 'site.showcaseTabs.' + i + '.ar', { hintAr: 'سيبه فاضي عشان يفضل «' + SC_NAMES[t.key] + '».' }) +
+        '</div>' +
+        '<div class="card__tools">' + moveBtns(i, all.length, 'sctabs').replace(/<button[^>]*data-remove[^>]*>[^<]*<\/button>/, '') + '</div></div>';
+    }).join('');
+    var tabs = '<div class="row">' + SC_KEYS.map(function (k) {
+      return '<button type="button" class="btn btn--sm' + (k === scInd ? '' : ' btn--ghost') + '" data-scind="' + k + '" aria-pressed="' + (k === scInd) + '">' +
+        SC_NAMES[k] + ' <span class="lat">(' + (draft.site.showcase[k] || []).length + ')</span></button>';
+    }).join('') + '</div>';
     var items = list.length ? list.map(function (id, i) {
       var p = projectById(id);
       return '<div class="card">' +
         '<span class="card__thumb" style="background-image:url(\'' + esc(posterOf(p)) + '\')"></span>' +
-        '<div class="card__body"><p class="card__title">' + esc(p ? p.ar.title : id) + '</p><p class="card__sub lat">' + esc(p ? coName(companyById(p.client)) + ' · ' + p.ratio : 'مش موجود') + '</p></div>' +
-        '<div class="card__tools">' + moveBtns(i, list.length, 'featured') + '</div></div>';
-    }).join('') : '<p class="empty">الدايرة فاضية، فمش هتظهر في صفحة الأعمال. ضيف من تحت.</p>';
-    var q = featQuery.toLowerCase();
+        '<div class="card__body"><p class="card__title">' + esc(p ? p.ar.title + ' / ' + p.en.title : id) + '</p><p class="card__sub lat">' + esc(p ? coName(companyById(p.client)) + ' · ' + p.ratio : 'مش موجود') + '</p></div>' +
+        '<div class="card__tools">' + moveBtns(i, list.length, 'showcase') + '</div></div>';
+    }).join('') : '<p class="empty">المجال ده فاضي، فمش هيظهر كتاب في صفحة الأعمال. ضيف من تحت.</p>';
+    var q = scQuery.toLowerCase();
     var found = data.projects.filter(function (p) {
-      if (featKind === 'video' && p.type !== 'video') return false;
-      if (featClient && p.client !== featClient) return false;
+      if (scKind === 'video' && p.type !== 'video') return false;
+      if (scKind === 'yt' && !(p.youtube && p.type === 'video')) return false;
+      if (scClient && scGroupId(p.client) !== scClient) return false;
       if (!q) return true;
       return (p.en.title + ' ' + p.ar.title + ' ' + coName(companyById(p.client))).toLowerCase().indexOf(q) !== -1;
     }).slice(0, 80);
+    var clients = data.companies.filter(function (c) { return scGroupId(c.id) === c.id || scGroupParent(c.id) === c.id; });
     var body = '<div class="row">' +
-        '<label class="field"><span class="field__k">دوّر</span><input type="search" id="feq" value="' + esc(featQuery) + '" placeholder="اسم الشغل أو العميل"></label>' +
-        '<label class="field"><span class="field__k">العميل</span><select id="fec"><option value="">كل العملاء</option>' + data.companies.map(function (c) {
-          return '<option value="' + esc(c.id) + '"' + (c.id === featClient ? ' selected' : '') + '>' + esc(c.nameEn) + '</option>';
+        '<label class="field"><span class="field__k">دوّر</span><input type="search" id="scq" value="' + esc(scQuery) + '" placeholder="اسم الشغل أو العميل"></label>' +
+        '<label class="field"><span class="field__k">العميل</span><select id="scc"><option value="">كل العملاء</option>' + clients.map(function (c) {
+          var gid = scGroupId(c.id);
+          return '<option value="' + esc(gid) + '"' + (gid === scClient ? ' selected' : '') + '>' + esc(c.nameEn) + '</option>';
         }).join('') + '</select></label>' +
-        '<label class="field"><span class="field__k">النوع</span><select id="fek">' + Object.keys(FEAT_KINDS).map(function (k) {
-          return '<option value="' + k + '"' + (k === featKind ? ' selected' : '') + '>' + FEAT_KINDS[k] + '</option>';
+        '<label class="field"><span class="field__k">النوع</span><select id="sck">' + Object.keys(FEAT_KINDS).map(function (k) {
+          return '<option value="' + k + '"' + (k === scKind ? ' selected' : '') + '>' + FEAT_KINDS[k] + '</option>';
         }).join('') + '</select></label></div>' +
       '<div class="picker">' + found.map(function (p) {
         var on = list.indexOf(p.id) !== -1;
-        return '<button type="button" class="pick" data-fpick="' + esc(p.id) + '" aria-pressed="' + on + '"' + (on ? ' disabled' : '') + '>' +
+        return '<button type="button" class="pick" data-scpick="' + esc(p.id) + '" aria-pressed="' + on + '"' + (on ? ' disabled' : '') + '>' +
           '<span class="pick__img" style="background-image:url(\'' + esc(posterOf(p)) + '\')"></span>' +
           '<span class="pick__t">' + esc(p.ar.title) + '</span><span class="pick__c lat">' + esc(coName(companyById(p.client))) + '</span></button>';
       }).join('') + '</div>' +
       (found.length ? '' : '<p class="empty">مفيش نتايج.</p>');
-    return head('الدايرة في صفحة الأعمال', 'الشغل اللي بيلف في الدايرة فوق صفحة الأعمال («Selected pieces»)، بنفس الترتيب ده. الأحسن من 6 لـ 12 قطعة.') +
-      block('اللي في الدايرة دلوقتي', '<div class="list">' + items + '</div>', list.length + ' شغل') +
-      block('ضيف للدايرة', body);
+    return head('واجهة صفحة الأعمال', 'لكل مجال: العملاء اللي بيظهروا تحت التاب بتاعه، بالترتيب ده، وشغلانة واحدة لكل عميل. الموقع بيعرض بس الفيديوهات اللي بتشتغل لوحدها (يوتيوب)؛ المجال اللي مفيهوش منها مش بيظهر، والصفحة بتقلب بين المجالات لوحدها. لو اخترت شغلانة تانية لنفس العميل بتاخد مكان القديمة.' +
+        (saved ? '' : ' <b>لسه متحفظش:</b> اللي قدامك هو الترتيب الافتراضي اللي ظاهر في الموقع دلوقتي.')) +
+      block('بار المجالات في الموقع', '<p class="sec__lead">رتّب التابات بالأسهم، وشيل العلامة من أي مجال عشان يتخبّى. أول مجال ظاهر هو اللي الصفحة بتفتح عليه. مجال من غير عملاء مش بيظهر حتى لو متعلّم.</p><div class="list">' + bar + '</div>') +
+      block('المجال اللي بتختار شغله', tabs) +
+      block('اللي ظاهر في «' + SC_NAMES[scInd] + '»', '<div class="list">' + items + '</div>', list.length + ' عميل') +
+      block('ضيف أو غيّر شغلانة عميل', body);
   };
-  RENDER.featured.bind = function (pane) {
-    bindList(pane, { featured: function () { return draft.site.featured; } });
-    var fq = $('#feq', pane), fc = $('#fec', pane), fk = $('#fek', pane), t = 0;
-    if (fq) fq.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { featQuery = fq.value; var d = dirty; paint(); markDirty(d); var n = $('#feq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); });
-    if (fc) fc.addEventListener('change', function () { featClient = fc.value; var d = dirty; paint(); markDirty(d); });
-    if (fk) fk.addEventListener('change', function () { featKind = fk.value; var d = dirty; paint(); markDirty(d); });
-    $$('[data-fpick]', pane).forEach(function (b) {
-      b.addEventListener('click', function () {
-        draft.site.featured = draft.site.featured || [];
-        draft.site.featured.push(b.getAttribute('data-fpick'));
+  var FEAT_KINDS = { yt: 'بيشتغل لوحده (يوتيوب)', video: 'فيديوهات بس', all: 'كل الشغل' };
+  RENDER.showcase.bind = function (pane) {
+    bindList(pane, { showcase: scList, sctabs: scTabs });
+    $$('[data-sctab]', pane).forEach(function (c) {
+      c.addEventListener('change', function () {
+        scTabs()[+c.getAttribute('data-sctab')].show = c.checked;
         markDirty(true); paint(); markDirty(true);
-        toast('اتضاف لآخر الدايرة. متنساش تحفظ.');
+      });
+    });
+    $$('[data-scind]', pane).forEach(function (b) {
+      b.addEventListener('click', function () { scInd = b.getAttribute('data-scind'); var d = dirty; paint(); markDirty(d); });
+    });
+    var fq = $('#scq', pane), fc = $('#scc', pane), fk = $('#sck', pane), t = 0;
+    if (fq) fq.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { scQuery = fq.value; var d = dirty; paint(); markDirty(d); var n = $('#scq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 250); });
+    if (fc) fc.addEventListener('change', function () { scClient = fc.value; var d = dirty; paint(); markDirty(d); });
+    if (fk) fk.addEventListener('change', function () { scKind = fk.value; var d = dirty; paint(); markDirty(d); });
+    $$('[data-scpick]', pane).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-scpick'), p = projectById(id), list = scList();
+        var gid = p ? scGroupId(p.client) : null, at = -1;
+        // one piece per client per industry: a new pick for the same client takes the old one's place
+        list.forEach(function (x, i) { var q = projectById(x); if (q && scGroupId(q.client) === gid) at = i; });
+        if (at !== -1) list[at] = id; else list.push(id);
+        // a client sits in one industry: take it out of the others
+        SC_KEYS.forEach(function (k) {
+          if (k === scInd) return;
+          draft.site.showcase[k] = draft.site.showcase[k].filter(function (x) { var q = projectById(x); return !q || scGroupId(q.client) !== gid; });
+        });
+        markDirty(true); paint(); markDirty(true);
+        toast(at !== -1 ? 'اتغيّرت شغلانة العميل ده. متنساش تحفظ.' : 'اتضاف لآخر المجال. متنساش تحفظ.');
       });
     });
   };
