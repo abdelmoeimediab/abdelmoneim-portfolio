@@ -76,6 +76,7 @@ function validate(S) {
   });
   (S.fresh || []).forEach((f) => { if (!pid.has(f.id)) errs.push('fresh: unknown project ' + f.id); });
   (S.featured || []).forEach((id) => { if (!pid.has(id)) errs.push('featured: unknown project ' + id); });
+  (S.showcaseTabs || []).forEach((t) => { if (!['realestate', 'corporate', 'health', 'food', 'media'].includes(t.key)) errs.push('showcaseTabs: unknown key ' + t.key); });
   Object.keys(S.showcase || {}).forEach((k) => (S.showcase[k] || []).forEach((id) => { if (!pid.has(id)) errs.push('showcase.' + k + ': unknown project ' + id); }));
   return errs;
 }

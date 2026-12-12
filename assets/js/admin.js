@@ -254,7 +254,7 @@
     { id: 'about', label: 'نبذة عني', paths: ['person.aboutImage', 'person.en.about', 'person.ar.about'] },
     { id: 'numbers', label: 'الأرقام والمعلومات', paths: ['info', 'currentClients'] },
     { id: 'fresh', label: 'أحدث الشغل', paths: ['fresh'] },
-    { id: 'showcase', label: 'واجهة صفحة الأعمال', paths: ['showcase'] },
+    { id: 'showcase', label: 'واجهة صفحة الأعمال', paths: ['showcase', 'showcaseTabs'] },
     { id: 'circle', label: 'شركاء الإبداع' },
     { id: 'contact', label: 'التواصل والروابط', paths: ['contact'] },
     { id: 'analytics', label: 'الإحصائيات' }
@@ -705,8 +705,27 @@
     SC_KEYS.forEach(function (k) { if (!draft.site.showcase[k]) draft.site.showcase[k] = []; });
     return draft.site.showcase[scInd];
   }
+  // the industry bar: order, show / hide, optional names (site.showcaseTabs); the first shown tab opens the page
+  function scTabs() {
+    var conf = draft.site.showcaseTabs || [], seen = {}, out = [];
+    conf.forEach(function (t) { if (SC_KEYS.indexOf(t.key) !== -1 && !seen[t.key]) { seen[t.key] = true; out.push(t); } });
+    SC_KEYS.forEach(function (k) { if (!seen[k]) out.push({ key: k, show: true, en: '', ar: '' }); });
+    draft.site.showcaseTabs = out;
+    return out;
+  }
+  var SC_EN = { realestate: 'Real Estate', corporate: 'Corporate & B2B', health: 'Healthcare & Medical', food: 'F&B & Hospitality', media: 'Commercials & Media' };
   RENDER.showcase = function () {
     var list = scList(), saved = !!(data.site && data.site.showcase);
+    var bar = scTabs().map(function (t, i, all) {
+      var n = (draft.site.showcase[t.key] || []).length;
+      return '<div class="card' + (t.show === false ? ' is-off' : '') + '">' +
+        '<div class="card__body">' +
+          '<label class="chip"><input type="checkbox" data-sctab="' + i + '"' + (t.show === false ? '' : ' checked') + '> <b>' + SC_NAMES[t.key] + '</b> <span class="lat">' + SC_EN[t.key] + ' · ' + n + ' عميل</span>' +
+            (i === 0 || all.slice(0, i).every(function (x) { return x.show === false; }) ? (t.show === false ? '' : ' <span class="lat">← الصفحة بتفتح عليه</span>') : '') + '</label>' +
+          pair('اسم تاني (اختياري)', 'site.showcaseTabs.' + i + '.en', 'site.showcaseTabs.' + i + '.ar', { hintAr: 'سيبه فاضي عشان يفضل «' + SC_NAMES[t.key] + '».' }) +
+        '</div>' +
+        '<div class="card__tools">' + moveBtns(i, all.length, 'sctabs').replace(/<button[^>]*data-remove[^>]*>[^<]*<\/button>/, '') + '</div></div>';
+    }).join('');
     var tabs = '<div class="row">' + SC_KEYS.map(function (k) {
       return '<button type="button" class="btn btn--sm' + (k === scInd ? '' : ' btn--ghost') + '" data-scind="' + k + '" aria-pressed="' + (k === scInd) + '">' +
         SC_NAMES[k] + ' <span class="lat">(' + (draft.site.showcase[k] || []).length + ')</span></button>';
@@ -744,13 +763,20 @@
       (found.length ? '' : '<p class="empty">مفيش نتايج.</p>');
     return head('واجهة صفحة الأعمال', 'لكل مجال: العملاء اللي بيظهروا تحت التاب بتاعه، بالترتيب ده، وشغلانة واحدة لكل عميل (الفيديو أو الشغل اللي بيظهر في الكارت). لو اخترت شغلانة تانية لنفس العميل بتاخد مكان القديمة.' +
         (saved ? '' : ' <b>لسه متحفظش:</b> اللي قدامك هو الترتيب الافتراضي اللي ظاهر في الموقع دلوقتي.')) +
-      block('المجال', tabs) +
+      block('بار المجالات في الموقع', '<p class="sec__lead">رتّب التابات بالأسهم، وشيل العلامة من أي مجال عشان يتخبّى. أول مجال ظاهر هو اللي الصفحة بتفتح عليه. مجال من غير عملاء مش بيظهر حتى لو متعلّم.</p><div class="list">' + bar + '</div>') +
+      block('المجال اللي بتختار شغله', tabs) +
       block('اللي ظاهر في «' + SC_NAMES[scInd] + '»', '<div class="list">' + items + '</div>', list.length + ' عميل') +
       block('ضيف أو غيّر شغلانة عميل', body);
   };
   var FEAT_KINDS = { video: 'فيديوهات بس', all: 'كل الشغل' };
   RENDER.showcase.bind = function (pane) {
-    bindList(pane, { showcase: scList });
+    bindList(pane, { showcase: scList, sctabs: scTabs });
+    $$('[data-sctab]', pane).forEach(function (c) {
+      c.addEventListener('change', function () {
+        scTabs()[+c.getAttribute('data-sctab')].show = c.checked;
+        markDirty(true); paint(); markDirty(true);
+      });
+    });
     $$('[data-scind]', pane).forEach(function (b) {
       b.addEventListener('click', function () { scInd = b.getAttribute('data-scind'); var d = dirty; paint(); markDirty(d); });
     });

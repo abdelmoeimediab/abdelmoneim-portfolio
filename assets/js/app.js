@@ -1255,7 +1255,18 @@
       return { x: x, items: items, lead: lead };
     }).filter(function (c) { return c.lead; });
   }
-  function indKeys() { return IND_KEYS.filter(function (k) { return indClients(k).length; }); }
+  // tab order, visibility and names: the dashboard's site.showcaseTabs ([{ key, show, en, ar }]) when set
+  function indTabs() {
+    var conf = S.showcaseTabs || [], seen = {}, out = [];
+    conf.forEach(function (t) { if (IND_KEYS.indexOf(t.key) !== -1 && !seen[t.key]) { seen[t.key] = true; out.push(t); } });
+    IND_KEYS.forEach(function (k) { if (!seen[k]) out.push({ key: k, show: true }); });
+    return out;
+  }
+  function indName(k) {
+    var t = indTabs().filter(function (x) { return x.key === k; })[0];
+    return (t && t[lang] && String(t[lang]).trim()) || it().names[k];
+  }
+  function indKeys() { return indTabs().filter(function (t) { return t.show !== false && indClients(t.key).length; }).map(function (t) { return t.key; }); }
   function indCardsHtml(key) {
     var w = it();
     return indClients(key).map(function (c, i) {
@@ -1277,7 +1288,7 @@
     var w = it(), keys = indKeys();
     if (!indPick || keys.indexOf(indPick) === -1) indPick = keys[0];
     var pills = keys.map(function (k) {
-      return '<button type="button" class="wpill" data-ind="' + k + '" aria-pressed="' + (k === indPick) + '"><i aria-hidden="true"></i>' + esc(w.names[k]) + '</button>';
+      return '<button type="button" class="wpill" data-ind="' + k + '" aria-pressed="' + (k === indPick) + '"><i aria-hidden="true"></i>' + esc(indName(k)) + '</button>';
     }).join('');
     return '<header class="whero">' +
         '<div class="whero__bg" aria-hidden="true"><span class="whero__beam"></span><span class="whero__beam whero__beam--b"></span><span class="whero__grain"></span></div>' +
