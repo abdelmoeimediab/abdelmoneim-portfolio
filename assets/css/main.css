@@ -1942,3 +1942,14 @@ html[lang="ar"] .dock__link { font-family: 'Alexandria', sans-serif; }
 /* group "+" in the strip: frameless */
 .co-chip__plus, html[data-theme="dark"] .co-chip__plus { background: none !important; color: var(--teal-ink); }
 .co-chip__plus::before, .co-chip__plus::after { background: currentColor; width: 10px; }
+
+/* ---------- Work preloader (owner, 2026-12-12): obsidian + emerald atmosphere, no text, no boxes ---------- */
+.wpre { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; pointer-events: none;
+  background: radial-gradient(60% 50% at 50% 50%, rgba(0, 170, 131, .14), transparent 70%), radial-gradient(120% 90% at 50% 120%, rgba(0, 105, 79, .25), transparent 60%), #0A0F0D; }
+.wpre[hidden] { display: none; }
+.wpre__svg { width: min(1000px, 92vw); height: auto; overflow: visible; }
+.wpre__ico { fill: none; stroke: #ECEAE3; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.wpre__ico .wpre__dot { fill: #3FD9B0; stroke: none; }
+.wpre__halo { fill: rgba(63, 217, 176, .14); }
+.wpre__p { fill: #3FD9B0; }
+@media (max-width: 640px) { .wpre__svg { width: 96vw; } }

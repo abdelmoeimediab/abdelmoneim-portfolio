@@ -80,6 +80,45 @@
   <!-- Mini bar: shows at the bottom while the top bar is tucked away (owner, 2026-12-12) -->
   <nav class="dock" id="dock" aria-label="Quick"></nav>
 
+  <!-- Work preloader (owner, 2026-12-12): an emerald flow line through three tool marks while /work loads behind -->
+  <div class="wpre" id="wpre" aria-hidden="true" hidden>
+    <svg class="wpre__svg" viewBox="0 0 1000 220" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="wpreBase" x1="40" y1="0" x2="960" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#00AA83" stop-opacity="0"/><stop offset=".12" stop-color="#00AA83" stop-opacity=".35"/>
+          <stop offset=".88" stop-color="#00AA83" stop-opacity=".35"/><stop offset="1" stop-color="#00AA83" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="wprePulse" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#3FD9B0" stop-opacity="0"/><stop offset=".75" stop-color="#3FD9B0"/><stop offset="1" stop-color="#ECEAE3"/>
+        </linearGradient>
+        <filter id="wpreGlow" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <line class="wpre__base" x1="40" y1="110" x2="960" y2="110" stroke="url(#wpreBase)" stroke-width="1.5"/>
+      <g class="wpre__parts"></g>
+      <rect class="wpre__pulse" x="-160" y="108" width="160" height="4" rx="2" fill="url(#wprePulse)" filter="url(#wpreGlow)"/>
+      <g transform="translate(200 110)"><g class="wpre__node" data-x="200">
+        <circle class="wpre__halo" r="44"/>
+        <g class="wpre__ico">
+          <path d="M0 -22V22M-22 0H22M-15.5 -15.5L15.5 15.5M-15.5 15.5L15.5 -15.5"/>
+          <circle r="3.2" class="wpre__dot"/>
+        </g>
+      </g></g>
+      <g transform="translate(500 110)"><g class="wpre__node" data-x="500">
+        <circle class="wpre__halo" r="44"/>
+        <g class="wpre__ico">
+          <path d="M-24 20L0 -22L24 20"/><path d="M-12 20L0 -1L12 20"/>
+        </g>
+      </g></g>
+      <g transform="translate(800 110)"><g class="wpre__node" data-x="800">
+        <circle class="wpre__halo" r="44"/>
+        <g class="wpre__ico">
+          <rect x="-15" y="-23" width="30" height="46" rx="3"/>
+          <path d="M-8 -14H8M-8 -8H8"/><circle cx="0" cy="12" r="5"/><circle cx="9" cy="-18" r="1.4" class="wpre__dot"/>
+        </g>
+      </g></g>
+    </svg>
+  </div>
+
   <!-- Full-screen menu -->
   <div class="menu" id="menu" hidden>
     <nav class="menu__nav" id="menuNav" aria-label="Main"></nav>

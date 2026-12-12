@@ -124,6 +124,8 @@
     // leaving a company page for Home (Back link or swipe): land on the clients list, where it was opened from
     if (current && current.name === 'client' && r.name === 'home') returnTo = 'clients';
     if (!busy && current && r.name === 'work' && current.name === 'work') { current = r; updateWork(true); return; }
+    if (preOn) preCancel();
+    if (motion && r.name === 'work' && !(current && current.name === 'work')) { pendingMorph = cleanMorph(); if (busy) stopNav(); workPreload(r); return; }
     if (!current || !motion) { pendingMorph = cleanMorph(); show(r); enter(r); return; }
     if (r.name === 'client' && pendingMorph && !busy) { morphToCompany(r); return; }
     pendingMorph = cleanMorph();
@@ -2034,6 +2036,106 @@
       });
     });
     bindCursorTargets(ctx);
+  }
+
+  /* ---------- Work preloader (owner, 2026-12-12) ----------
+     An emerald flow line: particles and a light pulse travel left to right and light up three marks (an AI spark, an
+     arch, a workstation). Meanwhile /work is rendered behind it and its first assets load: fonts, the posters of the
+     first client frames, the YouTube player API (the Shorts below autoplay through it). It leaves when they are
+     ready, after at least 1.4 s (one full pass) and at most 3.5 s. Without motion (reduced motion / no GSAP) the
+     page shows at once. */
+  var preOn = false, preTl = null, preToken = 0;
+  var PRE_MIN = 1400, PRE_MAX = 3500, PRE_PASS = 1.25;
+  function preBuild(el) {
+    var parts = $('.wpre__parts', el);
+    if (parts.childNodes.length) return;
+    var ns = 'http://www.w3.org/2000/svg', html = '';
+    for (var i = 0; i < 16; i++) html += '<circle class="wpre__p" cx="40" cy="' + (110 + (Math.random() * 14 - 7)).toFixed(1) + '" r="' + (1 + Math.random() * 1.6).toFixed(1) + '"/>';
+    parts.innerHTML = html;
+  }
+  function preRun(el) {
+    var nodes = $$('.wpre__node', el), parts = $$('.wpre__p', el), pulse = $('.wpre__pulse', el);
+    G.set(el, { autoAlpha: 1 });
+    G.set('.wpre__svg', { autoAlpha: 1, scale: 1 });
+    G.set('.wpre__base', { scaleX: 0, transformOrigin: '0% 50%' });
+    G.set(nodes, { autoAlpha: 0, y: 8 });
+    G.set($$('.wpre__halo', el), { autoAlpha: 0, scale: .6, transformOrigin: '50% 50%' });
+    G.set(pulse, { x: 0 });
+    var tl = G.timeline();
+    tl.to('.wpre__base', { scaleX: 1, duration: .55, ease: 'expo.out' }, 0)
+      .to(nodes, { autoAlpha: .55, y: 0, duration: .5, ease: 'power3.out', stagger: .06 }, .05);
+    // one pass: constant speed (linear) so each mark lights exactly when the pulse reaches it
+    var pass = G.timeline({ repeat: -1 });
+    pass.fromTo(pulse, { x: 0 }, { x: 1120, duration: PRE_PASS, ease: 'none' }, 0);
+    nodes.forEach(function (n) {
+      var at = (+n.getAttribute('data-x') + 160 - 40) / 1120 * PRE_PASS - .06;
+      var halo = $('.wpre__halo', n), ico = $('.wpre__ico', n);
+      pass.to(n, { autoAlpha: 1, duration: .18, ease: 'power2.out' }, at)
+          .to(halo, { autoAlpha: 1, scale: 1, duration: .22, ease: 'power2.out' }, at)
+          .to(ico, { scale: 1.06, transformOrigin: '50% 50%', duration: .18, ease: 'power2.out' }, at)
+          .to(ico, { scale: 1, duration: .5, ease: 'power3.out' }, at + .18)
+          .to(halo, { autoAlpha: 0, scale: 1.15, duration: .6, ease: 'power2.out' }, at + .22)
+          .to(n, { autoAlpha: .55, duration: .6, ease: 'power2.out' }, at + .3);
+    });
+    parts.forEach(function (p, i) {
+      var d = .9 + Math.random() * .7;
+      pass.fromTo(p, { attr: { cx: 40 }, autoAlpha: 0 }, { attr: { cx: 960 }, duration: d, ease: 'none' }, (i / parts.length) * PRE_PASS * .9)
+          .to(p, { autoAlpha: .9, duration: .15, ease: 'none' }, (i / parts.length) * PRE_PASS * .9)
+          .to(p, { autoAlpha: 0, duration: .2, ease: 'none' }, (i / parts.length) * PRE_PASS * .9 + d - .2);
+    });
+    tl.add(pass, .2);
+    return tl;
+  }
+  // what /work needs before it is shown: fonts, the first client posters, the YouTube player API
+  function workReady() {
+    var waits = [];
+    if (document.fonts) waits.push(document.fonts.ready);
+    $$('.wcard__media img', view).slice(0, 4).forEach(function (img) {
+      img.loading = 'eager';
+      waits.push(img.decode ? img.decode().catch(function () {}) : Promise.resolve());
+    });
+    if ($('[data-project]', view)) waits.push(loadYT().catch(function () {}));
+    return Promise.all(waits);
+  }
+  function workPreload(r) {
+    var el = $('#wpre'), token = ++preToken, t0 = Date.now(), first = !current;
+    if (!el) { show(r); enter(r); return; }
+    preBuild(el);
+    el.hidden = false; preOn = true; busy = true;
+    if (preTl) preTl.kill();
+    G.set(el, { autoAlpha: first ? 1 : 0 });
+    preTl = preRun(el);
+    var go = function () {
+      if (token !== preToken) return;
+      show(r);           // /work renders behind the overlay and starts loading
+      var done = false;
+      var leave = function () {
+        if (done || token !== preToken) return; done = true;
+        var wait = Math.max(0, PRE_MIN - (Date.now() - t0));
+        setTimeout(function () {
+          if (token !== preToken) return;
+          enter(r);
+          G.to('.wpre__svg', { autoAlpha: 0, scale: .985, duration: .45, ease: 'power2.out' });
+          G.to(el, { autoAlpha: 0, duration: .6, ease: 'power2.out', delay: .1, onComplete: function () {
+            if (token !== preToken) return;
+            if (preTl) { preTl.kill(); preTl = null; }
+            el.hidden = true; preOn = false; busy = false;
+          } });
+        }, wait);
+      };
+      workReady().then(leave);
+      setTimeout(leave, Math.max(0, PRE_MAX - (Date.now() - t0)));
+    };
+    if (first) go();
+    else G.to(el, { autoAlpha: 1, duration: .35, ease: 'power2.out', onComplete: go });
+  }
+  // a new page asked for while the preloader is up: drop it at once
+  function preCancel() {
+    preToken++;
+    var el = $('#wpre');
+    if (preTl) { preTl.kill(); preTl = null; }
+    if (el) { G.killTweensOf(el); el.hidden = true; G.set(el, { autoAlpha: 0 }); }
+    preOn = false; busy = false;
   }
 
   /* ---------- entrance animations ---------- */
