@@ -1154,7 +1154,7 @@
      while those hold work) and can narrow it to one company. Labels live here, not in the database ui strings. */
   var WORK_T = {
     en: {
-      byType: 'Browse by type', byCompany: 'Or by company', allCo: 'All companies', openCo: 'Open the company page',
+      byType: 'Browse by type', byCompany: 'Or by company', allTitle: 'Every piece, by type', allLine: 'Pick a format, then narrow it to one brand.', allCo: 'All companies', openCo: 'Open the company page',
       none: 'No pieces of this type for this company yet.',
       tabs: {
         social: ['Social Media Design', 'Campaign posts, carousels and motion posts built for the feed.'],
@@ -1166,7 +1166,7 @@
       }
     },
     ar: {
-      byType: 'اتفرّج حسب النوع', byCompany: 'أو حسب الشركة', allCo: 'كل الشركات', openCo: 'افتح صفحة الشركة',
+      byType: 'اتفرّج حسب النوع', byCompany: 'أو حسب الشركة', allTitle: 'كل الشغل، حسب النوع', allLine: 'اختار الشكل، وبعدها ضيّقه على براند واحد.', allCo: 'كل الشركات', openCo: 'افتح صفحة الشركة',
       none: 'لسه مفيش شغل من النوع ده للشركة دي.',
       tabs: {
         social: ['تصميم السوشيال ميديا', 'بوستات حملات وكاروسيل وبوستات متحركة معمولة للفيد.'],
@@ -1178,7 +1178,8 @@
       }
     }
   };
-  var WORK_TABS = ['social', 'reels', 'shorts', 'videos', 'identity', 'print'];
+  // Reels first: the Work page opens on them (owner, 2026-12-12)
+  var WORK_TABS = ['reels', 'shorts', 'social', 'videos', 'identity', 'print'];
   // old #/work/<category> links still land on the right type
   var CAT_TO_TAB = { social: 'social', reels: 'reels', cinematics: 'videos', motion: 'videos', ai: 'videos', identity: 'identity', print: 'print' };
   function wt() { return WORK_T[lang] || WORK_T.en; }
@@ -1361,9 +1362,10 @@
         indHeroHtml() +
       '<div class="page work-body">' +
         '<div class="browse">' +
-          '<p class="browse__k" data-rise>' + esc(w.byType) + '</p>' +
+          '<h2 class="browse__title" data-rise>' + esc(w.allTitle) + '</h2>' +
+          '<p class="browse__line" data-rise>' + esc(w.allLine) + '</p>' +
           '<div class="filters" role="group" aria-label="' + esc(w.byType) + '" data-rise>' + tabs + '<span class="filters__bar" aria-hidden="true"></span></div>' +
-          '<p class="browse__k browse__k--co" data-rise>' + esc(w.byCompany) + '</p>' +
+
           '<div class="wcos" role="group" aria-label="' + esc(w.byCompany) + '" data-rise>' + cos + '</div>' +
         '</div>' +
         '<div id="workSections"></div>' +
@@ -1383,21 +1385,25 @@
     if (items.length) {
       var order = (S.companies || []).map(function (co) { return co.id; });
       var clients = items.reduce(function (a, p) { if (a.indexOf(p.client) === -1) a.push(p.client); return a; }, []);
-      var grouped = clients.length > 1;
-      if (grouped) items = items.slice().sort(function (a, b) {
-        var i = order.indexOf(a.client), j = order.indexOf(b.client);
-        return (i === -1 ? 999 : i) - (j === -1 ? 999 : j);
-      });
+      // All companies (owner, 2026-12-12): no company headings; the pieces take turns brand by brand, so the first
+      // few already show different clients (each card names its client)
+      var grouped = false;
+      if (clients.length > 1) {
+        clients.sort(function (a, b) { var i = order.indexOf(a), j = order.indexOf(b); return (i === -1 ? 999 : i) - (j === -1 ? 999 : j); });
+        var queues = clients.map(function (c) { return items.filter(function (p) { return p.client === c; }); }), mixed = [];
+        while (mixed.length < items.length) queues.forEach(function (q) { if (q.length) mixed.push(q.shift()); });
+        items = mixed;
+      }
       var last = null;
       body = items.map(function (p, i) {
-        var hide = i >= SHOW, head = '';
+        var hide = i >= WORK_SHOW, head = '';
         if (grouped && p.client !== last) {
           last = p.client;
           head = '<p class="grid__group"' + (hide ? ' hidden' : '') + '>' + clientName(clientById(p.client)) + '</p>';
         }
         return head + (hide ? itemHtml(p).replace('<button type="button" class="item', '<button type="button" hidden class="item') : itemHtml(p));
       }).join('');
-      if (items.length > SHOW) body += '<button type="button" class="more" data-more>' + esc(t.showAll) + ' <sup>' + items.length + '</sup></button>';
+      if (items.length > WORK_SHOW) body += '<button type="button" class="more" data-more>' + esc(t.showAll) + ' <sup>' + items.length + '</sup></button>';
     } else {
       body = '<p class="empty-note">' + esc(w.none) + '</p>';
     }
@@ -1417,7 +1423,8 @@
       '</section>';
   }
 
-  var SHOW = 12;    // pieces a Work section or company tab shows before "Show all"
+  var SHOW = 12;    // pieces a company tab shows before "Show all"
+  var WORK_SHOW = 8; // the Work page grid shows fewer (owner, 2026-12-12)
   function bindMore(box) {
     $$('[data-more]', box).forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -2075,7 +2082,19 @@
   function fitName() {
     var el = $('#heroName');
     if (!el) return;
-    if (window.innerWidth <= 900) { el.style.removeProperty('--name-size'); return; }
+    if (window.innerWidth <= 900) {
+      el.style.removeProperty('--name-size');
+      // phones: the portrait starts below the buttons, never under them (owner, 2026-12-12)
+      var hero = $('#hero'), copy = $('.hero__copy', hero);
+      if (hero && copy) {
+        hero.style.minHeight = '';
+        var need = copy.offsetTop + copy.offsetHeight + 14, room = hero.offsetHeight - need;
+        // short phones: the hero grows a little past the screen so the portrait keeps a real size below the buttons
+        if (room < 300) { hero.style.minHeight = (need + 300) + 'px'; room = 300; }
+        hero.style.setProperty('--fig-max', room + 'px');
+      }
+      return;
+    }
     el.style.setProperty('--name-size', '100px');
     var avail = el.clientWidth;
     el.style.insetInlineEnd = 'auto';            // shrink to the text to measure it
@@ -2741,9 +2760,16 @@
       return '<a class="topnav__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '">' + esc(r === 'cv' ? cvn.bar : t.nav[r]) + '</a>';
     }).join('');
     if (ct) ct.textContent = t.nav.contact;
+    var dock = $('#dock');
+    if (dock) {
+      dock.setAttribute('aria-label', lang === 'ar' ? 'تنقّل سريع' : 'Quick');
+      dock.innerHTML = ['home', 'work', 'experience', 'cv', 'contact'].map(function (r) {
+        return '<a class="dock__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" tabindex="-1">' + esc(r === 'cv' ? (lang === 'ar' ? 'السيرة' : 'CV') : t.nav[r]) + '</a>';
+      }).join('');
+    }
   }
   function setNav() {
-    $$('.topnav__link, .topnav__contact').forEach(function (a) {
+    $$('.topnav__link, .topnav__contact, .dock__link').forEach(function (a) {
       var r = a.getAttribute('data-route'), on = current && (current.name === r || (r === 'work' && current.name === 'client'));
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
@@ -2785,6 +2811,7 @@
     menuBtn.setAttribute('aria-expanded', 'true');
     $('#menuBtnLabel').textContent = ui().menuClose;
     root.classList.add('menu-open');
+    setDock(false);
     // the page behind the menu leaves the tab order and the screen reader while it is open
     view.inert = true; document.getElementById('foot').inert = true;
     header.classList.remove('is-hidden');
@@ -2969,11 +2996,21 @@
     }
   })();
 
-  var lastY = 0;
+  var lastY = 0, dockOn = false;
+  // the mini bar: on while the top bar is tucked away, never over the menu or the viewer
+  function setDock(on) {
+    var d = $('#dock'); if (!d) return;
+    on = on && !menuOpen && viewer.hidden;
+    if (on === dockOn) return;
+    dockOn = on;
+    d.classList.toggle('is-on', on);
+    $$('.dock__link', d).forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+  }
   function onScroll(y) {
     setHeaderTone(y);
     if (y > lastY + 6 && y > 140) header.classList.add('is-hidden');
     else if (y < lastY - 6 || y < 140) header.classList.remove('is-hidden');
+    setDock(header.classList.contains('is-hidden') && y > 260);
     lastY = y;
   }
 
