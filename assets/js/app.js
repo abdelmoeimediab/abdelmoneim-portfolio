@@ -1149,13 +1149,13 @@
     navTl._morph = true;
   }
 
-  /* ---------- work page (owner, 2026-12-11): an orbit of selected pieces, then the work by type or by company ----------
+  /* ---------- work page: industry showcase on top (2026-12-12), then the work by type or by company ----------
      No "All" dump: the visitor picks a type (Social Media Design, Reels, Shorts, Videos, plus Brand Identity / Print
      while those hold work) and can narrow it to one company. Labels live here, not in the database ui strings. */
   var WORK_T = {
     en: {
       byType: 'Browse by type', byCompany: 'Or by company', allCo: 'All companies', openCo: 'Open the company page',
-      prev: 'Previous piece', next: 'Next piece', drag: 'Drag, or use the arrows', none: 'No pieces of this type for this company yet.',
+      none: 'No pieces of this type for this company yet.',
       tabs: {
         social: ['Social Media Design', 'Campaign posts, carousels and motion posts built for the feed.'],
         reels: ['Reels', 'Vertical edits and motion graphics for Instagram and Facebook Reels.'],
@@ -1167,7 +1167,7 @@
     },
     ar: {
       byType: 'اتفرّج حسب النوع', byCompany: 'أو حسب الشركة', allCo: 'كل الشركات', openCo: 'افتح صفحة الشركة',
-      prev: 'الشغل اللي قبله', next: 'الشغل اللي بعده', drag: 'اسحب، أو استخدم الأسهم', none: 'لسه مفيش شغل من النوع ده للشركة دي.',
+      none: 'لسه مفيش شغل من النوع ده للشركة دي.',
       tabs: {
         social: ['تصميم السوشيال ميديا', 'بوستات حملات وكاروسيل وبوستات متحركة معمولة للفيد.'],
         reels: ['ريلز', 'مونتاج طولي وموشن جرافيك لريلز إنستجرام وفيسبوك.'],
@@ -1211,17 +1211,143 @@
   }
   function workTabs(coId) { return WORK_TABS.filter(function (k) { return workItems(k, null).length; }); }
 
+  /* ---------- work header + clients by industry (owner mockup, 2026-12-12) ----------
+     The owner's Photoshop mockup: WORK, one line under it, five industry pills, then one card per client
+     (lead piece, client, what was done, link to the client page). Motion copies wolfwhale.com/work exactly
+     (see ../reference-analysis/wolfwhale-work.md): letters/words fade up from a small offset and un-blur.
+     Which client sits in which industry is our reading of each client's own industry line; the owner checks it. */
+  var IND = {
+    en: { hero: 'Work', heroLine: 'Every frame here had a job: move the audience, then move the numbers.', heroLine2: 'Made with care, for the brands that trusted it.',
+      client: 'Client', view: 'View Client Work', pieces: function (n) { return n + (n === 1 ? ' piece' : ' pieces'); }, play: 'Play',
+      names: { realestate: 'Real Estate', corporate: 'Corporate & B2B', health: 'Healthcare & Medical', food: 'F&B & Hospitality', media: 'Commercials & Media' } },
+    ar: { hero: 'الأعمال', heroLine: 'كل كادر هنا كان ليه شغلانة: يحرّك الجمهور، وبعدها يحرّك الأرقام.', heroLine2: 'معمول بعناية، للبراندات اللي وثقت فيه.',
+      client: 'العميل', view: 'شوف شغل العميل', pieces: function (n) { return n + ' شغلانة'; }, play: 'تشغيل',
+      names: { realestate: 'العقارات', corporate: 'الشركات و B2B', health: 'الصحة والطب', food: 'المطاعم والضيافة', media: 'الإعلانات والميديا' } }
+  };
+  var IND_KEYS = ['realestate', 'corporate', 'health', 'food', 'media'];
+  var IND_OF = {
+    'ag-developers': 'realestate', 'owl-properties': 'realestate', 'bany': 'realestate',
+    'mb-engineering': 'corporate', 'essec-solar': 'corporate', 'rentex': 'corporate', 'planet-of-skills': 'corporate',
+    'refit-clinic': 'health', 'maher-waleed': 'health', 'dea': 'health', 'jal': 'health', 'omouma': 'health',
+    'kosharista': 'food', 'lafah-w-lazah': 'food', 'sky-hub': 'food', 'whwm': 'food',
+    'an-marketing': 'media', 'triora': 'media', 'maghawry': 'media', 'glorivia': 'media', 'yora': 'media'
+  };
+  var indPick = null;
+  function it() { return IND[lang] || IND.en; }
+  // one card per client (the MB companies as one), with its lead piece: a dashboard pick first, then a wide video
+  function indClients(key) {
+    var picks = (S.showcase && S.showcase[key]) || [];
+    if (picks.length) {
+      var seen = {};
+      return picks.map(projectById).filter(Boolean).map(function (p) {
+        var x = workCompanies().filter(function (w) { return w.members.indexOf(p.client) !== -1; })[0];
+        if (!x || seen[x.id]) return null;
+        seen[x.id] = true;
+        return { x: x, items: S.projects.filter(function (q) { return x.members.indexOf(q.client) !== -1; }), lead: p };
+      }).filter(Boolean);
+    }
+    return workCompanies().filter(function (x) { return IND_OF[x.co.id] === key; }).map(function (x) {
+      var items = S.projects.filter(function (p) { return x.members.indexOf(p.client) !== -1; });
+      var lead = items.filter(function (p) { return (S.featured || []).indexOf(p.id) !== -1; })[0] ||
+        items.filter(function (p) { return p.ratio === '16:9' && p.type === 'video'; })[0] ||
+        items.filter(function (p) { return p.type === 'video'; })[0] || items[0];
+      return { x: x, items: items, lead: lead };
+    }).filter(function (c) { return c.lead; });
+  }
+  function indKeys() { return IND_KEYS.filter(function (k) { return indClients(k).length; }); }
+  function indCardsHtml(key) {
+    var w = it();
+    return indClients(key).map(function (c, i) {
+      var co = c.x.co, p = c.lead, isVideo = p.type === 'video' || p.type === 'carousel';
+      return '<article class="wcard" style="--i:' + i + '">' +
+          '<button type="button" class="wcard__media" data-project="' + esc(p.id) + '" aria-label="' + esc((isVideo ? w.play : '') + ' ' + p[lang].title) + '">' +
+            '<img src="' + esc(posterFor(p)) + '" alt="" loading="lazy" decoding="async">' +
+            (isVideo ? '<span class="wcard__play" aria-hidden="true"><i></i><b>' + esc(w.play) + '</b></span>' : '') +
+          '</button>' +
+          '<div class="wcard__body">' +
+            '<p class="wcard__client">' + clientName(co) + '</p>' +
+            '<h2 class="wcard__title">' + esc(p[lang].title) + '</h2>' +
+            '<a class="wcard__link" href="#/client/' + esc(co.id) + '">' + esc(w.view) + ' <span class="wcard__arrow" aria-hidden="true">' + (lang === 'ar' ? '&larr;' : '&rarr;') + '</span></a>' +
+          '</div>' +
+        '</article>';
+    }).join('');
+  }
+  function indHeroHtml() {
+    var w = it(), keys = indKeys();
+    if (!indPick || keys.indexOf(indPick) === -1) indPick = keys[0];
+    var pills = keys.map(function (k) {
+      return '<button type="button" class="wpill" data-ind="' + k + '" aria-pressed="' + (k === indPick) + '"><i aria-hidden="true"></i>' + esc(w.names[k]) + '</button>';
+    }).join('');
+    return '<header class="whero">' +
+        '<div class="whero__bg" aria-hidden="true"><span class="whero__beam"></span><span class="whero__beam whero__beam--b"></span><span class="whero__grain"></span></div>' +
+        '<h1 class="whero__title" data-ww="headline" aria-label="' + esc(w.hero) + '">' + esc(w.hero) + '</h1>' +
+        '<p class="whero__line" data-ww="copy">' + esc(w.heroLine) + '<br>' + esc(w.heroLine2) + '</p>' +
+        '<div class="wpills" role="group" aria-label="' + esc(w.hero) + '" data-ww="parent">' + pills + '</div>' +
+      '</header>' +
+      '<div class="wcards" id="wcards" data-ww="media" aria-live="polite">' + indCardsHtml(indPick) + '</div>';
+  }
+  // wolfwhale filter change: cards fade out in .25s, then back in one after another (.5s, 50ms apart)
+  function bindIndustry() {
+    var box = $('#wcards'); if (!box) return;
+    var bindCards = function () {
+      $$('.wcard__media[data-project]', box).forEach(function (b) {
+        b.addEventListener('click', function () { openViewer(b.getAttribute('data-project'), b); });
+      });
+    };
+    bindCards();
+    $$('.wpill', view).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-ind');
+        if (k === indPick) return;
+        indPick = k;
+        $$('.wpill', view).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        var swap = function () {
+          box.innerHTML = indCardsHtml(k);
+          bindCards();
+          if (!reduce) {
+            box.classList.add('is-starting');
+            void box.offsetWidth;   // let the cards paint hidden, then let them fade in
+          }
+          box.classList.remove('is-out', 'is-starting');
+          if (ST) ST.refresh();
+        };
+        if (reduce) { swap(); return; }
+        box.classList.add('is-out');
+        setTimeout(swap, 250);
+      });
+    });
+  }
+  // the wolfwhale entrance, value for value (their page timeline, defaults power3.out)
+  function wwEnter(tl) {
+    var h = $('[data-ww="headline"]', view), copy = $('[data-ww="copy"]', view),
+      pills = $('[data-ww="parent"]', view), media = $('[data-ww="media"]', view);
+    if (h) {
+      // English by letter; Arabic by word (letters would break Arabic joining)
+      var hs = Split ? new Split(h, { type: lang === 'ar' ? 'words' : 'chars, words', charsClass: 'ww-char', wordsClass: 'ww-word' }) : null;
+      if (hs) cleanups.push(function () { hs.revert(); });
+      var chars = hs ? (lang === 'ar' ? hs.words : hs.chars) : [h];
+      G.set(chars, { autoAlpha: 0, y: '0.3em', filter: 'blur(0.2em)' });
+      tl.to(chars, { autoAlpha: 1, y: '0em', filter: 'blur(0em)', duration: 1.45, stagger: 0.022, ease: 'power3.out', clearProps: 'filter,willChange' }, 0.24);
+    }
+    if (copy) {
+      var cs = Split ? new Split(copy, { type: 'words', wordsClass: 'ww-cword' }) : null;
+      if (cs) cleanups.push(function () { cs.revert(); });
+      var words = cs ? cs.words : [copy];
+      G.set(words, { autoAlpha: 0, y: '0.7em', filter: 'blur(0.2em)' });
+      tl.to(words, { autoAlpha: 1, y: '0em', filter: 'blur(0em)', duration: 1.45, stagger: 0.028, ease: 'power3.out', clearProps: 'filter' }, 0.58);
+    }
+    if (pills && pills.children.length) {
+      G.set(pills.children, { autoAlpha: 0, y: '0.75em', filter: 'blur(0.2em)' });
+      tl.to(pills.children, { autoAlpha: 1, y: '0em', filter: 'blur(0em)', duration: 1.45, stagger: 0.11, ease: 'power3.out', clearProps: 'transform,filter' }, 0.32);
+    }
+    if (media) {
+      G.set(media, { autoAlpha: 0, y: '1.05em', scale: 0.985, transformOrigin: '50% 50%' });
+      tl.to(media, { autoAlpha: 1, y: '0em', scale: 1, duration: 2.05, ease: 'power3.out', clearProps: 'transform' }, 0.34);
+    }
+  }
+
   function workView() {
     var t = ui(), w = wt();
-    var picks = (S.featured || []).map(projectById).filter(Boolean);
-    var orbit = picks.map(function (p, i) {
-      var isVideo = p.type === 'video' || p.type === 'carousel';
-      return '<button type="button" class="orbit__card" data-project="' + esc(p.id) + '" data-i="' + i + '" data-cursor="' + esc(isVideo ? t.play : t.view) + '">' +
-          '<span class="orbit__media ' + rc(p.ratio) + '"><img src="' + esc(posterFor(p)) + '" alt="" decoding="async"' + (i > 5 ? ' loading="lazy"' : '') + '>' +
-          (isVideo ? '<span class="item__play" aria-hidden="true"></span>' : '') + '</span>' +
-        '</button>';
-    }).join('');
-    var n = picks.length, nn = String(n).padStart(2, '0');
     var tabs = workTabs().map(function (k) {
       return '<button type="button" data-filter="' + k + '">' + esc(w.tabs[k][0]) + '<sup>' + workItems(k).length + '</sup></button>';
     }).join('');
@@ -1232,20 +1358,7 @@
     }).join('');
     return '' +
       '<section class="work">' +
-        '<div class="work-top">' +
-          '<h1 class="work-giant" id="workGiant" aria-label="' + esc(t.workTitle) + '"><span class="work-giant__in"><span data-split>' + sig(t.workGiant) + '</span></span></h1>' +
-          '<p class="page-intro" data-rise>' + esc(t.workIntro) + '</p>' +
-        '</div>' +
-        (n ? '<section class="orbit" id="orbit" aria-roledescription="carousel" aria-label="' + esc(t.selected) + '">' +
-          '<div class="orbit__head"><p class="orbit__label">' + esc(t.selected) + '</p>' +
-            '<p class="orbit__count" aria-hidden="true"><bdi dir="ltr"><span id="orbitIdx">01</span> / ' + nn + '</bdi></p></div>' +
-          '<div class="orbit__stage" id="orbitStage" tabindex="0" aria-label="' + esc(w.drag) + '"><div class="orbit__ring" id="orbitRing">' + orbit + '</div></div>' +
-          '<div class="orbit__foot">' +
-            '<button type="button" class="orbit__btn orbit__btn--prev" id="orbitPrev" aria-label="' + esc(w.prev) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>' +
-            '<p class="orbit__cap" id="orbitCap" aria-live="polite"><span class="orbit__title"></span><span class="orbit__client"></span></p>' +
-            '<button type="button" class="orbit__btn orbit__btn--next" id="orbitNext" aria-label="' + esc(w.next) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>' +
-          '</div>' +
-        '</section>' : '') +
+        indHeroHtml() +
       '<div class="page work-body">' +
         '<div class="browse">' +
           '<p class="browse__k" data-rise>' + esc(w.byType) + '</p>' +
@@ -1933,6 +2046,7 @@
     var rise = $$('[data-rise]', view);
     if (rise.length) tl.from(rise, { y: 28, autoAlpha: 0, duration: M.long, stagger: .09, clearProps: 'transform' }, .35);
 
+    if (r.name === 'work') wwEnter(tl);
     if (r.name === 'home') homeMotion(tl);
     if (r.name === 'experience') experienceMotion();
     linesMotion(tl);
@@ -2318,7 +2432,7 @@
     });
   }
 
-  /* ---------- work: giant word + orbit of selected pieces ---------- */
+  /* ---------- work: industry showcase + type/company browse ---------- */
   function fitWide(el, maxH) {
     if (!el) return;
     el.style.setProperty('--fit', '100px');
@@ -2331,8 +2445,9 @@
 
   function bindWork() {
     var giant = $('#workGiant');
+    bindIndustry();
     // the word fills the width, but never more than about a quarter of the screen's height (owner: nothing oversized)
-    var fit = function () { fitWide(giant, Math.min(window.innerHeight * .26, 240)); };
+    var fit = function () { if (giant) fitWide(giant, Math.min(window.innerHeight * .26, 240)); };
     fit();
     if (document.fonts) document.fonts.ready.then(function () { fit(); if (ST) ST.refresh(); });
     window.addEventListener('resize', fit);
@@ -2352,153 +2467,6 @@
         var h = workHash(tab, co);
         if (location.hash !== h) location.hash = h;
       });
-    });
-    bindOrbit();
-  }
-
-  // Selected pieces on a ring that turns in 3D. The piece in front is in focus (its title below); the ring turns
-  // with the arrows, the keyboard, a drag or a click on a side piece, and by itself while it is on screen and
-  // nobody is touching it. No GSAP or reduced motion: it still works, without the timed turning. Without
-  // JavaScript the cards are a plain row that scrolls sideways (CSS), so nothing stays hidden.
-  function bindOrbit() {
-    var sec = $('#orbit'), stage = $('#orbitStage'), ring = $('#orbitRing');
-    if (!sec || !stage || !ring) return;
-    var cards = $$('.orbit__card', ring), n = cards.length;
-    if (!n) return;
-    var t = ui(), idx = $('#orbitIdx'), cap = $('#orbitCap');
-    var capT = cap.querySelector('.orbit__title'), capC = cap.querySelector('.orbit__client');
-    var rtl = root.dir === 'rtl', dirK = rtl ? -1 : 1;
-    var st = { a: 0 }, base = [], R = 0, dragEnd = 0, front = -1, tween = null, auto = 0, inView = false, hold = false;
-    sec.classList.add('is-ring');
-
-    function layout() {
-      // the pieces sit at equal angles around the circle; the radius is the smallest one where two neighbours
-      // (each at its own ratio) never touch, with at least 9 steps' worth of circle so few pieces do not crowd
-      var h = cards[0].querySelector('.orbit__media').offsetHeight || 400;
-      var gap = Math.max(24, h * .12), widths = cards.map(function (c) { return c.querySelector('.orbit__media').offsetWidth || h * .5625; });
-      var steps = Math.max(n, 9), half = Math.PI / steps, need = 0;
-      widths.forEach(function (w, i) { need = Math.max(need, (w + widths[(i + 1) % n]) / 2 + gap); });
-      R = need / (2 * Math.sin(half));
-      base = cards.map(function (c, i) { return i * 360 / steps; });
-      // fewer pieces than steps: spread them evenly over the whole turn instead
-      if (n < steps) base = cards.map(function (c, i) { return i * 360 / n; });
-      ring.style.setProperty('--r', R.toFixed(1) + 'px');
-      render();
-    }
-    function norm(d) { d = ((d + 180) % 360 + 360) % 360 - 180; return d; }
-    function render() {
-      var best = 0, bestD = 1e9;
-      cards.forEach(function (c, i) {
-        var rel = norm(base[i] * dirK + st.a);
-        var ar = Math.abs(rel);
-        var op = ar > 100 ? 0 : 1 - Math.pow(ar / 100, 2) * .75;
-        c.style.transform = 'translate(-50%, -50%) rotateY(' + rel.toFixed(2) + 'deg) translateZ(' + R.toFixed(1) + 'px)';
-        c.style.opacity = op.toFixed(3);
-        c.style.zIndex = String(1000 - Math.round(ar));
-        c.style.pointerEvents = ar > 80 ? 'none' : '';
-        c.tabIndex = -1;
-        if (ar < bestD) { bestD = ar; best = i; }
-      });
-      if (best !== front) {
-        front = best;
-        cards.forEach(function (c, i) { c.classList.toggle('is-front', i === front); c.setAttribute('aria-hidden', String(i !== front)); });
-        cards[front].tabIndex = 0;
-        var p = projectById(cards[front].getAttribute('data-project'));
-        if (idx) idx.textContent = String(front + 1).padStart(2, '0');
-        if (p) { capT.textContent = p[lang].title; capC.innerHTML = clientName(clientById(p.client)); }
-      }
-    }
-    function goTo(i, dur) {
-      i = ((i % n) + n) % n;
-      var target = st.a + norm(-base[i] * dirK - st.a);
-      if (tween) tween.kill();
-      if (!G || !motion || dur === 0) { st.a = target; render(); return; }
-      tween = G.to(st, { a: target, duration: dur || M.long, ease: M.move, onUpdate: render, onComplete: function () { tween = null; } });
-    }
-    function step(d) { goTo(front + d); restart(); }
-    function restart() {
-      clearInterval(auto); auto = 0;
-      if (!motion || !inView || hold) return;
-      auto = setInterval(function () { if (!document.hidden && viewer.hidden) goTo(front + 1); }, 3800);
-    }
-
-    // drag: the ring follows the pointer, then settles on the nearest piece (with a little momentum)
-    var drag = null;
-    stage.addEventListener('pointerdown', function (e) {
-      if (e.button !== 0) return;
-      drag = { x: e.clientX, a: st.a, t: performance.now(), v: 0, moved: false, id: e.pointerId };
-      if (tween) { tween.kill(); tween = null; }
-      clearInterval(auto); auto = 0;
-    });
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
-    function onMove(e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var dx = e.clientX - drag.x;
-      if (Math.abs(dx) > 6 && !drag.moved) { drag.moved = true; sec.classList.add('is-dragging'); }
-      if (!drag.moved) return;
-      var degPerPx = 360 / (2 * Math.PI * R) * .9, now = performance.now();
-      var na = drag.a + dx * degPerPx;
-      drag.v = (na - st.a) / Math.max(1, now - drag.t) * 16; drag.t = now;
-      st.a = na; render();
-    }
-    function onUp(e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var moved = drag.moved, v = drag.v;
-      drag = null;
-      sec.classList.remove('is-dragging');
-      if (!moved) return;
-      dragEnd = performance.now();
-      // project the throw a little, then snap to the piece that lands in front
-      // (the throw adds at most half a step, so a fast flick moves one piece, not a random number of them)
-      var stepDeg = base.length > 1 ? Math.abs(base[1] - base[0]) : 360, land = st.a + Math.max(-stepDeg / 2, Math.min(stepDeg / 2, v * 4)), best = 0, bestD = 1e9;
-      base.forEach(function (b, i) { var d = Math.abs(norm(b * dirK + land)); if (d < bestD) { bestD = d; best = i; } });
-      goTo(best, M.long);
-      restart();
-    }
-    // a drag must not open the piece under the pointer
-    cards.forEach(function (c, i) {
-      c.addEventListener('click', function (e) {
-        if (performance.now() - dragEnd < 350) { e.preventDefault(); return; }
-        if (i !== front) { goTo(i); restart(); return; }
-        openViewer(c.getAttribute('data-project'), c);
-      });
-    });
-    $('#orbitPrev').addEventListener('click', function () { step(-1); });
-    $('#orbitNext').addEventListener('click', function () { step(1); });
-    stage.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault();
-      var d = e.key === 'ArrowRight' ? 1 : -1;
-      step(rtl ? -d : d);
-    });
-    sec.addEventListener('pointerenter', function () { hold = true; restart(); });
-    sec.addEventListener('pointerleave', function () { hold = false; restart(); });
-    sec.addEventListener('focusin', function () { hold = true; restart(); });
-    sec.addEventListener('focusout', function () { hold = false; restart(); });
-    var io = new IntersectionObserver(function (en) { inView = en[0].isIntersecting; restart(); }, { threshold: .35 });
-    io.observe(sec);
-
-    var onResize = function () { layout(); goTo(front < 0 ? 0 : front, 0); };
-    window.addEventListener('resize', onResize);
-    layout();
-    goTo(0, 0);
-    // entrance: the ring swings in from a quarter turn while the section comes on screen
-    if (motion) {
-      var from = st.a - 90 * dirK;
-      var target = st.a;
-      st.a = from; render();
-      var tw = G.to(st, { a: target, duration: M.slow * 1.6, ease: M.out, onUpdate: render, paused: true });
-      var trig = ST.create({ trigger: sec, start: 'top 80%', once: true, onEnter: function () { tw.play(); } });
-      cleanups.push(function () { tw.kill(); trig.kill(); });
-    }
-    cleanups.push(function () {
-      clearInterval(auto); if (tween) tween.kill(); io.disconnect();
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
     });
   }
 
@@ -2544,7 +2512,7 @@
     var t = setTimeout(function () {
       // #heroImg is hidden on purpose while the morph stands in for it.
       var figSel = root.classList.contains('is-gl') ? '.hero__copy' : '#heroImg';
-      $$('[data-rise], [data-split], [data-lines], ' + figSel + ', .job > *, .edu, .cat__head > *, .cert, .certs__head > *', view.parentNode).forEach(function (el) {
+      $$('[data-rise], [data-split], [data-lines], [data-ww], [data-ww="parent"] > *, .ww-char, .ww-word, .ww-cword, ' + figSel + ', .job > *, .edu, .cat__head > *, .cert, .certs__head > *', view.parentNode).forEach(function (el) {
         var cs = getComputedStyle(el);
         if (cs.visibility === 'hidden' || +cs.opacity < .05) { el.style.opacity = 1; el.style.visibility = 'visible'; el.style.transform = 'none'; }
       });
@@ -2579,7 +2547,7 @@
     // an identity is a page of its own, not a viewer slide
     if (p.identity) { location.hash = '#/identity/' + id; return; }
     lastFocus = from || document.activeElement;
-    var box = from && from.closest ? from.closest('.grid, .orbit__ring, .fresh__track') : null;
+    var box = from && from.closest ? from.closest('.grid, .wcards, .fresh__track') : null;
     viewerList = box ? $$('[data-project]', box).map(function (el) { return el.getAttribute('data-project'); }) : [id];
     viewerIdx = Math.max(0, viewerList.indexOf(id));
     fillViewer(p);
@@ -2764,7 +2732,21 @@
   });
 
   /* ---------- header, language ---------- */
+  // desktop top bar (owner, 2026-12-12): Home · Work · Experience · CV in the middle, Contact on the right
+  function renderTopNav() {
+    var t = ui(), cvn = CV_NAV[lang === 'ar' ? 'ar' : 'en'], nav = $('#topnav'), ct = $('#topContact');
+    if (!nav) return;
+    nav.setAttribute('aria-label', lang === 'ar' ? 'التنقّل' : 'Primary');
+    nav.innerHTML = ['home', 'work', 'experience', 'cv'].map(function (r) {
+      return '<a class="topnav__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '">' + esc(r === 'cv' ? cvn.bar : t.nav[r]) + '</a>';
+    }).join('');
+    if (ct) ct.textContent = t.nav.contact;
+  }
   function setNav() {
+    $$('.topnav__link, .topnav__contact').forEach(function (a) {
+      var r = a.getAttribute('data-route'), on = current && (current.name === r || (r === 'work' && current.name === 'client'));
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     $$('.menu__link').forEach(function (a) {
       var r = a.getAttribute('data-route');
       if (current && current.name === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -2789,6 +2771,7 @@
         return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>';
       }).join('') + '</span>';
     $('#menuBtnLabel').textContent = menuOpen ? t.menuClose : t.menu;
+    renderTopNav();
     $$('.menu__link').forEach(function (a) {
       a.addEventListener('click', function () { closeMenu(true); });
     });
