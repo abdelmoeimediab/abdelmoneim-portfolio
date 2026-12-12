@@ -1178,8 +1178,8 @@
       }
     }
   };
-  // Reels first: the Work page opens on them (owner, 2026-12-12)
-  var WORK_TABS = ['reels', 'shorts', 'social', 'videos', 'identity', 'print'];
+  // Shorts first: the Work page opens on them, so a video is already playing (owner, 2026-12-12)
+  var WORK_TABS = ['shorts', 'reels', 'social', 'videos', 'identity', 'print'];
   // old #/work/<category> links still land on the right type
   var CAT_TO_TAB = { social: 'social', reels: 'reels', cinematics: 'videos', motion: 'videos', ai: 'videos', identity: 'identity', print: 'print' };
   function wt() { return WORK_T[lang] || WORK_T.en; }
