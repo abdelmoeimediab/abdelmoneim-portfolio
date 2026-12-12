@@ -1637,24 +1637,116 @@
     });
   }
 
+  /* ---------- contact: «Let's chat» (owner, 2026-12-12; idea from janeshaus.com/contact) ----------
+     A clear "good fit / not a good fit" pair, a short form in three steps, then the direct ways to reach me and two
+     moving rows (client logos one way, their industries the other). Copy here, not in the DB ui strings; the fit
+     lines were written by Claude from the owner's positioning and wait for his check. */
+  var CHAT_T = {
+    en: {
+      title: 'Let’s chat',
+      lead: 'Not every project is a fit, by design. I take on work where the video and design have a job to do, and I would rather you know that before we start.',
+      good: ['Good fit', ' if…'], bad: ['Not a good fit', ' if…'],
+      goodList: [
+        'You have a goal the work should move: sales, bookings, or followers that turn into clients.',
+        'You want an idea behind every video, not only clean editing.',
+        'You are open to AI blended with real footage when it serves the idea.',
+        'You see design and video as an investment in the brand.',
+        'You can share your brand files, footage and one person who decides.',
+        'You want someone who plans the content with you, not only after you.'
+      ],
+      badList: [
+        'You are shopping for the lowest price.',
+        'You want another brand’s video copied frame by frame.',
+        'You want volume with no idea or goal behind it.',
+        'You expect endless revisions instead of a clear brief.',
+        'You want it executed without anyone asking why.'
+      ],
+      soundLike: 'Sound like you?', soundLine: 'Tell me a little about you and what you are building.',
+      step: 'Step', of: 'of', next: 'Next', back: 'Back',
+      need: 'What do you need?',
+      direct: 'Rather talk now?', directLine: 'WhatsApp is the fastest. I reply from the email too.',
+      built: ['Brands I’ve built ', 'with'], fields: ['The fields they ', 'work in'],
+      pause: 'Pause the moving rows', play: 'Play the moving rows'
+    },
+    ar: {
+      title: 'يلا نتكلم',
+      lead: 'مش كل مشروع مناسب، وده مقصود. أنا بشتغل على الشغل اللي الفيديو والتصميم فيه ليهم هدف، والأحسن تعرف ده قبل ما نبدأ.',
+      good: ['مناسبين لبعض', ' لو…'], bad: ['مش مناسبين لبعض', ' لو…'],
+      goodList: [
+        'عندك هدف الشغل لازم يحرّكه: مبيعات، حجوزات، أو متابعين يتحوّلوا لعملاء.',
+        'عايز فكرة ورا كل فيديو، مش مونتاج نضيف وبس.',
+        'عندك استعداد إن الذكاء الاصطناعي يتدمج مع تصوير حقيقي لما يخدم الفكرة.',
+        'شايف التصميم والفيديو استثمار في البراند.',
+        'تقدر تبعت ملفات البراند والتصوير، وفيه شخص واحد بياخد القرار.',
+        'عايز حد يخطط المحتوى معاك، مش ينفّذ وراك وبس.'
+      ],
+      badList: [
+        'بتدوّر على أرخص سعر.',
+        'عايز فيديو براند تاني يتنسخ كادر بكادر.',
+        'عايز كمية من غير فكرة ولا هدف وراها.',
+        'متوقع تعديلات مالهاش آخر بدل بريف واضح.',
+        'عايز الشغل يتنفّذ من غير ما حد يسأل ليه.'
+      ],
+      soundLike: 'ده أنت؟', soundLine: 'احكيلي شوية عنك وعن اللي بتبنيه.',
+      step: 'خطوة', of: 'من', next: 'التالي', back: 'رجوع',
+      need: 'محتاج إيه؟',
+      direct: 'تحب نتكلم دلوقتي؟', directLine: 'الواتساب أسرع حاجة، وبرد على الإيميل كمان.',
+      built: ['براندات اشتغلت ', 'معاها'], fields: ['المجالات اللي ', 'شغالين فيها'],
+      pause: 'وقّف الصفوف المتحركة', play: 'شغّل الصفوف المتحركة'
+    }
+  };
   function contactView() {
-    var t = ui(), c = S.contact;
+    var t = ui(), c = S.contact, k = CHAT_T[lang] || CHAT_T.en;
+    var fit = function (id, head, list, good) {
+      return '<div class="fit' + (good ? ' fit--good' : '') + '">' +
+        '<button type="button" class="fit__q" aria-expanded="false" aria-controls="fit-' + id + '" id="fitq-' + id + '">' +
+          '<i class="fit__dot" aria-hidden="true"></i><span class="fit__h"><b>' + esc(head[0]) + '</b>' + esc(head[1]) + '</span><i class="fit__pm" aria-hidden="true"></i></button>' +
+        '<div class="fit__a" id="fit-' + id + '" role="region" aria-labelledby="fitq-' + id + '"><div class="fit__in"><ul>' +
+          list.map(function (x, i) { return '<li style="--i:' + i + '"><i aria-hidden="true"></i>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+          (good ? '<p class="fit__sound" style="--i:' + list.length + '"><b>' + esc(k.soundLike) + '</b> ' + esc(k.soundLine) + '</p>' : '') +
+        '</div></div></div>';
+    };
     var socials = c.socials.map(function (s) {
-      return '<li><a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a></li>';
-    }).join('') + '<li><a class="u" href="' + esc(c.reel) + '" target="_blank" rel="noopener">' + esc(t.reel) + '</a></li>' +
-      '<li>' + cvLink('u') + '</li>';
+      return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>';
+    }).join('') + cvLink('u');
+    // moving rows: client logos (one colour) one way, their industries the other
+    var seenCo = {}, logos = (S.companies || []).filter(function (co) {
+      var g = groupOf(co.id), id = g ? g.id : co.id;
+      if (!co.logo || seenCo[id]) return false; seenCo[id] = true; return true;
+    }).map(function (co) { return '<img class="logo-mono" src="' + esc(co.logoMono || co.logo) + '" alt="' + esc(lang === 'ar' ? coName(co) : co.nameEn) + '" loading="lazy" decoding="async">'; }).join('');
+    // the same industries (and names) as the Work page tabs, repeated so one track is wider than any screen
+    var indOne = indKeys().map(function (key) { return '<span>' + esc(indName(key)) + '</span><i aria-hidden="true"></i>'; }).join('');
+    var inds = indOne + indOne + indOne;
+    var row = function (cls, inner, label) {
+      return '<div class="lrow ' + cls + '" role="group" aria-label="' + esc(label) + '"><div class="lrow__track">' + inner + '</div><div class="lrow__track" aria-hidden="true">' + inner + '</div></div>';
+    };
     return '' +
-      '<section class="page contact">' +
-        '<h1 class="contact-title" data-lines>' + esc(t.contactTitle) + '</h1>' +
-        '<p class="page-intro" data-rise>' + esc(t.contactIntro) + '</p>' +
-        '<div class="contact-grid">' +
-          '<div class="contact-block" data-rise><h2>' + esc(t.email) + '</h2><a class="contact-big u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email).replace('@', '<wbr>@') + '</bdi></a></div>' +
-          '<div class="contact-block" data-rise><h2>' + esc(t.phone) + '</h2><a class="contact-big u" href="' + esc(c.tel) + '"><bdi dir="ltr">' + esc(c.phone) + '</bdi></a>' +
-            '<h2 class="contact-sub">' + esc(t.whatsappLabel) + '</h2><a class="contact-big u" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><bdi dir="ltr">' + esc(c.whatsappNumber) + '</bdi></a></div>' +
-          '<div class="contact-block" data-rise><h2>' + esc(t.elsewhere) + '</h2><ul class="contact-list">' + socials + '</ul></div>' +
+      '<section class="page contact chat">' +
+        '<header class="chat__head">' +
+          '<h1 class="chat__title" data-ww="headline" aria-label="' + esc(k.title) + '">' + esc(k.title) + '</h1>' +
+          '<p class="chat__lead" data-rise>' + esc(k.lead) + '</p>' +
+        '</header>' +
+        '<div class="chat__grid">' +
+          '<div class="chat__fit" data-rise>' + fit('good', k.good, k.goodList, true) + fit('bad', k.bad, k.badList, false) + '</div>' +
+          contactFormHtml(c) +
         '</div>' +
-        contactFormHtml(c) +
-        '<div class="contact-foot"><span>' + esc(t.based) + '</span><span>' + esc(S.person[lang].lab) + '</span></div>' +
+        '<div class="chat__direct" data-rise>' +
+          '<div class="chat__directHead"><h2>' + esc(k.direct) + '</h2><p>' + esc(k.directLine) + '</p></div>' +
+          '<div class="chat__ways">' +
+            '<a class="chat__way" href="' + esc(c.whatsapp) + '" target="_blank" rel="noopener"><span>' + esc(t.whatsappLabel) + '</span><bdi dir="ltr">' + esc(c.whatsappNumber) + '</bdi></a>' +
+            '<a class="chat__way" href="' + esc(c.tel) + '"><span>' + esc(t.phone) + '</span><bdi dir="ltr">' + esc(c.phone) + '</bdi></a>' +
+            '<a class="chat__way" href="mailto:' + esc(c.email) + '"><span>' + esc(t.email) + '</span><bdi dir="ltr">' + esc(c.email).replace('@', '<wbr>@') + '</bdi></a>' +
+          '</div>' +
+          '<p class="chat__socials">' + socials + '</p>' +
+        '</div>' +
+      '</section>' +
+      '<section class="lrows" aria-label="' + esc(k.built.join('')) + '">' +
+        '<button type="button" class="lrows__pause" aria-pressed="false" aria-label="' + esc(k.pause) + '" data-on="' + esc(k.pause) + '" data-off="' + esc(k.play) + '"><i aria-hidden="true"></i></button>' +
+        '<h2 class="lrows__h" data-rise>' + esc(k.built[0]) + '<span>' + esc(k.built[1]) + '</span></h2>' +
+        row('lrow--logos', logos, k.built.join('')) +
+        '<h2 class="lrows__h lrows__h--end" data-rise>' + esc(k.fields[0]) + '<span>' + esc(k.fields[1]) + '</span></h2>' +
+        row('lrow--words lrow--rev', inds, k.fields.join('')) +
+        '<div class="page chat__end"><div class="contact-foot"><span>' + esc(t.based) + '</span><span>' + esc(S.person[lang].lab) + '</span></div></div>' +
       '</section>';
   }
 
@@ -1743,25 +1835,49 @@
     };
     return '' +
       '<form class="cform" id="contactForm" novalidate data-rise>' +
-        '<h2 class="cform__title">' + esc(f.title) + '</h2>' +
+        '<div class="cform__top"><h2 class="cform__title">' + esc(f.title) + '</h2>' +
+          '<p class="cform__count" aria-live="polite"><bdi dir="ltr"><span class="cform__n">1</span> / 3</bdi></p></div>' +
         '<p class="cform__intro">' + intro + '</p>' +
-        '<div class="cform__grid">' +
-          field('name', f.name, '<input class="cform__input" id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="cf-name-err">') +
-          field('email', f.email, '<input class="cform__input" id="cf-email" name="email" type="email" dir="ltr" autocomplete="email" inputmode="email" maxlength="200" required aria-describedby="cf-email-err">') +
-          field('phone', f.phone, '<input class="cform__input" id="cf-phone" name="phone" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" maxlength="30" aria-describedby="cf-phone-err">', f.optional) +
-          field('service', f.service, '<select class="cform__input cform__select" id="cf-service" name="service">' +
-            '<option value="">' + esc(f.serviceNone) + '</option>' +
-            SERVICE_KEYS.map(function (k) { return '<option value="' + k + '">' + esc(f.services[k]) + '</option>'; }).join('') +
-          '</select>', f.optional) +
-          field('message', f.message, '<textarea class="cform__input cform__area" id="cf-message" name="message" rows="5" maxlength="5000" required aria-describedby="cf-message-err"></textarea>') +
+        '<div class="cform__steps">' +
+          '<fieldset class="cform__step is-on" data-step="1"><legend class="sr-only">1 / 3</legend><div class="cform__grid">' +
+            field('name', f.name, '<input class="cform__input" id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="cf-name-err">') +
+            field('email', f.email, '<input class="cform__input" id="cf-email" name="email" type="email" dir="ltr" autocomplete="email" inputmode="email" maxlength="200" required aria-describedby="cf-email-err">') +
+          '</div></fieldset>' +
+          '<fieldset class="cform__step" data-step="2" hidden><legend class="cform__label cform__need">' + esc((CHAT_T[lang] || CHAT_T.en).need) + ' <span class="cform__opt">(' + esc(f.optional) + ')</span></legend>' +
+            '<div class="cform__chips" role="radiogroup">' + SERVICE_KEYS.map(function (k) {
+              return '<label class="cform__chip"><input type="radio" name="service" value="' + k + '"><i aria-hidden="true"></i>' + esc(f.services[k]) + '</label>';
+            }).join('') + '</div>' +
+            '<div class="cform__grid">' + field('phone', f.phone, '<input class="cform__input" id="cf-phone" name="phone" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" maxlength="30" aria-describedby="cf-phone-err">', f.optional) + '</div>' +
+          '</fieldset>' +
+          '<fieldset class="cform__step" data-step="3" hidden><legend class="sr-only">3 / 3</legend><div class="cform__grid">' +
+            field('message', f.message, '<textarea class="cform__input cform__area" id="cf-message" name="message" rows="5" maxlength="5000" required aria-describedby="cf-message-err"></textarea>') +
+          '</div></fieldset>' +
         '</div>' +
         // honeypot: hidden from people and screen readers; bots that fill it are dropped by the server
         '<div class="cform__hp" aria-hidden="true"><label for="cf-website">Website</label><input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
         '<div class="cform__actions">' +
-          '<button class="btn cform__send" type="submit"><span class="btn__glyph" aria-hidden="true"></span><span class="cform__sendLabel">' + esc(f.send) + '</span></button>' +
+          '<button class="cform__back" type="button" hidden>' + esc((CHAT_T[lang] || CHAT_T.en).back) + '</button>' +
+          '<button class="btn cform__next" type="button"><span class="btn__glyph" aria-hidden="true"></span><span>' + esc((CHAT_T[lang] || CHAT_T.en).next) + '</span></button>' +
+          '<button class="btn cform__send" type="submit" hidden><span class="btn__glyph" aria-hidden="true"></span><span class="cform__sendLabel">' + esc(f.send) + '</span></button>' +
           '<p class="cform__status" role="status" aria-live="polite"></p>' +
         '</div>' +
       '</form>';
+  }
+  function bindChat() {
+    $$('.fit__q', view).forEach(function (q) {
+      q.addEventListener('click', function () {
+        var open = q.getAttribute('aria-expanded') !== 'true';
+        q.setAttribute('aria-expanded', String(open));
+        q.parentNode.classList.toggle('is-open', open);
+      });
+    });
+    var p = $('.lrows__pause', view), rows = $('.lrows', view);
+    if (p && rows) p.addEventListener('click', function () {
+      var on = !rows.classList.contains('is-paused');
+      rows.classList.toggle('is-paused', on);
+      p.setAttribute('aria-pressed', String(on));
+      p.setAttribute('aria-label', p.getAttribute(on ? 'data-off' : 'data-on'));
+    });
   }
   function bindContactForm() {
     var form = $('#contactForm', view);
@@ -1789,13 +1905,43 @@
     ['name', 'email', 'phone', 'message'].forEach(function (id) {
       $('#cf-' + id, form).addEventListener('input', function () { if ($('#cf-' + id, form).hasAttribute('aria-invalid')) check(); });
     });
+    // three steps: who you are, what you need, the message (each step checks only its own fields)
+    var step = 1, steps = $$('.cform__step', form), nextB = $('.cform__next', form), backB = $('.cform__back', form), num = $('.cform__n', form);
+    var STEP_FIELDS = { 1: ['name', 'email'], 2: ['phone'], 3: ['message'] };
+    var goStep = function (n) {
+      step = n;
+      steps.forEach(function (s) {
+        var on = +s.getAttribute('data-step') === n;
+        s.hidden = !on; s.classList.toggle('is-on', on);
+        if (on && motion) G.fromTo(s, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .45, ease: 'power3.out', clearProps: 'all' });
+      });
+      num.textContent = n;
+      backB.hidden = n === 1; nextB.hidden = n === 3; btn.hidden = n !== 3;
+      var first = $('.cform__step.is-on input:not([type=radio]), .cform__step.is-on textarea', form);
+      if (first && n !== 1) first.focus({ preventScroll: true });
+    };
+    nextB.addEventListener('click', function () {
+      var bad = check(); // shows only this step's errors
+      var mine = STEP_FIELDS[step];
+      ['name', 'email', 'phone', 'message'].forEach(function (id) { if (mine.indexOf(id) === -1) setErr(id, ''); });
+      if (bad && mine.indexOf(bad) !== -1) { $('#cf-' + bad, form).focus(); return; }
+      if (step < 3) goStep(step + 1);
+    });
+    backB.addEventListener('click', function () { if (step > 1) goStep(step - 1); });
+    form.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && step < 3 && e.target.tagName === 'INPUT') { e.preventDefault(); nextB.click(); }
+    });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       if (busy) return;
       status.className = 'cform__status';
       status.textContent = '';
       var bad = check();
-      if (bad) { $('#cf-' + bad, form).focus(); return; }
+      if (bad) {
+        var at = bad === 'name' || bad === 'email' ? 1 : bad === 'phone' ? 2 : 3;
+        if (at !== step) goStep(at);
+        $('#cf-' + bad, form).focus(); return;
+      }
       busy = true;
       form.classList.add('is-busy');
       btn.disabled = true;
@@ -1804,7 +1950,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          name: form.name.value, email: form.email.value, phone: form.phone.value, service: form.service.value,
+          name: form.name.value, email: form.email.value, phone: form.phone.value, service: (form.querySelector('input[name=service]:checked') || {}).value || '',
           message: form.message.value, website: form.website.value, t: Date.now() - opened,
           locale: lang === 'ar' ? 'ar' : 'en'
         })
@@ -1813,6 +1959,7 @@
       }).then(function (x) {
         if (x.status === 200 && x.d.ok) {
           form.reset();
+          goStep(1);
           status.className = 'cform__status is-ok';
           status.textContent = f.ok;
           return;
@@ -1887,7 +2034,7 @@
   function bindView() {
     if (current.name === 'work') { bindWork(); if (motion) workMotion(); updateWork(false); }
     if (current.name === 'experience') bindJobs();
-    if (current.name === 'contact') bindContactForm();
+    if (current.name === 'contact') { bindContactForm(); bindChat(); }
     if (current.name === 'home') {
       bindHome();
       buildPeers();
@@ -2048,6 +2195,15 @@
   var PRE_MIN = 1400, PRE_MAX = 3500, PRE_PASS = 1.25;
   function preBuild(el) {
     var parts = $('.wpre__parts', el);
+    // which mark is which (brand names, the same in both languages) and the other AI tools from the Toolkit list
+    var gpu = ((S.rig || []).filter(function (x) { return x.part === 'gpu'; })[0] || {}).en;
+    var gpuName = gpu && gpu.v ? gpu.v.replace(/^NVIDIA\s+GeForce\s+/i, '') : '';
+    var labs = [['Claude', 'Anthropic'], ['Antigravity', 'Google'], [lang === 'ar' ? 'جهاز الذكاء الاصطناعي' : 'Local AI workstation', gpuName]];
+    $('.wpre__labels', el).innerHTML = labs.map(function (l, i) {
+      return '<span class="wpre__lab" style="--x:' + [20, 50, 80][i] + '%"><b>' + esc(l[0]) + '</b>' + (l[1] ? '<i>' + esc(l[1]) + '</i>' : '') + '</span>';
+    }).join('');
+    var tools = ((S.tools && S.tools.ai) || []).filter(function (x) { return !/claude/i.test(x.name); });
+    $('.wpre__tools', el).innerHTML = tools.map(function (x) { return '<span>' + esc(x.name) + '</span>'; }).join('<i aria-hidden="true"></i>');
     if (parts.childNodes.length) return;
     var ns = 'http://www.w3.org/2000/svg', html = '';
     for (var i = 0; i < 16; i++) html += '<circle class="wpre__p" cx="40" cy="' + (110 + (Math.random() * 14 - 7)).toFixed(1) + '" r="' + (1 + Math.random() * 1.6).toFixed(1) + '"/>';
@@ -2056,19 +2212,29 @@
   function preRun(el) {
     var nodes = $$('.wpre__node', el), parts = $$('.wpre__p', el), pulse = $('.wpre__pulse', el);
     G.set(el, { autoAlpha: 1 });
-    G.set('.wpre__svg', { autoAlpha: 1, scale: 1 });
+    G.set(['.wpre__stage', '.wpre__tools'], { autoAlpha: 1, scale: 1 });
     G.set('.wpre__base', { scaleX: 0, transformOrigin: '0% 50%' });
     G.set(nodes, { autoAlpha: 0, y: 8 });
     G.set($$('.wpre__halo', el), { autoAlpha: 0, scale: .6, transformOrigin: '50% 50%' });
     G.set(pulse, { x: 0 });
     var tl = G.timeline();
+    var labs = $$('.wpre__lab', el), tools = $$('.wpre__tools span', el);
+    G.set(labs, { autoAlpha: 0, y: 6 });
+    G.set(tools, { autoAlpha: 0, y: 6 });
     tl.to('.wpre__base', { scaleX: 1, duration: .55, ease: 'expo.out' }, 0)
-      .to(nodes, { autoAlpha: .55, y: 0, duration: .5, ease: 'power3.out', stagger: .06 }, .05);
+      .to(nodes, { autoAlpha: .55, y: 0, duration: .5, ease: 'power3.out', stagger: .06 }, .05)
+      .to(labs, { autoAlpha: .5, y: 0, duration: .5, ease: 'power3.out', stagger: .06 }, .12)
+      .to(tools, { autoAlpha: .35, y: 0, duration: .45, ease: 'power3.out', stagger: .05 }, .3);
     // one pass: constant speed (linear) so each mark lights exactly when the pulse reaches it
     var pass = G.timeline({ repeat: -1 });
     pass.fromTo(pulse, { x: 0 }, { x: 1120, duration: PRE_PASS, ease: 'none' }, 0);
-    nodes.forEach(function (n) {
+    tools.forEach(function (t, i) {
+      var at = .1 + i * (PRE_PASS - .4) / Math.max(1, tools.length - 1);
+      pass.to(t, { autoAlpha: 1, duration: .16, ease: 'power2.out' }, at).to(t, { autoAlpha: .35, duration: .5, ease: 'power2.out' }, at + .2);
+    });
+    nodes.forEach(function (n, ni) {
       var at = (+n.getAttribute('data-x') + 160 - 40) / 1120 * PRE_PASS - .06;
+      if (labs[ni]) pass.to(labs[ni], { autoAlpha: 1, duration: .18, ease: 'power2.out' }, at).to(labs[ni], { autoAlpha: .5, duration: .6, ease: 'power2.out' }, at + .35);
       var halo = $('.wpre__halo', n), ico = $('.wpre__ico', n);
       pass.to(n, { autoAlpha: 1, duration: .18, ease: 'power2.out' }, at)
           .to(halo, { autoAlpha: 1, scale: 1, duration: .22, ease: 'power2.out' }, at)
@@ -2115,7 +2281,7 @@
         setTimeout(function () {
           if (token !== preToken) return;
           enter(r);
-          G.to('.wpre__svg', { autoAlpha: 0, scale: .985, duration: .45, ease: 'power2.out' });
+          G.to(['.wpre__stage', '.wpre__tools'], { autoAlpha: 0, scale: .985, duration: .45, ease: 'power2.out' });
           G.to(el, { autoAlpha: 0, duration: .6, ease: 'power2.out', delay: .1, onComplete: function () {
             if (token !== preToken) return;
             if (preTl) { preTl.kill(); preTl = null; }
@@ -2166,7 +2332,7 @@
     var rise = $$('[data-rise]', view);
     if (rise.length) tl.from(rise, { y: 28, autoAlpha: 0, duration: M.long, stagger: .09, clearProps: 'transform' }, .35);
 
-    if (r.name === 'work') wwEnter(tl);
+    if (r.name === 'work' || r.name === 'contact') wwEnter(tl);
     if (r.name === 'home') homeMotion(tl);
     if (r.name === 'experience') experienceMotion();
     linesMotion(tl);
