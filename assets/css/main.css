@@ -40,7 +40,8 @@ html[lang="ar"] {
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
-html { -webkit-text-size-adjust: 100%; }
+/* Android Chrome "Desktop site" (and landscape phones) must not font-boost text: sizes stay as written */
+html, body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   background: var(--stone);
   color: var(--ink);
@@ -2181,4 +2182,26 @@ button, [role="button"], [role="tab"], .dock__link, .menu__link, .wpill, .fresh_
   /* press feedback where a tap had none */
   .wcard__link, .fresh__tabs button, .lrows__pause { transition: scale var(--dur-press) var(--ease-out), color var(--dur-ui) ease; }
   .wcard__link:active, .fresh__tabs button:active, .lrows__pause:active { scale: .97; }
+}
+
+/* ---------- Portrait-shaped wide screens (2026-12-14) ----------
+   Android Chrome "Desktop site" renders at ~980px wide on a tall phone (980x1960), and iPad portrait is 1024x1366.
+   The desktop hero (name on top, copy bottom-left, portrait anchored right at min(88svh, 128vw)) assumes a landscape
+   screen: on these the portrait grew to ~1250px and covered the copy and the name. Any portrait-or-square screen
+   wider than 900px now uses the stacked phone/tablet hero (fitName keeps the portrait under the buttons), and the
+   hero is capped at 1.6x its width so a very tall screen does not stretch it into empty teal.
+   Same query as STACK_Q in app.js. */
+@media (min-width: 901px) and (max-aspect-ratio: 1/1) {
+  main { min-height: min(100svh, 160vw); }
+  .hero { height: min(100svh, 160vw); min-height: 600px; display: flex; flex-direction: column; gap: 22px; padding: calc(var(--header-h) + 12px) var(--pad) 0; }
+  .hero__labels { position: relative; inset: auto; top: auto; order: -1; }
+  .hero__name, html[lang="ar"] .hero__name { position: relative; inset: auto; top: auto; white-space: normal; font-size: 10vw; line-height: .86; }
+  html[lang="ar"] .hero__name { line-height: 1.15; }
+  .hero__copy { position: relative; inset: auto; bottom: auto; width: auto; max-width: 640px; gap: 12px; }
+  .hero__tagline { font-size: clamp(34px, 4.6vw, 56px); max-width: 16ch; }
+  html[lang="ar"] .hero__tagline { font-size: clamp(30px, 3.8vw, 48px); }
+  .hero__title { font-size: clamp(16px, 1.8vw, 20px); }
+  .hero__meta { display: none; }
+  .hero__actions { margin-bottom: 24px; }
+  .hero__figure { inset-inline-end: -2vw; height: min(58svh, 92vw, var(--fig-max, 100svh)); }
 }
