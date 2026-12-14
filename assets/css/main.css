@@ -1753,7 +1753,7 @@ html[dir="rtl"] .whero__star--a { left: auto; right: calc(50% + clamp(165px, 17v
 html[dir="rtl"] .whero__star--b { right: auto; left: var(--pad); }
 
 /* ---------- Floating top bar (owner, 2026-12-12): frameless, no divider; Menu button only on small screens ---------- */
-.topnav, .topnav__contact { display: none; }
+.topnav { display: none; }
 .lang__sep { align-self: center; color: var(--ink-2); opacity: .6; font-weight: 400; }
 .lang button[aria-pressed="true"] { background: none; color: var(--ink); }
 @media (hover: hover) and (pointer: fine) { .lang button[aria-pressed="true"]:hover { color: var(--ink); } }
@@ -2149,9 +2149,9 @@ html[data-theme="dark"] .whero__line { text-shadow: 0 0 48px rgba(63, 217, 176, 
 .wcard__link { margin-top: 8px; min-height: 32px; }
 .work-body { padding-top: 0; }
 /* the rig in the mini bar: on narrow phones it gives way first, so the bar never crowds (it stays in the drawer) */
-@media (max-width: 420px) { .dock__link[data-route="rig"] { display: none; } }
+@media (max-width: 420px) { .dock__link[data-route="rig"], .dock__link[data-route="cv"] { display: none; } }
 /* 992–1099px: five links + Contact do not fit beside the name; the Menu button stays there */
-@media (min-width: 992px) and (max-width: 1099px) { .topnav, .topnav__contact { display: none; } .menu-btn { display: inline-flex; } }
+@media (min-width: 992px) and (max-width: 1099px) { .topnav { display: none; } .menu-btn { display: inline-flex; } }
 
 /* ---------- Mobile + installed app (2026-12-14) ----------
    Audited at 390x844 (iPhone) and 360x800 (Android), EN and AR, touch on: no overflow; these close the rest. */
@@ -2205,3 +2205,160 @@ button, [role="button"], [role="tab"], .dock__link, .menu__link, .wpill, .fresh_
   .hero__actions { margin-bottom: 24px; }
   .hero__figure { inset-inline-end: -2vw; height: min(58svh, 92vw, var(--fig-max, 100svh)); }
 }
+
+/* ---------- Contact ↗: the site's primary call to action (owner, 2026-12-14) ----------
+   Solid brand emerald #00AA83 with near-black text (6.3:1), no border or outline, a small lift on hover. It stays
+   visible at every width: on phones and tablets it sits right before the Menu button. On the teal hero the fill
+   turns ink, so the button never melts into the hero. */
+.topnav__contact {
+  display: inline-flex; align-items: center; gap: 6px; order: 1; min-height: 40px; padding: 0 16px;
+  background: #00AA83; color: #0C1210; font: 600 14px/1 'Schibsted Grotesk', system-ui, sans-serif; white-space: nowrap;
+  transition: transform var(--dur-ui) var(--ease-out), background-color var(--dur-ui) ease, color var(--dur-ui) ease;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+}
+html[lang="ar"] .topnav__contact { font-family: 'Alexandria', sans-serif; font-weight: 600; }
+.topnav__arrow { display: inline-block; transition: transform var(--dur-ui) var(--ease-out); }
+.menu-btn { order: 2; }
+.site-header.on-hero .topnav__contact { background: var(--ink); color: var(--stone); }
+.menu-open .site-header .topnav__contact { background: #00AA83; color: #0C1210; }
+@media (hover: hover) and (pointer: fine) {
+  .topnav__contact:hover { transform: translateY(-2px); background: #00BF93; color: #0C1210; }
+  .site-header.on-hero .topnav__contact:hover { background: var(--ink); color: var(--stone); }
+  .topnav__contact:hover .topnav__arrow { transform: translate(2px, -2px); }
+  html[dir="rtl"] .topnav__contact:hover .topnav__arrow { transform: translate(-2px, -2px); }
+}
+.topnav__contact:active { transform: scale(.97); transition-duration: var(--dur-press); }
+.topnav__contact[aria-current="page"] { background: #00AA83; color: #0C1210; }
+@media (min-width: 992px) { .topnav__contact { font-size: 15px; color: #0C1210; } }
+@media (min-width: 1600px) { .topnav__contact { font-size: calc(.95 * var(--u)); min-height: calc(2.6 * var(--u)); padding: 0 calc(1.05 * var(--u)); } }
+@media (pointer: coarse) { .topnav__contact { min-height: 44px; } }
+@media (max-width: 720px) { .topnav__contact { padding: 0 12px; font-size: 13px; } }
+/* narrow phones: the Menu button keeps only its icon so Contact always fits beside it */
+@media (max-width: 400px) { .site-header { gap: 8px; } .topnav__contact { padding: 0 11px; } .menu-btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (prefers-reduced-motion: reduce) { .topnav__contact, .topnav__arrow { transition: background-color var(--dur-ui) ease; } .topnav__contact:hover, .topnav__contact:hover .topnav__arrow { transform: none; } }
+
+/* ---------- AI Studio /#/studio (owner, 2026-12-14) ---------- */
+.studio { max-width: 1280px; margin-inline: auto; padding: clamp(40px, 8vh, 96px) var(--pad) clamp(96px, 14vh, 168px); }
+.studio-top .whero { padding-bottom: clamp(8px, 2vh, 24px); }
+.stu-proj + .stu-proj { margin-top: clamp(104px, 17vh, 208px); }
+.stu-proj__head { display: grid; grid-template-columns: auto 1fr; gap: 0 clamp(16px, 2vw, 32px); align-items: baseline; margin-bottom: clamp(24px, 4vh, 40px); }
+.stu-proj__n { font: 500 15px/1 'Schibsted Grotesk', sans-serif; color: var(--teal-ink); }
+.stu-proj__title { margin: 0; font: 500 clamp(30px, 3.6vw, 56px)/1.04 'Schibsted Grotesk', sans-serif; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
+html[lang="ar"] .stu-proj__title { font-family: 'Alexandria', sans-serif; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
+.stu-proj__sum { max-width: 62ch; margin: 14px 0 0; font-size: clamp(16px, 1.2vw, 19px); line-height: 1.55; color: var(--ink-2); }
+
+/* storyboard: slides on its own, calm and endless; pauses on hover, while a finger holds it, off screen, or with the button */
+.stu-strip { position: relative; }
+.stu-strip__track {
+  display: flex; width: max-content; will-change: transform;
+  animation: stu-slide var(--dur, 30s) linear infinite;
+}
+.stu-strip { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+html[dir="rtl"] .stu-strip__track { animation-name: stu-slide-rtl; }
+@keyframes stu-slide { to { transform: translateX(calc(-1 * var(--shift, 0px))); } }
+@keyframes stu-slide-rtl { to { transform: translateX(var(--shift, 0px)); } }
+.stu-strip.is-paused .stu-strip__track, .stu-strip.is-held .stu-strip__track { animation-play-state: paused; }
+@media (hover: hover) and (pointer: fine) { .stu-strip:hover .stu-strip__track { animation-play-state: paused; } }
+.stu-strip__set { display: flex; gap: clamp(12px, 1.4vw, 20px); padding-inline-end: clamp(12px, 1.4vw, 20px); }
+.stu-frame { margin: 0; width: clamp(220px, 24vw, 340px); flex: none; }
+.stu-frame img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--stone-2); -webkit-user-drag: none; }
+.stu-proj--v .stu-frame { width: clamp(132px, 13vw, 190px); }
+.stu-proj--v .stu-frame img { aspect-ratio: 9 / 16; }
+.stu-frame figcaption { margin-top: 10px; font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+.stu-frame__n { margin-inline-end: 8px; color: var(--teal-ink); font-weight: 600; }
+.stu-strip__toggle {
+  position: absolute; inset-block-end: 26px; inset-inline-end: 0; display: grid; place-items: center; width: 44px; height: 44px;
+  color: var(--ink); background: var(--stone); opacity: .9; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: opacity var(--dur-ui) ease, scale var(--dur-press) var(--ease-out);
+}
+.stu-strip__toggle:active { scale: .94; }
+.stu-strip__toggle i { width: 10px; height: 12px; border-inline: 3px solid currentColor; box-sizing: border-box; }
+.stu-strip__toggle[aria-pressed="true"] i { width: 0; height: 0; border: 0; border-block: 6px solid transparent; border-inline-start: 10px solid currentColor; }
+html[dir="rtl"] .stu-strip__toggle[aria-pressed="true"] i { transform: scaleX(-1); }
+
+/* what was done: three quiet columns, no boxes */
+.stu-info { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, .65fr); gap: clamp(28px, 3.4vw, 64px); margin: clamp(40px, 6vh, 64px) 0; }
+.stu-info__k { margin: 0 0 14px; font: 600 13px/1.3 'Schibsted Grotesk', sans-serif; letter-spacing: .02em; color: var(--teal-ink); }
+html[lang="ar"] .stu-info__k { font-family: 'Alexandria', sans-serif; letter-spacing: 0; }
+.stu-info__prompt { margin: 0; white-space: pre-wrap; font: 14px/1.65 ui-monospace, 'SF Mono', Menlo, Consolas, 'Alexandria', monospace; color: var(--ink); overflow-wrap: anywhere; }
+.stu-info__dl { margin: 0; display: grid; gap: 14px; }
+.stu-info__dl dt { font-size: 13px; color: var(--ink-2); }
+.stu-info__dl dd { margin: 3px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink); }
+.stu-info__tools { margin: 0; font-size: 17px; font-weight: 500; line-height: 1.6; color: var(--ink); }
+@media (max-width: 900px) { .stu-info { grid-template-columns: minmax(0, 1fr); } }
+.stu-info__col, .stu-proj__head > div { min-width: 0; }
+
+/* before / after: the after film underneath, the before film clipped to the emerald handle */
+.stu-cmp {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--stone-2);
+  touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: ew-resize; -webkit-tap-highlight-color: transparent;
+}
+.stu-cmp--v { aspect-ratio: 9 / 16; width: min(100%, calc(82svh * 9 / 16)); margin-inline: auto; }
+.stu-cmp--solo { cursor: default; touch-action: auto; }
+.stu-cmp video, .stu-cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
+.stu-cmp__before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--p)) 0 0); }
+html[dir="rtl"] .stu-cmp__before { clip-path: inset(0 0 0 calc(100% - var(--p))); }
+.stu-cmp::before { content: ''; position: absolute; inset: 0 0 auto; height: 96px; z-index: 1; pointer-events: none; background: linear-gradient(rgba(12, 18, 16, .5), rgba(12, 18, 16, 0)); }
+.stu-cmp--solo::before { display: none; }
+.stu-cmp__tag { position: absolute; z-index: 2; top: 16px; font-size: 12px; line-height: 1.3; letter-spacing: .02em; color: #ECEAE3; pointer-events: none; white-space: nowrap; }
+.stu-cmp__tag b { font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+html[lang="ar"] .stu-cmp__tag b { text-transform: none; letter-spacing: 0; }
+.stu-cmp__tag--b { inset-inline-start: 16px; }
+.stu-cmp__tag--a { inset-inline-end: 16px; }
+.stu-cmp__line { position: absolute; z-index: 2; inset-block: 0; inset-inline-start: var(--p); width: 2px; margin-inline-start: -1px; background: #00AA83; pointer-events: none; }
+.stu-cmp__knob {
+  position: absolute; z-index: 3; top: 50%; inset-inline-start: var(--p); width: 48px; height: 48px; margin: -24px 0 0; margin-inline-start: -24px;
+  display: grid; place-items: center; border-radius: 50%; background: #00AA83; color: #0C1210; cursor: grab; touch-action: none;
+  transition: scale var(--dur-ui) var(--ease-out);
+}
+.stu-cmp__knob svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.stu-cmp.is-dragging, .stu-cmp.is-dragging .stu-cmp__knob { cursor: grabbing; }
+.stu-cmp.is-dragging .stu-cmp__knob { scale: 1.08; }
+@media (hover: hover) and (pointer: fine) { .stu-cmp:hover .stu-cmp__knob { scale: 1.06; } }
+@media (max-width: 600px) { .stu-cmp__sub { display: none; } .stu-cmp__tag { top: 12px; font-size: 11px; } .stu-cmp__tag--b { inset-inline-start: 12px; } .stu-cmp__tag--a { inset-inline-end: 12px; } }
+
+/* "in production": an emerald pulse runs down the pipeline and lights each step in turn */
+.studio--empty { max-width: 980px; text-align: center; }
+.stu-pipe { position: relative; max-width: 860px; margin: 0 auto clamp(48px, 8vh, 88px); }
+.stu-pipe__rail { position: absolute; top: 7px; inset-inline: 12.5%; height: 2px; overflow: hidden; background: color-mix(in srgb, #00AA83 22%, transparent); }
+.stu-pipe__pulse { position: absolute; inset-block: 0; left: 0; width: 30%; background: linear-gradient(90deg, rgba(0, 170, 131, 0), #00AA83, rgba(0, 170, 131, 0)); animation: stu-pulse 4.8s cubic-bezier(.65, 0, .35, 1) infinite; }
+html[dir="rtl"] .stu-pipe__rail { transform: scaleX(-1); }
+@keyframes stu-pulse { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
+.stu-pipe__steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.stu-pipe__step { display: grid; justify-items: center; gap: 10px; }
+.stu-pipe__dot { width: 16px; height: 16px; border-radius: 50%; background: var(--stone-3); animation: stu-node 4.8s ease-in-out infinite; animation-delay: calc(var(--i) * .98s + .35s); }
+@keyframes stu-node { 0%, 34%, 100% { background: var(--stone-3); transform: scale(1); } 8%, 18% { background: #00AA83; transform: scale(1.2); } }
+.stu-pipe__n { font: 600 12px/1 'Schibsted Grotesk', sans-serif; color: var(--teal-ink); }
+.stu-pipe__k { font-size: 15px; line-height: 1.35; color: var(--ink); text-wrap: balance; }
+.stu-empty__big { margin: 0; font: 500 clamp(32px, 4.2vw, 64px)/1.05 'Schibsted Grotesk', sans-serif; letter-spacing: -.03em; color: var(--ink); text-wrap: balance; }
+html[lang="ar"] .stu-empty__big { font-family: 'Alexandria', sans-serif; font-weight: 600; letter-spacing: 0; line-height: 1.3; }
+.stu-empty__sub { max-width: 44ch; margin: 18px auto 0; font-size: clamp(16px, 1.3vw, 20px); line-height: 1.55; color: var(--ink-2); }
+.stu-empty__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 32px; margin: 32px 0 0; font-weight: 500; }
+@media (max-width: 520px) { .stu-pipe__k { font-size: 13px; } }
+@media (min-width: 1600px) {
+  .studio { max-width: calc(80 * var(--u)); }
+  .stu-frame { width: calc(21 * var(--u)); }
+  .stu-proj--v .stu-frame { width: calc(11.8 * var(--u)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stu-strip { overflow-x: auto; scroll-snap-type: x mandatory; -webkit-mask-image: none; mask-image: none; }
+  .stu-strip__track { animation: none; }
+  .stu-strip__set[aria-hidden], .stu-strip__toggle { display: none; }
+  .stu-frame { scroll-snap-align: start; }
+  .stu-pipe__pulse { animation: none; width: 100%; opacity: .5; }
+  .stu-pipe__dot { animation: none; background: #00AA83; }
+}
+.studio-top .whero__sub { max-width: 52ch; }
+@media (max-width: 600px) { .studio-top .whero__sub br { display: none; } }
+/* phones up to 400px: the header holds mark, EN/AR, sound, theme, Contact and Menu in one row (Arabic labels are
+   wider, and an overflowing fixed header widened the whole page). EN / AR shows only the language to switch to,
+   the Contact arrow steps aside, and the icon-only Menu keeps a 44px target. */
+@media (max-width: 400px) {
+  .site-header { gap: 4px; }
+  .lang button[aria-pressed="true"], .lang__sep { display: none; }
+  .lang button { min-width: 44px; }
+  .topnav__arrow { display: none; }
+  .menu-btn { min-width: 44px; justify-content: center; }
+}
+/* Arabic nav labels are wider: the Menu button keeps the top bar clear up to 1199px */
+@media (min-width: 992px) and (max-width: 1199px) { html[lang="ar"] .topnav { display: none; } html[lang="ar"] .menu-btn { display: inline-flex; } }
