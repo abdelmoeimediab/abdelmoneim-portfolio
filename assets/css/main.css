@@ -2151,3 +2151,34 @@ html[data-theme="dark"] .whero__line { text-shadow: 0 0 48px rgba(63, 217, 176, 
 @media (max-width: 420px) { .dock__link[data-route="rig"] { display: none; } }
 /* 992–1099px: five links + Contact do not fit beside the name; the Menu button stays there */
 @media (min-width: 992px) and (max-width: 1099px) { .topnav, .topnav__contact { display: none; } .menu-btn { display: inline-flex; } }
+
+/* ---------- Mobile + installed app (2026-12-14) ----------
+   Audited at 390x844 (iPhone) and 360x800 (Android), EN and AR, touch on: no overflow; these close the rest. */
+/* Safe areas (needs viewport-fit=cover): the landscape notch and the home indicator never cover content.
+   Only up to 1199px, so the wide-screen --pad of the 1600px+ blocks is untouched. */
+@media (max-width: 1199px) {
+  :root { --pad: max(clamp(20px, 4vw, 56px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
+  .menu { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+  .foot { padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+}
+.viewer { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+/* Touch: controls are not text, so a long press does not select their label or pop the link callout. */
+button, [role="button"], [role="tab"], .dock__link, .menu__link, .wpill, .fresh__tabs button {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+@media (pointer: coarse) {
+  /* iOS zooms into any field under 16px and never zooms back out */
+  input, textarea, select { font-size: max(16px, 1em); }
+  /* Hit areas reach 44px without changing the look: padding grows the target, the negative margin keeps the layout */
+  :where(a.u) { padding-block: 9px; margin-block: -9px; } /* zero specificity: the 12px rules above still win */
+  .foot a.u, .foot__pause { padding-block: 13px; margin-block: -13px; }
+  .menu a.u { padding-block: 12px; margin-block: -12px; }
+  .fresh__tabs button { min-height: 44px; }
+  .lrows__pause { width: 44px; height: 44px; }
+  .wcard__link, .dock__link { position: relative; }
+  .wcard__link::before { content: ''; position: absolute; inset: -6px -4px; }
+  .dock__link::before { content: ''; position: absolute; inset: -5px 0; }
+  /* press feedback where a tap had none */
+  .wcard__link, .fresh__tabs button, .lrows__pause { transition: scale var(--dur-press) var(--ease-out), color var(--dur-ui) ease; }
+  .wcard__link:active, .fresh__tabs button:active, .lrows__pause:active { scale: .97; }
+}

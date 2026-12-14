@@ -81,7 +81,9 @@ const analytics = { clarityId: clarityId || null, vercel: true };
   });
   fs.cpSync('assets', path.join(OUT, 'assets'), { recursive: true });
   // Files served from the site root: robots.txt, sitemap.xml, and the CV PDF that /cv downloads.
-  ['robots.txt', 'sitemap.xml', 'Abdelmoneim_Ashraf_Diab_CV.pdf'].forEach((f) => { if (fs.existsSync(f)) fs.copyFileSync(f, path.join(OUT, f)); });
+  ['robots.txt', 'sitemap.xml', 'Abdelmoneim_Ashraf_Diab_CV.pdf', 'manifest.webmanifest'].forEach((f) => { if (fs.existsSync(f)) fs.copyFileSync(f, path.join(OUT, f)); });
+  // Service worker: each build gets its own cache names, so a deployment drops the previous caches.
+  fs.writeFileSync(path.join(OUT, 'sw.js'), fs.readFileSync('sw.js', 'utf8').replace(/__BUILD__/g, v));
   if (content) fs.writeFileSync(path.join(OUT, 'assets/js/content.js'), content);
 
   if (url) {
