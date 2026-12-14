@@ -864,9 +864,9 @@
   // a film as it is (no resizing), straight to Storage
   async function uploadVideo(file) {
     if (DEMO) throw new Error('demo');
-    if (!/^video\/(mp4|webm|quicktime)$/.test(file.type)) throw new Error('vtype');
+    if (!/^video\/(mp4|webm)$/.test(file.type)) throw new Error('vtype');
     if (file.size > VIDEO_MAX) throw new Error('vsize');
-    var ext = file.type === 'video/webm' ? 'webm' : file.type === 'video/quicktime' ? 'mov' : 'mp4';
+    var ext = file.type === 'video/webm' ? 'webm' : 'mp4';
     var path = 'studio/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
     var r = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
     if (r.error) throw r.error;
@@ -884,7 +884,7 @@
         '<div class="pic__btns">' +
           (m.kind === 'image'
             ? '<label class="btn btn--ghost btn--sm">ارفع صورة<input type="file" accept="image/png,image/webp,image/jpeg" hidden data-stu-up="' + k + '"></label>'
-            : '<label class="btn btn--ghost btn--sm">ارفع فيديو (لحد 50 MB)<input type="file" accept="video/mp4,video/webm,video/quicktime" hidden data-stu-up="' + k + '"></label>' +
+            : '<label class="btn btn--ghost btn--sm">ارفع فيديو (لحد 50 MB)<input type="file" accept="video/mp4,video/webm" hidden data-stu-up="' + k + '"></label>' +
               '<label class="btn btn--ghost btn--sm">ارفع غلاف<input type="file" accept="image/png,image/webp,image/jpeg" hidden data-stu-poster="' + k + '"></label>') +
         '</div></div></div>');
   }
@@ -971,8 +971,8 @@
           repaint(); toast('اترفع. متنساش «احفظ».');
         } catch (e) {
           var m = e && e.message;
-          toast(m === 'vtype' ? 'الفيديو لازم يكون mp4 أو webm أو mov.' : m === 'vsize' ? 'الفيديو أكبر من 50 MB. صغّره أو حط لينك مباشر.' :
-            /mime|type|not allowed|size|exceed/i.test(m || '') ? 'التخزين لسه مش بيقبل فيديوهات بالحجم ده. حط لينك مباشر للفيديو دلوقتي.' : 'ماترفعش: ' + (m || 'خطأ'), true);
+          toast(m === 'vtype' ? 'الفيديو لازم يكون mp4 أو webm.' : m === 'vsize' ? 'الفيديو أكبر من 50 MB. صغّره أو حط لينك مباشر.' :
+            /mime|type|not allowed|size|exceed/i.test(m || '') ? 'التخزين رفض الملف (mp4 / webm لحد 50 MB بس).' : 'ماترفعش: ' + (m || 'خطأ'), true);
         }
       });
     });

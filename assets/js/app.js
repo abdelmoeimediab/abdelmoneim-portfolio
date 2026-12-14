@@ -3326,12 +3326,12 @@
   }
 
   /* ---------- header, language ---------- */
-  // desktop top bar (owner, 2026-12-14): Home · Work · Studio · Experience · CV in the middle, the Contact ↗ CTA on the right
+  // desktop top bar (owner, 2026-12-14): Home · Work · Studio · Experience · Rig · CV in the middle, the Contact ↗ CTA on the right
   function renderTopNav() {
     var t = ui(), cvn = CV_NAV[lang === 'ar' ? 'ar' : 'en'], nav = $('#topnav'), ct = $('#topContact');
     if (!nav) return;
     nav.setAttribute('aria-label', lang === 'ar' ? 'التنقّل' : 'Primary');
-    nav.innerHTML = ['home', 'work', 'studio', 'experience', 'cv'].map(function (r) {
+    nav.innerHTML = ['home', 'work', 'studio', 'experience', 'rig', 'cv'].map(function (r) {
       return '<a class="topnav__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '">' + esc(r === 'cv' ? cvn.bar : t.nav[r]) + '</a>';
     }).join('');
     // the site's one primary action: always visible, next to Menu on phones (owner, 2026-12-14)
@@ -3339,7 +3339,7 @@
     var dock = $('#dock');
     if (dock) {
       dock.setAttribute('aria-label', lang === 'ar' ? 'تنقّل سريع' : 'Quick');
-      dock.innerHTML = ['home', 'work', 'studio', 'experience', 'cv', 'contact'].map(function (r) {
+      dock.innerHTML = ['home', 'work', 'studio', 'experience', 'rig', 'cv', 'contact'].map(function (r) {
         return '<a class="dock__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" tabindex="-1">' + esc(r === 'cv' ? (lang === 'ar' ? 'السيرة' : 'CV') : t.nav[r]) + '</a>';
       }).join('');
     }
@@ -3460,7 +3460,7 @@
     document.title = t.title;
     renderMenu();
     renderFooter();
-    if (typeof themeChrome === 'function' && themeBtn) themeChrome();
+    if (typeof themeChrome === 'function') themeChrome();
     $('[data-t="markName"]').textContent = p.name.join(' ');
     $('[data-t="markLab"]').textContent = p.lab;
     $('.mark').setAttribute('aria-label', t.nav.home);
@@ -3481,22 +3481,19 @@
     });
   });
 
-  /* ---------- theme (light / dark) ---------- */
-  var themeBtn = document.getElementById('themeBtn');
+  /* ---------- theme (light / dark) ----------
+     Owner, 2026-12-14: no manual toggle. The site follows the device's light / dark setting and switches live when
+     it changes; the browser's theme-color follows too. index.html sets it before first paint and clears any old saved
+     choice ('theme' in localStorage). */
   var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
   function theme() { return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function themeChrome() {
-    var dark = theme() === 'dark';
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#0C1210' : '#E7E5DE');
-    var label = lang === 'ar' ? (dark ? 'الوضع الفاتح' : 'الوضع الداكن') : (dark ? 'Light mode' : 'Dark mode');
-    themeBtn.setAttribute('aria-label', label);
-    themeBtn.setAttribute('title', label);
+    if (meta) meta.setAttribute('content', theme() === 'dark' ? '#0C1210' : '#E7E5DE');
   }
   // Rebuild the view so canvas-drawn pieces (portrait halftone, colour fill) pick up the new colours.
-  function setTheme(t, save) {
+  function setTheme(t) {
     if (t === theme()) return;
-    if (save) { try { localStorage.setItem('theme', t); } catch (e) {} }
     var swap = function () {
       root.setAttribute('data-theme', t);
       themeChrome();
@@ -3505,13 +3502,11 @@
     if (motion && current) G.to(view, { autoAlpha: 0, duration: M.fast, onComplete: function () { swap(); G.to(view, { autoAlpha: 1, duration: M.short, clearProps: 'all' }); } });
     else swap();
   }
-  themeBtn.addEventListener('click', function () { setTheme(theme() === 'dark' ? 'light' : 'dark', true); });
-  var onSystem = function (e) {
-    var saved = null;
-    try { saved = localStorage.getItem('theme'); } catch (err) {}
-    if (!saved) setTheme(e.matches ? 'dark' : 'light', false);   // follow the device unless the visitor chose
-  };
+  var onSystem = function (e) { setTheme(e.matches ? 'dark' : 'light'); };
   if (mqDark.addEventListener) mqDark.addEventListener('change', onSystem);
+  else if (mqDark.addListener) mqDark.addListener(onSystem);   // Safari < 14
+  // the page may have been restored from the back/forward cache while the device setting changed
+  window.addEventListener('pageshow', function () { setTheme(mqDark.matches ? 'dark' : 'light'); themeChrome(); });
 
   /* ---------- background music (assets/audio/ambient.mp3, optional) ----------
      Quiet and looping. Browsers allow sound only after the visitor interacts, so it fades in on the first click,
