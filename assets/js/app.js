@@ -36,6 +36,25 @@
     spring: 'elastic.out(1, .4)'
   };
 
+  // AI Studio page (owner, 2026-12-14): its nav labels live here, not in the DB ui strings, so the DB needs no change
+  ['en', 'ar'].forEach(function (l) {
+    var u = S.ui && S.ui[l]; if (!u) return;
+    u.nav = u.nav || {}; u.navSig = u.navSig || {};
+    if (!u.nav.studio) u.nav.studio = l === 'ar' ? 'الاستوديو' : 'Studio';
+    if (!u.navSig.studio) u.navSig.studio = l === 'ar' ? 'الاستوديو' : 'ST{U}DIO';
+  });
+
+  // YouTube: every piece's `youtube` field becomes a bare 11-character id, whatever link was stored
+  // (youtube.com/shorts/…, watch?v=…, youtu.be/…, embed/…, live/…, or the id itself). Previews and the viewer build
+  // their youtube-nocookie embeds from the id; a value that is not a YouTube link is dropped (the poster stays).
+  function ytId(v) {
+    v = String(v || '').trim();
+    if (/^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+    var m = v.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|embed\/|live\/|v\/|watch\?(?:.*&)?v=))([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+  (S.projects || []).forEach(function (p) { if (p && p.youtube) { var id = ytId(p.youtube); if (id) p.youtube = id; else delete p.youtube; } });
+
   var lang = root.lang === 'ar' ? 'ar' : 'en';
   var current = null;          // current route { name, param }
   var busy = false;
@@ -83,7 +102,7 @@
     // the CV page has its own address, /cv (index.html is served there too, see build.js)
     // (only with no hash at all: from /cv, Home / the logo go to /cv#/ and must open Home)
     if (!location.hash && /^\/cv(\.html)?\/?$/.test(location.pathname)) name = 'cv';
-    if (['home', 'work', 'experience', 'contact', 'client', 'rig', 'identity', 'cv'].indexOf(name) === -1) name = 'home';
+    if (['home', 'work', 'studio', 'experience', 'contact', 'client', 'rig', 'identity', 'cv'].indexOf(name) === -1) name = 'home';
     if (name === 'client' && !(h[1] && companyById(h[1]))) name = 'home';
     if (name === 'identity' && !(h[1] && projectById(h[1]) && projectById(h[1]).identity)) name = 'home';
     var wtab = name === 'work' && h[1] ? (WORK_TABS.indexOf(h[1]) !== -1 ? h[1] : CAT_TO_TAB[h[1]] || null) : null;
@@ -136,7 +155,7 @@
   }
 
   // How deep a page sits: the curtain rises going deeper and drops going back.
-  function depth(r) { return r ? ({ home: 0, work: 1, experience: 1, contact: 1, rig: 1, cv: 1, client: 2, identity: 3 })[r.name] + (r.param ? .5 : 0) : 0; }
+  function depth(r) { return r ? ({ home: 0, work: 1, studio: 1, experience: 1, contact: 1, rig: 1, cv: 1, client: 2, identity: 3 })[r.name] + (r.param ? .5 : 0) : 0; }
   function navLabel(r) { return r.name === 'cv' ? CV_NAV[lang === 'ar' ? 'ar' : 'en'].bar : r.name === 'identity' ? projectById(r.param)[lang].title : r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? ui().nav.home : ui().nav[r.name]; }
 
   /* One page change at a time. A second click while the curtain is still closing only changes where it is going
@@ -179,7 +198,7 @@
       if (r.name === 'cv' && !onCvPath) history.replaceState(history.state, '', '/cv');
       else if (r.name !== 'cv' && onCvPath) history.replaceState(history.state, '', '/' + (location.hash || '#/'));
     } catch (e) {}
-    var html = r.name === 'cv' ? cvView() : r.name === 'work' ? workView() : r.name === 'experience' ? experienceView() : r.name === 'contact' ? contactView() : r.name === 'rig' ? rigView()
+    var html = r.name === 'cv' ? cvView() : r.name === 'work' ? workView() : r.name === 'studio' ? studioView() : r.name === 'experience' ? experienceView() : r.name === 'contact' ? contactView() : r.name === 'rig' ? rigView()
       : r.name === 'client' ? companyView(companyById(r.param)) : r.name === 'identity' ? identityView(projectById(r.param)) : homeView();
     view.innerHTML = html;
     window.scrollTo(0, 0);
@@ -2083,6 +2102,7 @@
     fitAll(view); if (document.fonts) document.fonts.ready.then(function () { fitAll(); });
     if (current.name === 'work') { bindWork(); if (motion) workMotion(); updateWork(false); }
     if (current.name === 'experience') bindJobs();
+    if (current.name === 'studio') bindStudio();
     if (current.name === 'contact') { bindContactForm(); bindChat(); }
     if (current.name === 'home') {
       bindHome();
@@ -2423,7 +2443,7 @@
     var rise = $$('[data-rise]', view);
     if (rise.length) wwIn(rise, 'parent', .32, tl);
 
-    if (r.name === 'work' || r.name === 'contact' || r.name === 'experience') wwEnter(tl);
+    if (r.name === 'work' || r.name === 'contact' || r.name === 'experience' || r.name === 'studio') wwEnter(tl);
     if (r.name === 'home') homeMotion(tl);
     if (r.name === 'experience') experienceMotion();
     linesMotion(tl);
@@ -3110,20 +3130,216 @@
     }
   });
 
+  /* ---------- AI Studio (owner, 2026-12-14) ----------
+     /#/studio shows the AI filmmaking workflow, one project at a time: an auto-sliding storyboard strip, what was done
+     (prompt formula, compositing / SFX / edit notes, tools) and a before / after slider over two synced muted videos.
+     Projects come from the dashboard (portfolio_settings 'studio' -> S.studio, only published ones). Until the first
+     one is published the page shows an "in production" state, never placeholder projects. */
+  var STUDIO_T = {
+    en: {
+      label: 'AI Studio', big: 'From prompt to final cut.',
+      sub: 'The storyboard, the prompt behind every shot, <br>and the grade, sound and edit that finish the film.',
+      steps: { storyboard: 'Storyboard', keyframes: 'Keyframes', motion: 'AI Motion', edit: 'Sound & Edit' },
+      prompt: 'Prompt formula', post: 'Compositing, sound & edit', comp: 'Compositing', sfx: 'Sound design', edit: 'Edit', tools: 'Tools',
+      before: 'Before', beforeSub: 'Raw AI / keyframe', after: 'After', afterSub: 'Final graded & edited film',
+      drag: 'Drag to compare', compare: 'Before and after comparison', pause: 'Pause the storyboard', play: 'Play the storyboard', frames: 'Storyboard frames',
+      emptyBig: 'The reel is in production.',
+      emptySub: 'Storyboards, prompt formulas and before / after cuts land here as each film is finished.',
+      emptyWork: 'See the finished work', emptyContact: 'Start a film with me'
+    },
+    ar: {
+      label: 'استوديو الذكاء الاصطناعي', big: 'من البرومبت للقطع النهائي.',
+      sub: 'الاستوريبورد، والبرومبت ورا كل لقطة، <br>والتلوين والصوت والمونتاج اللي بيقفلوا الفيلم.',
+      steps: { storyboard: 'الاستوريبورد', keyframes: 'الكادرات الأساسية', motion: 'حركة الـ AI', edit: 'الصوت والمونتاج' },
+      prompt: 'معادلة البرومبت', post: 'الكومبوزيت والصوت والمونتاج', comp: 'الكومبوزيت', sfx: 'الصوت والمؤثرات', edit: 'المونتاج', tools: 'الأدوات',
+      before: 'قبل', beforeSub: 'لقطة الـ AI الخام', after: 'بعد', afterSub: 'الفيلم بعد التلوين والمونتاج',
+      drag: 'اسحب للمقارنة', compare: 'مقارنة قبل وبعد', pause: 'وقّف الاستوريبورد', play: 'شغّل الاستوريبورد', frames: 'كادرات الاستوريبورد',
+      emptyBig: 'الريل لسه في الإنتاج.',
+      emptySub: 'الاستوريبورد ومعادلات البرومبت ومقارنات قبل وبعد هتنزل هنا مع كل فيلم يخلص.',
+      emptyWork: 'شوف الشغل الجاهز', emptyContact: 'نعمل فيلم سوا'
+    }
+  };
+  var STUDIO_STEPS = ['storyboard', 'keyframes', 'motion', 'edit'];
+  function studioProjects() {
+    return (S.studio || []).filter(function (p) { return p && p.published !== false && p.after && p.after.src; });
+  }
+  function isImg(m) { return m && (m.kind === 'image' || (!m.kind && /\.(webp|avif|jpe?g|png|gif)(\?|$)/i.test(m.src || ''))); }
+  function stuMedia(m, cls) {
+    if (!m || !m.src) return '';
+    if (isImg(m)) return '<img class="' + cls + '" src="' + esc(m.src) + '" alt="" loading="lazy" decoding="async" draggable="false">';
+    // the source is set when the slider nears the screen (bindStudio), so a page of films never loads them all
+    return '<video class="' + cls + '" data-src="' + esc(m.src) + '"' + (m.poster ? ' poster="' + esc(m.poster) + '"' : '') +
+      ' muted loop playsinline autoplay preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>';
+  }
+  function studioView() {
+    var T = STUDIO_T[lang], list = studioProjects();
+    var head = '<section class="work studio-top"><header class="whero">' +
+      '<div class="whero__bg" aria-hidden="true"><span class="whero__beam"></span><span class="whero__beam whero__beam--b"></span><span class="whero__grain"></span></div>' +
+      '<h1 class="whero__title" data-ww="label">' + esc(T.label) + '</h1>' +
+      '<p class="whero__line" data-ww="headline" aria-label="' + esc(T.big) + '">' + esc(T.big) + '</p>' +
+      '<p class="whero__sub" data-ww="copy">' + T.sub + '</p>' +
+      '</header></section>';
+    if (!list.length) {
+      // "in production": an emerald pulse runs down the four steps of the pipeline (static under reduced motion)
+      var nodes = STUDIO_STEPS.map(function (k, i) {
+        return '<li class="stu-pipe__step" style="--i:' + i + '"><span class="stu-pipe__dot" aria-hidden="true"></span>' +
+          '<span class="stu-pipe__n" aria-hidden="true"><bdi dir="ltr">0' + (i + 1) + '</bdi></span><span class="stu-pipe__k">' + esc(T.steps[k]) + '</span></li>';
+      }).join('');
+      return head + '<section class="page studio studio--empty" aria-labelledby="stuEmpty">' +
+        '<div class="stu-pipe" data-rise><span class="stu-pipe__rail" aria-hidden="true"><span class="stu-pipe__pulse"></span></span><ol class="stu-pipe__steps">' + nodes + '</ol></div>' +
+        '<h2 class="stu-empty__big" id="stuEmpty" data-rise>' + esc(T.emptyBig) + '</h2>' +
+        '<p class="stu-empty__sub" data-rise>' + esc(T.emptySub) + '</p>' +
+        '<p class="stu-empty__links" data-rise><a class="u" href="#/work">' + esc(T.emptyWork) + '</a><a class="u" href="#/contact">' + esc(T.emptyContact) + '</a></p>' +
+        '</section>';
+    }
+    var arts = list.map(function (p, n) {
+      var d = p[lang] || p.en || {}, num = (n + 1 < 10 ? '0' : '') + (n + 1);
+      var frames = (p.storyboard || []).filter(function (f) { return f && f.src; }).map(function (f, i) {
+        var step = f.step && T.steps[f.step] ? T.steps[f.step] : '', cap = (f[lang] || '').trim();
+        return '<figure class="stu-frame"><img src="' + esc(f.src) + '" alt="' + esc(cap || step) + '" loading="lazy" decoding="async" draggable="false">' +
+          ((step || cap) ? '<figcaption><bdi dir="ltr" class="stu-frame__n">' + (i < 9 ? '0' : '') + (i + 1) + '</bdi>' + esc(cap || step) + '</figcaption>' : '') + '</figure>';
+      });
+      var strip = frames.length ? '<div class="stu-strip" role="region" aria-label="' + esc(T.frames) + '">' +
+        '<div class="stu-strip__track"><div class="stu-strip__set">' + frames.join('') + '</div></div>' +
+        '<button type="button" class="stu-strip__toggle" aria-pressed="false" aria-label="' + esc(T.pause) + '" data-pause="' + esc(T.pause) + '" data-play="' + esc(T.play) + '"><i aria-hidden="true"></i></button></div>' : '';
+      var post = [['comp', d.comp], ['sfx', d.sfx], ['edit', d.edit]].filter(function (x) { return x[1]; });
+      var tools = (p.tools || []).filter(Boolean);
+      var info = (d.prompt ? '<div class="stu-info__col"><h3 class="stu-info__k">' + esc(T.prompt) + '</h3><p class="stu-info__prompt" dir="auto">' + esc(d.prompt) + '</p></div>' : '') +
+        (post.length ? '<div class="stu-info__col"><h3 class="stu-info__k">' + esc(T.post) + '</h3><dl class="stu-info__dl">' + post.map(function (x) {
+          return '<div><dt>' + esc(T[x[0]]) + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl></div>' : '') +
+        (tools.length ? '<div class="stu-info__col"><h3 class="stu-info__k">' + esc(T.tools) + '</h3><p class="stu-info__tools">' + tools.map(function (x) { return '<bdi dir="ltr">' + esc(x) + '</bdi>'; }).join(' · ') + '</p></div>' : '');
+      var vertical = p.ratio === '9:16';
+      var cmp = p.before && p.before.src ?
+        '<div class="stu-cmp' + (vertical ? ' stu-cmp--v' : '') + '" style="--p:50%" aria-label="' + esc(T.compare) + '" role="group">' +
+          stuMedia(p.after, 'stu-cmp__after') +
+          '<div class="stu-cmp__before">' + stuMedia(p.before, 'stu-cmp__media') + '</div>' +
+          '<span class="stu-cmp__tag stu-cmp__tag--b"><b>' + esc(T.before) + '</b><span class="stu-cmp__sub"> · ' + esc(T.beforeSub) + '</span></span>' +
+          '<span class="stu-cmp__tag stu-cmp__tag--a"><b>' + esc(T.after) + '</b><span class="stu-cmp__sub"> · ' + esc(T.afterSub) + '</span></span>' +
+          '<span class="stu-cmp__line" aria-hidden="true"></span>' +
+          '<span class="stu-cmp__knob" role="slider" tabindex="0" aria-label="' + esc(T.drag) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50%">' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg></span>' +
+        '</div>'
+        : '<div class="stu-cmp stu-cmp--solo' + (vertical ? ' stu-cmp--v' : '') + '">' + stuMedia(p.after, 'stu-cmp__after') + '</div>';
+      return '<article class="stu-proj' + (vertical ? ' stu-proj--v' : '') + '" id="studio-' + esc(p.id) + '">' +
+        '<header class="stu-proj__head" data-rise><span class="stu-proj__n" aria-hidden="true"><bdi dir="ltr">' + num + '</bdi></span>' +
+          '<div><h2 class="stu-proj__title">' + esc(d.title || '') + '</h2>' + (d.summary ? '<p class="stu-proj__sum">' + esc(d.summary) + '</p>' : '') + '</div></header>' +
+        strip +
+        (info ? '<div class="stu-info" data-rise>' + info + '</div>' : '') +
+        '<div class="stu-cmp-wrap" data-rise>' + cmp + '</div>' +
+      '</article>';
+    }).join('');
+    return head + '<section class="page studio">' + arts + '</section>';
+  }
+
+  function bindStudio() {
+    // storyboard strips: the frames repeat until they fill twice the width, then slide one set to the side forever
+    $$('.stu-strip', view).forEach(function (strip) {
+      var track = $('.stu-strip__track', strip), set = $('.stu-strip__set', strip), btn = $('.stu-strip__toggle', strip);
+      var paused = false, visible = false;
+      function build() {
+        $$('.stu-strip__set[aria-hidden]', track).forEach(function (s) { s.remove(); });
+        var w = set.offsetWidth;
+        if (!w) return;
+        var copies = Math.max(1, Math.ceil(strip.offsetWidth / w)) + 1;
+        for (var i = 0; i < copies; i++) { var c = set.cloneNode(true); c.setAttribute('aria-hidden', 'true'); $$('img', c).forEach(function (im) { im.alt = ''; }); track.appendChild(c); }
+        track.style.setProperty('--shift', w + 'px');
+        track.style.setProperty('--dur', Math.max(18, w / 42).toFixed(1) + 's');   // ~42px a second, calm enough to read
+      }
+      function sync() { strip.classList.toggle('is-paused', paused || !visible); }
+      build();
+      $$('img', set).forEach(function (im) { if (!im.complete) im.addEventListener('load', build, { once: true }); });
+      var ro = 'ResizeObserver' in window ? new ResizeObserver(function () { build(); }) : null;
+      if (ro) ro.observe(strip);
+      var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) { visible = en[0].isIntersecting; sync(); }) : null;
+      if (io) io.observe(strip); else visible = true;
+      // touch: holding a frame pauses it (hover does it on desktop, in CSS)
+      strip.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') strip.classList.add('is-held'); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { strip.addEventListener(ev, function () { strip.classList.remove('is-held'); }); });
+      btn.addEventListener('click', function () {
+        paused = !paused; sync();
+        btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        btn.setAttribute('aria-label', btn.getAttribute(paused ? 'data-play' : 'data-pause'));
+      });
+      sync();
+      cleanups.push(function () { if (ro) ro.disconnect(); if (io) io.disconnect(); });
+    });
+
+    // before / after: the after film plays underneath, the before film is clipped to the handle; both stay in sync
+    $$('.stu-cmp', view).forEach(function (box) {
+      var vids = $$('video', box), after = $('.stu-cmp__after', box), before = $('.stu-cmp__before video', box);
+      var knob = $('.stu-cmp__knob', box), raf = 0, want = 50;
+      function setP(v) {
+        want = Math.max(0, Math.min(100, v));
+        if (raf) return;
+        raf = requestAnimationFrame(function () {
+          raf = 0;
+          box.style.setProperty('--p', want + '%');
+          if (knob) { knob.setAttribute('aria-valuenow', Math.round(want)); knob.setAttribute('aria-valuetext', Math.round(want) + '%'); }
+        });
+      }
+      function fromX(x) {
+        var r = box.getBoundingClientRect(), rtl = getComputedStyle(box).direction === 'rtl';
+        return ((rtl ? r.right - x : x - r.left) / r.width) * 100;
+      }
+      // the films load and play only near the screen and pause off it
+      function load() { vids.forEach(function (v) { if (!v.src && v.getAttribute('data-src')) { v.src = v.getAttribute('data-src'); v.load(); } }); }
+      function play() { if (reduce) return; vids.forEach(function (v) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }); }
+      function pause() { vids.forEach(function (v) { v.pause(); }); }
+      if (reduce) vids.forEach(function (v) { v.removeAttribute('autoplay'); v.setAttribute('preload', 'metadata'); });
+      var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) {
+        en.forEach(function (e) {
+          if (e.isIntersecting) { load(); play(); } else pause();
+        });
+      }, { rootMargin: '300px 0px' }) : null;
+      if (io) io.observe(box); else { load(); play(); }
+      // keep the before film on the after film's clock (play / pause / seek, and drift over 1/12 s)
+      if (after && before && after.tagName === 'VIDEO') {
+        var follow = function () { if (Math.abs(before.currentTime - after.currentTime) > .08 && before.readyState > 1) before.currentTime = after.currentTime; };
+        after.addEventListener('play', function () { follow(); var pr = before.play(); if (pr && pr.catch) pr.catch(function () {}); });
+        after.addEventListener('pause', function () { before.pause(); });
+        after.addEventListener('seeked', follow);
+        after.addEventListener('timeupdate', follow);
+        before.addEventListener('loadeddata', follow);
+        after.addEventListener('ratechange', function () { before.playbackRate = after.playbackRate; });
+      }
+      cleanups.push(function () { if (io) io.disconnect(); if (raf) cancelAnimationFrame(raf); pause(); vids.forEach(function (v) { v.removeAttribute('src'); v.load(); }); });
+      if (!knob) return;
+      // drag anywhere on the frame (pointer capture keeps it smooth outside); a tap jumps there
+      var dragging = false;
+      box.addEventListener('pointerdown', function (e) {
+        if (e.button > 0) return;
+        dragging = true; box.classList.add('is-dragging');
+        try { box.setPointerCapture(e.pointerId); } catch (er) {}
+        setP(fromX(e.clientX));
+      });
+      box.addEventListener('pointermove', function (e) { if (dragging) setP(fromX(e.clientX)); });
+      ['pointerup', 'pointercancel'].forEach(function (ev) { box.addEventListener(ev, function () { dragging = false; box.classList.remove('is-dragging'); }); });
+      knob.addEventListener('keydown', function (e) {
+        var rtl = getComputedStyle(box).direction === 'rtl', step = e.shiftKey ? 10 : 4, k = e.key;
+        var d = k === 'ArrowRight' || k === 'ArrowUp' ? 1 : k === 'ArrowLeft' || k === 'ArrowDown' ? -1 : 0;
+        if (rtl && (k === 'ArrowRight' || k === 'ArrowLeft')) d = -d;
+        if (k === 'Home') { setP(0); e.preventDefault(); return; }
+        if (k === 'End') { setP(100); e.preventDefault(); return; }
+        if (d) { setP(want + d * step); e.preventDefault(); }
+      });
+    });
+  }
+
   /* ---------- header, language ---------- */
-  // desktop top bar (owner, 2026-12-12): Home · Work · Experience · CV in the middle, Contact on the right
+  // desktop top bar (owner, 2026-12-14): Home · Work · Studio · Experience · Rig · CV in the middle, the Contact ↗ CTA on the right
   function renderTopNav() {
     var t = ui(), cvn = CV_NAV[lang === 'ar' ? 'ar' : 'en'], nav = $('#topnav'), ct = $('#topContact');
     if (!nav) return;
     nav.setAttribute('aria-label', lang === 'ar' ? 'التنقّل' : 'Primary');
-    nav.innerHTML = ['home', 'work', 'experience', 'rig', 'cv'].map(function (r) {
+    nav.innerHTML = ['home', 'work', 'studio', 'experience', 'rig', 'cv'].map(function (r) {
       return '<a class="topnav__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '">' + esc(r === 'cv' ? cvn.bar : t.nav[r]) + '</a>';
     }).join('');
-    if (ct) ct.textContent = t.nav.contact;
+    // the site's one primary action: always visible, next to Menu on phones (owner, 2026-12-14)
+    if (ct) ct.innerHTML = '<span>' + esc(t.nav.contact) + '</span><span class="topnav__arrow" aria-hidden="true">' + (lang === 'ar' ? '↖' : '↗') + '</span>';
     var dock = $('#dock');
     if (dock) {
       dock.setAttribute('aria-label', lang === 'ar' ? 'تنقّل سريع' : 'Quick');
-      dock.innerHTML = ['home', 'work', 'experience', 'rig', 'cv', 'contact'].map(function (r) {
+      dock.innerHTML = ['home', 'work', 'studio', 'experience', 'rig', 'cv', 'contact'].map(function (r) {
         return '<a class="dock__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" tabindex="-1">' + esc(r === 'cv' ? (lang === 'ar' ? 'السيرة' : 'CV') : t.nav[r]) + '</a>';
       }).join('');
     }
@@ -3146,7 +3362,7 @@
   function renderMenu() {
     var t = ui(), c = S.contact;
     var cvn = CV_NAV[lang === 'ar' ? 'ar' : 'en'];
-    $('#menuNav').innerHTML = ['home', 'work', 'experience', 'rig', 'contact', 'cv'].map(function (r) {
+    $('#menuNav').innerHTML = ['home', 'work', 'studio', 'experience', 'rig', 'contact', 'cv'].map(function (r) {
       var cv = r === 'cv', label = sig(cv ? cvn.menu : t.navSig[r]);
       return '<a class="menu__link" href="' + (cv ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" aria-label="' + esc(cv ? cvn.bar : t.nav[r]) + '">' +
         '<span class="menu__roll"><span class="menu__word">' + label + '</span><span class="menu__word" aria-hidden="true">' + label + '</span></span></a>';
@@ -3244,7 +3460,7 @@
     document.title = t.title;
     renderMenu();
     renderFooter();
-    if (typeof themeChrome === 'function' && themeBtn) themeChrome();
+    if (typeof themeChrome === 'function') themeChrome();
     $('[data-t="markName"]').textContent = p.name.join(' ');
     $('[data-t="markLab"]').textContent = p.lab;
     $('.mark').setAttribute('aria-label', t.nav.home);
@@ -3265,22 +3481,19 @@
     });
   });
 
-  /* ---------- theme (light / dark) ---------- */
-  var themeBtn = document.getElementById('themeBtn');
+  /* ---------- theme (light / dark) ----------
+     Owner, 2026-12-14: no manual toggle. The site follows the device's light / dark setting and switches live when
+     it changes; the browser's theme-color follows too. index.html sets it before first paint and clears any old saved
+     choice ('theme' in localStorage). */
   var mqDark = window.matchMedia('(prefers-color-scheme: dark)');
   function theme() { return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function themeChrome() {
-    var dark = theme() === 'dark';
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#0C1210' : '#E7E5DE');
-    var label = lang === 'ar' ? (dark ? 'الوضع الفاتح' : 'الوضع الداكن') : (dark ? 'Light mode' : 'Dark mode');
-    themeBtn.setAttribute('aria-label', label);
-    themeBtn.setAttribute('title', label);
+    if (meta) meta.setAttribute('content', theme() === 'dark' ? '#0C1210' : '#E7E5DE');
   }
   // Rebuild the view so canvas-drawn pieces (portrait halftone, colour fill) pick up the new colours.
-  function setTheme(t, save) {
+  function setTheme(t) {
     if (t === theme()) return;
-    if (save) { try { localStorage.setItem('theme', t); } catch (e) {} }
     var swap = function () {
       root.setAttribute('data-theme', t);
       themeChrome();
@@ -3289,13 +3502,11 @@
     if (motion && current) G.to(view, { autoAlpha: 0, duration: M.fast, onComplete: function () { swap(); G.to(view, { autoAlpha: 1, duration: M.short, clearProps: 'all' }); } });
     else swap();
   }
-  themeBtn.addEventListener('click', function () { setTheme(theme() === 'dark' ? 'light' : 'dark', true); });
-  var onSystem = function (e) {
-    var saved = null;
-    try { saved = localStorage.getItem('theme'); } catch (err) {}
-    if (!saved) setTheme(e.matches ? 'dark' : 'light', false);   // follow the device unless the visitor chose
-  };
+  var onSystem = function (e) { setTheme(e.matches ? 'dark' : 'light'); };
   if (mqDark.addEventListener) mqDark.addEventListener('change', onSystem);
+  else if (mqDark.addListener) mqDark.addListener(onSystem);   // Safari < 14
+  // the page may have been restored from the back/forward cache while the device setting changed
+  window.addEventListener('pageshow', function () { setTheme(mqDark.matches ? 'dark' : 'light'); themeChrome(); });
 
   /* ---------- background music (assets/audio/ambient.mp3, optional) ----------
      Quiet and looping. Browsers allow sound only after the visitor interacts, so it fades in on the first click,

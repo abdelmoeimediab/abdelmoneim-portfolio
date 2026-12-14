@@ -52,6 +52,13 @@ async function fetchSite(url, key) {
   S.projects = projects.sort(byOrder).map((r) => strip(r.payload));
   S.circle = (set.circle.people || []).map((p) => Object.assign({}, p, { image: rel(p.image) }));
   S.ui = set.ui;
+  // AI Studio projects (dashboard section «استوديو AI»); a missing row means the page shows its in-production state
+  S.studio = ((set.studio && set.studio.projects) || []).filter(function (p) { return p && p.published; }).map(function (p) {
+    var o = JSON.parse(JSON.stringify(p));
+    (o.storyboard || []).forEach(function (f) { f.src = rel(f.src); });
+    ['before', 'after'].forEach(function (k) { if (o[k]) { o[k].src = rel(o[k].src); if (o[k].poster) o[k].poster = rel(o[k].poster); } });
+    return o;
+  });
   if (S.person) ['portrait', 'aboutImage'].forEach((k) => { if (S.person[k]) S.person[k] = rel(S.person[k]); });
   return S;
 }
@@ -77,6 +84,13 @@ function validate(S) {
   (S.fresh || []).forEach((f) => { if (!pid.has(f.id)) errs.push('fresh: unknown project ' + f.id); });
   (S.featured || []).forEach((id) => { if (!pid.has(id)) errs.push('featured: unknown project ' + id); });
   (S.showcaseTabs || []).forEach((t) => { if (!['realestate', 'corporate', 'health', 'food', 'media'].includes(t.key)) errs.push('showcaseTabs: unknown key ' + t.key); });
+  (S.studio || []).forEach(function (p, i) {
+    var n = 'studio[' + i + '] ' + (p.id || '');
+    if (!p.id) errs.push(n + ': id missing');
+    if (!p.en || !p.en.title || !p.ar || !p.ar.title) errs.push(n + ': en/ar title missing');
+    if (!p.after || !/^(https:\/\/|assets\/)/.test(p.after.src || '')) errs.push(n + ': after film missing or not https');
+    if (p.before && p.before.src && !/^(https:\/\/|assets\/)/.test(p.before.src)) errs.push(n + ': before is not https');
+  });
   Object.keys(S.showcase || {}).forEach((k) => (S.showcase[k] || []).forEach((id) => { if (!pid.has(id)) errs.push('showcase.' + k + ': unknown project ' + id); }));
   return errs;
 }

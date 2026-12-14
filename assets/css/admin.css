@@ -226,3 +226,8 @@ html[data-theme="dark"] .btn--teal:hover:not(:disabled) { color: #0C1210; }
 
 /* industry bar rows that are hidden on the site */
 .card.is-off { opacity: .55; }
+
+/* AI Studio section: wide storyboard thumbnails */
+.card__thumb--wide { width: 96px; aspect-ratio: 16 / 9; }
+.pic__box--cover { aspect-ratio: 16 / 9; background: var(--stone-3); }
+.pic__box--cover img { width: 100%; height: 100%; object-fit: cover; }

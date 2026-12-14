@@ -13,7 +13,7 @@
   var BUCKET = 'portfolio-media';
   var SITE_ORIGIN = 'https://www.abdelmoneimdiab.com/';
   var sb = null, user = null;
-  var data = { site: null, circle: [], projects: [], companies: [] };
+  var data = { site: null, circle: [], studio: [], projects: [], companies: [] };
   var draft = null, dirty = false, current = 'hero';
 
   /* ---------- helpers ---------- */
@@ -147,6 +147,7 @@
     var byOrder = function (a, b) { return (a.order == null ? 1e9 : a.order) - (b.order == null ? 1e9 : b.order); };
     data.site = settings.site || {};
     data.circle = (settings.circle && settings.circle.people) || [];
+    data.studio = (settings.studio && settings.studio.projects) || [];
     data.projects = q[1].data.map(function (r) { return r.payload; }).sort(byOrder);
     data.companies = q[2].data.map(function (r) { return r.payload; }).sort(byOrder);
     $('#gate').hidden = true; $('#app').hidden = false;
@@ -255,6 +256,7 @@
     { id: 'numbers', label: 'الأرقام والمعلومات', paths: ['info', 'currentClients'] },
     { id: 'fresh', label: 'أحدث الشغل', paths: ['fresh'] },
     { id: 'showcase', label: 'واجهة صفحة الأعمال', paths: ['showcase', 'showcaseTabs'] },
+    { id: 'studio', label: 'استوديو AI' },
     { id: 'circle', label: 'شركاء الإبداع' },
     { id: 'contact', label: 'التواصل والروابط', paths: ['contact'] },
     { id: 'analytics', label: 'الإحصائيات' }
@@ -279,7 +281,7 @@
     $$('#side a').forEach(function (a) { if (a.getAttribute('data-sec') === id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     var on = $('#side a[aria-current]');
     if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });   // phones: the tab row scrolls
-    draft = { site: clone(data.site), circle: clone(data.circle), newProjects: [] };
+    draft = { site: clone(data.site), circle: clone(data.circle), studio: clone(data.studio), newProjects: [] };
     joinName();
     paint();
     if (!first) $('#pane').focus({ preventScroll: true });
@@ -322,7 +324,7 @@
         if (RENDER[current].save) await RENDER[current].save();
         else await saveSite(SECTIONS.filter(function (s) { return s.id === current; })[0].paths);
         dirty = false;
-        draft = { site: clone(data.site), circle: clone(data.circle), newProjects: [] };
+        draft = { site: clone(data.site), circle: clone(data.circle), studio: clone(data.studio), newProjects: [] };
         joinName();
         paint();
         setPending(true);
@@ -493,7 +495,7 @@
   function anyProject(id) { return projectById(id) || draft.newProjects.filter(function (p) { return p.id === id; })[0] || null; }
   function parseLink(u) {
     u = String(u || '').trim();
-    var m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/);
+    var m = u.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/))([A-Za-z0-9_-]{11})/);
     if (m) return { youtube: m[1], shorts: /shorts\//.test(u) };
     m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?(?:.*&)?id=|uc\?(?:.*&)?id=)([A-Za-z0-9_-]{20,})/);
     if (m) return { drive: m[1] };
@@ -846,6 +848,164 @@
     if (w.error) throw w.error;
     if (!w.data || !w.data.length) throw new Error('not allowed');
     data.circle = people; openPeer = -1;
+  };
+
+  /* AI Studio (owner, 2026-12-14): projects of the /#/studio page, saved in portfolio_settings 'studio' as
+     { projects: [...] }. Only projects marked «منشور» reach the site; with none the page shows «in production». */
+  var openStu = -1;
+  var STU_STEPS = [['', 'من غير خطوة'], ['storyboard', 'Storyboard · الاستوريبورد'], ['keyframes', 'Keyframes · الكادرات'], ['motion', 'AI Motion · الحركة'], ['edit', 'Sound & Edit · الصوت والمونتاج']];
+  var VIDEO_MAX = 50 * 1024 * 1024;
+  function stuBlank() {
+    return { id: '', published: false, ratio: '16:9', tools: [], storyboard: [],
+      en: { title: '', summary: '', prompt: '', comp: '', sfx: '', edit: '' }, ar: { title: '', summary: '', prompt: '', comp: '', sfx: '', edit: '' },
+      before: { kind: 'video', src: '', poster: '' }, after: { kind: 'video', src: '', poster: '' } };
+  }
+  function slug(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48); }
+  // a film as it is (no resizing), straight to Storage
+  async function uploadVideo(file) {
+    if (DEMO) throw new Error('demo');
+    if (!/^video\/(mp4|webm)$/.test(file.type)) throw new Error('vtype');
+    if (file.size > VIDEO_MAX) throw new Error('vsize');
+    var ext = file.type === 'video/webm' ? 'webm' : 'mp4';
+    var path = 'studio/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+    var r = await sb.storage.from(BUCKET).upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
+    if (r.error) throw r.error;
+    return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+  }
+  function stuMediaBlock(i, k, label) {
+    var m = draft.studio[i][k] || {}, base = 'studio.' + i + '.' + k;
+    var thumb = m.kind === 'image' ? m.src : m.poster;
+    return block(label,
+      '<div class="pic" data-pic="stu-' + k + '"><div class="pic__box pic__box--cover">' + (thumb ? '<img src="' + esc(abs(thumb)) + '" alt="">' : '') + '</div>' +
+      '<div class="pic__side">' +
+        '<label class="field"><span class="field__k">النوع</span><select data-stu-kind="' + k + '"><option value="video"' + (m.kind !== 'image' ? ' selected' : '') + '>فيديو</option><option value="image"' + (m.kind === 'image' ? ' selected' : '') + '>صورة (للـ «قبل» بس عادةً)</option></select></label>' +
+        input(base + '.src', { label: 'لينك الملف', ltr: true, ph: 'https://…/film.mp4', hint: 'لينك مباشر للملف (mp4 / webm أو صورة). لينكات YouTube و Drive مش بتنفع هنا لأن السلايدر بيشغّل الفيلمين مع بعض.' }) +
+        (m.kind !== 'image' ? input(base + '.poster', { label: 'صورة الغلاف (اختياري)', ltr: true, ph: 'https://…/poster.webp' }) : '') +
+        '<div class="pic__btns">' +
+          (m.kind === 'image'
+            ? '<label class="btn btn--ghost btn--sm">ارفع صورة<input type="file" accept="image/png,image/webp,image/jpeg" hidden data-stu-up="' + k + '"></label>'
+            : '<label class="btn btn--ghost btn--sm">ارفع فيديو (لحد 50 MB)<input type="file" accept="video/mp4,video/webm" hidden data-stu-up="' + k + '"></label>' +
+              '<label class="btn btn--ghost btn--sm">ارفع غلاف<input type="file" accept="image/png,image/webp,image/jpeg" hidden data-stu-poster="' + k + '"></label>') +
+        '</div></div></div>');
+  }
+  RENDER.studio = function () {
+    var list = draft.studio;
+    var cards = list.map(function (p, i) {
+      if (i === openStu) {
+        var sb2 = (p.storyboard || []).map(function (f, j) {
+          return '<div class="card"><span class="card__thumb card__thumb--wide" style="background-image:url(\'' + esc(abs(f.src)) + '\')"></span>' +
+            '<div class="card__body"><div class="row">' +
+              '<label class="field"><span class="field__k">الخطوة</span><select data-stu-step="' + j + '">' + STU_STEPS.map(function (s) {
+                return '<option value="' + s[0] + '"' + ((f.step || '') === s[0] ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select></label>' +
+              input('studio.' + i + '.storyboard.' + j + '.ar', { label: 'وصف قصير<span class="lang">AR</span>', ph: 'اختياري' }) +
+              input('studio.' + i + '.storyboard.' + j + '.en', { label: 'وصف قصير<span class="lang">EN</span>', ltr: true, ph: 'optional' }) +
+            '</div></div><div class="card__tools">' + moveBtns(j, p.storyboard.length, 'frames') + '</div></div>';
+        }).join('');
+        return '<div class="card card--edit">' +
+          '<div class="card__bar"><b>تعديل المشروع</b><button type="button" class="btn btn--ghost btn--sm" data-close>تمام</button></div>' +
+          '<div class="chips"><label class="chip"><input type="checkbox" data-stu-pub' + (p.published ? ' checked' : '') + '> <b>منشور على الموقع</b></label>' +
+            '<label class="field" style="min-width:160px"><span class="field__k">مقاس الفيلم</span><select data-stu-ratio><option value="16:9"' + (p.ratio !== '9:16' ? ' selected' : '') + '>16:9 أفقي</option><option value="9:16"' + (p.ratio === '9:16' ? ' selected' : '') + '>9:16 طولي</option></select></label></div>' +
+          pair('اسم المشروع', 'studio.' + i + '.en.title', 'studio.' + i + '.ar.title') +
+          pair('سطر عن المشروع', 'studio.' + i + '.en.summary', 'studio.' + i + '.ar.summary', { area: true, rows: 2 }) +
+          block('الاستوريبورد', '<div class="list">' + (sb2 || '<p class="empty">مفيش كادرات لسه. ارفع 4 صور أو أكتر، بيتحركوا لوحدهم على الصفحة.</p>') + '</div>' +
+            '<div class="pic__btns"><label class="btn btn--ghost">+ ارفع كادرات (أكتر من صورة مرة واحدة)<input type="file" accept="image/png,image/webp,image/jpeg" multiple hidden id="stuFrames"></label></div>', (p.storyboard || []).length + ' كادر') +
+          block('إيه اللي اتعمل', pair('معادلة البرومبت', 'studio.' + i + '.en.prompt', 'studio.' + i + '.ar.prompt', { area: true, rows: 5 }) +
+            pair('الكومبوزيت', 'studio.' + i + '.en.comp', 'studio.' + i + '.ar.comp', { area: true, rows: 2 }) +
+            pair('الصوت والمؤثرات (SFX)', 'studio.' + i + '.en.sfx', 'studio.' + i + '.ar.sfx', { area: true, rows: 2 }) +
+            pair('المونتاج', 'studio.' + i + '.en.edit', 'studio.' + i + '.ar.edit', { area: true, rows: 2 }) +
+            '<label class="field"><span class="field__k">الأدوات</span><input dir="ltr" data-stu-tools value="' + esc((p.tools || []).join(', ')) + '" placeholder="Veo, Kling, Higgsfield, After Effects, Premiere Pro"><span class="field__hint">افصل بينهم بفاصلة.</span></label>') +
+          stuMediaBlock(i, 'before', 'قبل · لقطة الـ AI الخام أو الكادر') +
+          stuMediaBlock(i, 'after', 'بعد · الفيلم النهائي بعد التلوين والمونتاج') +
+        '</div>';
+      }
+      var t = (p.ar && p.ar.title) || (p.en && p.en.title) || 'من غير اسم';
+      var th = (p.storyboard && p.storyboard[0] && p.storyboard[0].src) || (p.after && p.after.poster) || '';
+      return '<div class="card"><span class="card__thumb card__thumb--wide" style="background-image:url(\'' + esc(abs(th)) + '\')"></span>' +
+        '<div class="card__body"><p class="card__title">' + esc(t) + '</p><p class="card__sub">' + (p.published ? 'منشور' : 'مسودة، مش ظاهر على الموقع') + ' · ' + (p.storyboard || []).length + ' كادر</p></div>' +
+        '<div class="card__tools"><button type="button" class="btn btn--ghost btn--sm" data-edit="' + i + '">عدّل</button>' + moveBtns(i, list.length, 'studio') + '</div></div>';
+    }).join('');
+    var live = list.filter(function (p) { return p.published; }).length;
+    return head('استوديو AI', 'صفحة /studio: إزاي كل فيلم اتعمل، من الاستوريبورد للقطع النهائي. لحد ما تنشر أول مشروع، الصفحة بتعرض «الريل لسه في الإنتاج».') +
+      block('المشاريع', '<div class="list">' + (cards || '<p class="empty">مفيش مشاريع لسه. الصفحة بتعرض «في الإنتاج» دلوقتي.</p>') + '</div>' +
+        '<button type="button" class="btn btn--ghost" id="addStu" style="justify-self:start">+ ضيف مشروع</button>', live + ' منشور من ' + list.length);
+  };
+  RENDER.studio.bind = function (pane) {
+    var cur = function () { return draft.studio[openStu]; };
+    var repaint = function () { markDirty(true); paint(); markDirty(true); };
+    bindList(pane, { studio: function () { return draft.studio; }, frames: function () { return cur().storyboard; } });
+    $$('[data-edit]', pane).forEach(function (b) { b.addEventListener('click', function () { openStu = +b.getAttribute('data-edit'); var d = dirty; paint(); markDirty(d); }); });
+    var c = $('[data-close]', pane);
+    if (c) c.addEventListener('click', function () { openStu = -1; var d = dirty; paint(); markDirty(d); });
+    $('#addStu', pane).addEventListener('click', function () { draft.studio.push(stuBlank()); openStu = draft.studio.length - 1; repaint(); });
+    if (openStu < 0 || !cur()) return;
+    var p = cur();
+    var pub = $('[data-stu-pub]', pane); if (pub) pub.addEventListener('change', function () { p.published = pub.checked; markDirty(true); });
+    var rat = $('[data-stu-ratio]', pane); if (rat) rat.addEventListener('change', function () { p.ratio = rat.value; markDirty(true); });
+    var tl = $('[data-stu-tools]', pane);
+    if (tl) tl.addEventListener('input', function () { p.tools = tl.value.split(/[,،]/).map(function (s) { return s.trim(); }).filter(Boolean); markDirty(true); });
+    $$('[data-stu-step]', pane).forEach(function (s) { s.addEventListener('change', function () { p.storyboard[+s.getAttribute('data-stu-step')].step = s.value; markDirty(true); }); });
+    $$('[data-stu-kind]', pane).forEach(function (s) { s.addEventListener('change', function () { var k = s.getAttribute('data-stu-kind'); p[k] = p[k] || {}; p[k].kind = s.value; repaint(); }); });
+    var fr = $('#stuFrames', pane);
+    if (fr) fr.addEventListener('change', async function () {
+      var files = Array.prototype.slice.call(fr.files || []); fr.value = '';
+      if (!files.length) return;
+      if (DEMO) { toast('الرفع مقفول في المعاينة المحلية.', true); return; }
+      toast('بيرفع ' + files.length + ' كادر…');
+      try {
+        for (var n = 0; n < files.length; n++) p.storyboard.push({ src: await upload(files[n], 'photo', 'studio'), step: '', en: '', ar: '' });
+        repaint(); toast('اترفعوا. متنساش «احفظ».');
+      } catch (e) { repaint(); toast('في كادر ماترفعش: ' + ((e && e.message) || 'خطأ'), true); }
+    });
+    $$('[data-stu-up], [data-stu-poster]', pane).forEach(function (inp) {
+      inp.addEventListener('change', async function () {
+        var f = inp.files && inp.files[0]; inp.value = '';
+        if (!f) return;
+        if (DEMO) { toast('الرفع مقفول في المعاينة المحلية.', true); return; }
+        var k = inp.getAttribute('data-stu-up') || inp.getAttribute('data-stu-poster'), poster = inp.hasAttribute('data-stu-poster');
+        p[k] = p[k] || {};
+        toast('بيرفع…');
+        try {
+          if (poster) p[k].poster = await upload(f, 'photo', 'studio');
+          else if (p[k].kind === 'image') p[k].src = await upload(f, 'photo', 'studio');
+          else p[k].src = await uploadVideo(f);
+          repaint(); toast('اترفع. متنساش «احفظ».');
+        } catch (e) {
+          var m = e && e.message;
+          toast(m === 'vtype' ? 'الفيديو لازم يكون mp4 أو webm.' : m === 'vsize' ? 'الفيديو أكبر من 50 MB. صغّره أو حط لينك مباشر.' :
+            /mime|type|not allowed|size|exceed/i.test(m || '') ? 'التخزين رفض الملف (mp4 / webm لحد 50 MB بس).' : 'ماترفعش: ' + (m || 'خطأ'), true);
+        }
+      });
+    });
+  };
+  RENDER.studio.save = async function () {
+    var ids = {};
+    var projects = draft.studio.map(function (p, i) {
+      var o = clone(p);
+      o.en = o.en || {}; o.ar = o.ar || {};
+      var name = 'المشروع رقم ' + (i + 1);
+      if (!o.en.title || !o.ar.title) throw new Error(name + ': محتاج اسم بالعربي والإنجليزي.');
+      o.id = o.id || slug(o.en.title) || 'film-' + Date.now().toString(36);
+      while (ids[o.id]) o.id += '-2';
+      ids[o.id] = 1;
+      o.storyboard = (o.storyboard || []).filter(function (f) { return f && f.src; }).map(function (f) { return { src: abs(f.src), step: f.step || '', en: f.en || '', ar: f.ar || '' }; });
+      o.tools = (o.tools || []).filter(Boolean);
+      ['before', 'after'].forEach(function (k) {
+        var m = o[k] || {};
+        m.src = (m.src || '').trim(); m.poster = (m.poster || '').trim();
+        if (m.src && !/^https:\/\//.test(abs(m.src))) throw new Error(name + ': لينك «' + (k === 'before' ? 'قبل' : 'بعد') + '» لازم يبدأ بـ https://');
+        if (/youtu\.?be|drive\.google/.test(m.src)) throw new Error(name + ': السلايدر محتاج لينك مباشر للملف، مش YouTube أو Drive.');
+        if (m.src) m.src = abs(m.src);
+        if (m.poster) m.poster = abs(m.poster);
+        o[k] = { kind: m.kind === 'image' ? 'image' : 'video', src: m.src, poster: m.poster };
+      });
+      if (o.published && !o.after.src) throw new Error(name + ': مينفعش يتنشر من غير فيلم «بعد».');
+      o.published = !!o.published;
+      return o;
+    });
+    var w = await sb.from('portfolio_settings').upsert({ id: 'studio', payload: { projects: projects } }).select('id');
+    if (w.error) throw w.error;
+    if (!w.data || !w.data.length) throw new Error('not allowed');
+    data.studio = projects; openStu = -1;
   };
 
   /* Contact and links */
