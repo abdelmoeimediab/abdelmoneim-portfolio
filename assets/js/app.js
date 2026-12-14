@@ -17,6 +17,9 @@
 
   var G = window.gsap, ST = window.ScrollTrigger, Split = window.SplitText;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The stacked (phone/tablet) hero: narrow screens, and any portrait-or-square screen (Android Chrome "Desktop site"
+  // at ~980px wide on a tall phone, iPad portrait). Same query as the matching block at the end of main.css.
+  var STACK_MQ = window.matchMedia('(max-width: 900px), (max-aspect-ratio: 1/1)');
   var motion = !!(G && ST) && !reduce;
   if (G && ST) G.registerPlugin(ST);
   if (G && Split) G.registerPlugin(Split);
@@ -2449,7 +2452,7 @@
   function fitName() {
     var el = $('#heroName');
     if (!el) return;
-    if (window.innerWidth <= 900) {
+    if (STACK_MQ.matches) {
       el.style.removeProperty('--name-size');
       // phones: the portrait starts below the buttons, never under them (owner, 2026-12-12)
       var hero = $('#hero'), copy = $('.hero__copy', hero);
@@ -3409,6 +3412,8 @@
   var mqDesk = window.matchMedia('(min-width: 901px)');
   var onMq = function () { if (current && current.name === 'home' && viewer.hidden) { var r = current; current = null; show(r); enter(r); } };
   if (mqDesk.addEventListener) mqDesk.addEventListener('change', onMq);
+  // Turning a tablet (or toggling Desktop site) can switch between the stacked and the desktop hero at the same width.
+  if (STACK_MQ.addEventListener) STACK_MQ.addEventListener('change', onMq);
 
   /* ---------- boot ---------- */
   // Each view starts at the top (or at its own anchor); the browser's own restore would desync smooth scrolling.
