@@ -1885,14 +1885,14 @@
         '<p class="cform__intro">' + intro + '</p>' +
         '<div class="cform__steps">' +
           '<fieldset class="cform__step is-on" data-step="1"><legend class="sr-only">1 / 3</legend><div class="cform__grid">' +
-            field('name', f.name, '<input class="cform__input" id="cf-name" name="name" type="text" autocomplete="name" maxlength="120" required aria-describedby="cf-name-err">') +
-            field('email', f.email, '<input class="cform__input" id="cf-email" name="email" type="email" dir="ltr" autocomplete="email" inputmode="email" maxlength="200" required aria-describedby="cf-email-err">') +
+            field('name', f.name, '<input class="cform__input" id="cf-name" name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="120" required aria-describedby="cf-name-err">') +
+            field('email', f.email, '<input class="cform__input" id="cf-email" name="email" type="email" dir="ltr" autocomplete="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="200" required aria-describedby="cf-email-err">') +
           '</div></fieldset>' +
           '<fieldset class="cform__step" data-step="2" hidden><legend class="cform__label cform__need">' + esc((CHAT_T[lang] || CHAT_T.en).need) + ' <span class="cform__opt">(' + esc(f.optional) + ')</span></legend>' +
             '<div class="cform__chips" role="radiogroup">' + SERVICE_KEYS.map(function (k) {
               return '<label class="cform__chip"><input type="radio" name="service" value="' + k + '"><i aria-hidden="true"></i>' + esc(f.services[k]) + '</label>';
             }).join('') + '</div>' +
-            '<div class="cform__grid">' + field('phone', f.phone, '<input class="cform__input" id="cf-phone" name="phone" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" maxlength="30" aria-describedby="cf-phone-err">', f.optional) + '</div>' +
+            '<div class="cform__grid">' + field('phone', f.phone, '<input class="cform__input" id="cf-phone" name="phone" type="tel" dir="ltr" autocomplete="tel" inputmode="tel" enterkeyhint="next" maxlength="30" aria-describedby="cf-phone-err">', f.optional) + '</div>' +
           '</fieldset>' +
           '<fieldset class="cform__step" data-step="3" hidden><legend class="sr-only">3 / 3</legend><div class="cform__grid">' +
             field('message', f.message, '<textarea class="cform__input cform__area" id="cf-message" name="message" rows="5" maxlength="5000" required aria-describedby="cf-message-err"></textarea>') +

@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Abdelmoneim Diab | Visual & Motion Lab</title>
   <meta name="description" content="Portfolio of Abdelmoneim Diab (عبد المنعم دياب), multimedia designer in Cairo: brand identity, motion graphics, reels, commercials and AI video.">
   <meta name="theme-color" content="#E7E5DE">
@@ -28,6 +28,14 @@
     {"@type":"Person","@id":"https://www.abdelmoneimdiab.com/#person","name":"Abdelmoneim Diab","alternateName":["Abdelmoneim Ashraf Diab","عبد المنعم دياب","عبد المنعم أشرف دياب"],"jobTitle":"Multimedia Designer","url":"https://www.abdelmoneimdiab.com/","email":"mailto:me@abdelmoneimdiab.com","image":"https://www.abdelmoneimdiab.com/assets/share.jpg","address":{"@type":"PostalAddress","addressLocality":"Cairo","addressCountry":"EG"},"subjectOf":{"@type":"WebPage","url":"https://www.abdelmoneimdiab.com/cv","name":"CV"},"sameAs":["https://www.linkedin.com/in/abdelmoneimdiab/","https://www.behance.net/bodadiab","https://www.instagram.com/a_b_d_e_l_moneimdiab_/","https://www.youtube.com/@abdelmoneimashraf","https://www.tiktok.com/@abdelmoneimdiab"]}
   ]}
   </script>
+  <!-- Installable app (iOS + Android): manifest, icons and home-screen behaviour -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Abdelmoneim">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="application-name" content="Abdelmoneim">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='9' y='3' width='14' height='26' fill='%2300AA83'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,6 +56,7 @@
       try { th = localStorage.getItem('theme'); } catch (e) {}
       if (th !== 'dark' && th !== 'light') th = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       d.setAttribute('data-theme', th);
+      var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', th === 'dark' ? '#0C1210' : '#E7E5DE');
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     })();
   </script>
@@ -164,5 +173,11 @@
   <script src="assets/js/app.js" defer></script>
   <!--analytics-config: build.js puts the Supabase / Clarity config here-->
   <script src="assets/js/track.js" defer></script>
+  <script>
+    // Service worker: installable app + offline shell. Never touches Supabase, /api, analytics or the CV PDF (see sw.js).
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
+    }
+  </script>
 </body>
 </html>
