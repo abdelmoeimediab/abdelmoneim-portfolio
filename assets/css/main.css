@@ -826,7 +826,11 @@ html[data-theme="dark"] ::selection { color: #0B1311; }
    The content column stops at 2200px (through --pad). Hero sizes use min(--u, vh) so short 21:9 screens stay clear.
    ===================================================================== */
 @media (min-width: 1600px) {
-  :root { --u: min(1vw, 16px); --pad: max(calc(3.9 * var(--u)), calc((100vw - 2200px) / 2)); --gap: calc(1.95 * var(--u)); --header-h: calc(5.3 * var(--u)); }
+  :root { --u: min(1vw, 16px); --gutter: calc(3.9 * var(--u)); --pad: max(var(--gutter), calc((100vw - 2200px) / 2)); --gap: calc(1.95 * var(--u)); --header-h: calc(5.3 * var(--u)); }
+  /* --pad also centres the 2200px column, so past 2325px it grows with the screen (620px a side at 3440, 820px at 3840).
+     A page that has its own max-width must not use that as inner padding: it ate the whole column (40px left on
+     ultrawide, 0 on 4K). These pages are already centred by their auto margins, so they keep the plain gutter. */
+  .studio, .experience { --pad: var(--gutter); }
   body { font-size: calc(1.18 * var(--u)); }
   html[lang="ar"] body { font-size: calc(1.11 * var(--u)); }
 
@@ -1838,7 +1842,7 @@ html[lang="ar"] .wcard__title { letter-spacing: 0; }
   .wpill { font-size: calc(.95 * var(--u)); }
   .wcard__client, .wcard__link { font-size: calc(.9 * var(--u)); }
 }
-@media (prefers-reduced-motion: reduce) { .whero__beam, .whero__grain { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .whero__beam, .whero__grain { animation: none; } .whero__beam { transform: none; } }   /* the negative margin already centres the beam */
 /* contrast pass (impeccable detect, 2026-12-12): text over the spotlight and over video frames */
 .whero__line, .wpill { color: color-mix(in srgb, var(--ink) 30%, var(--ink-2)); }
 .wpill[aria-pressed="true"] { color: var(--ink); }
@@ -2266,6 +2270,7 @@ html[dir="rtl"] .stu-strip__track { animation-name: stu-slide-rtl; }
 .stu-proj--v .stu-frame img { aspect-ratio: 9 / 16; }
 .stu-frame figcaption { margin-top: 10px; font-size: 13px; line-height: 1.35; color: var(--ink-2); }
 .stu-frame__n { margin-inline-end: 8px; color: var(--teal-ink); font-weight: 600; }
+html[dir="rtl"] .stu-frame__n { margin-inline: 8px 0; }   /* the number is dir="ltr", so its "end" is the right: in Arabic the gap goes on its left */
 .stu-strip__toggle {
   position: absolute; inset-block-end: 26px; inset-inline-end: 0; display: grid; place-items: center; width: 44px; height: 44px;
   color: var(--ink); background: var(--stone); opacity: .9; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
@@ -2337,6 +2342,12 @@ html[lang="ar"] .stu-empty__big { font-family: 'Alexandria', sans-serif; font-we
 @media (max-width: 520px) { .stu-pipe__k { font-size: 13px; } }
 @media (min-width: 1600px) {
   .studio { max-width: calc(80 * var(--u)); }
+  .studio.studio--empty { max-width: calc(960px + 2 * var(--pad)); }
+  .stu-pipe { max-width: 960px; }
+  .stu-pipe__steps { gap: 24px; }
+  .stu-pipe__rail { inset-inline: calc(12.5% - 9px); }   /* centre of the first and last step with the 24px gap */
+  .stu-pipe__n { font-size: calc(.85 * var(--u)); }
+  .stu-pipe__k { font-size: calc(1.1 * var(--u)); }
   .stu-frame { width: calc(21 * var(--u)); }
   .stu-proj--v .stu-frame { width: calc(11.8 * var(--u)); }
 }
