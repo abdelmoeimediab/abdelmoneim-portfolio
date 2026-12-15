@@ -43,3 +43,9 @@
 
 ## Do instead
 - Every approved change goes to the Supabase DB AND Vercel, never only one; report both (2026-12-10, owner: مهم جدًا).
+
+## Mistakes
+- 2026-12-15: Studio and Experience collapsed to a 0-40px column on ultrawide / 4K: `--pad` (which grows to centre the 2200px column) was used as padding inside a narrower max-width. The earlier QA stopped at 1920.
+
+## Do instead
+- A page with its own max-width sets `--pad: var(--gutter)` above 1600px. Check every new page at 2560x1440, 3440x1440 and 3840x2160 in EN and AR, and measure the content width, not only overflow.

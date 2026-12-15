@@ -74,6 +74,12 @@ Read this first, then `docs/design-brief.md` (the owner's full design brief) and
 
 - Theme (owner, 2026-12-14): no manual toggle anywhere on the site. It follows `prefers-color-scheme` live (`mqDark` change + `pageshow`), index.html clears any old `localStorage.theme` before first paint, and `meta[name=theme-color]` follows (#E7E5DE / #0C1210). The admin dashboard keeps its own toggle. Owner confirmed: JS looping for YouTube, and the small «AI Studio» label.
 
+## Wide screens: 2K, ultrawide, 4K (2026-12-15, branch `fix/wide-screen-columns`; code only, no DB change)
+- Bug: above 1600px `--pad` is also what centres the 2200px column, so it grows with the screen (620px a side at 3440, 820px at 3840). `.studio` and `.experience` have their own max-width and used it as inner padding too: their content was 40px / 0px wide on ultrawide and 0px on 4K.
+- Fix: `--gutter` (3.9u) is the plain side gutter; `--pad` = max(gutter, centring). **Any page with its own `max-width` + auto margins must set `--pad: var(--gutter)`** (list next to `:root` in the 1600px block). Studio's empty state is a 960px column with 24px between the four steps.
+- Also: with reduced motion the spotlight behind the Work / Studio / Experience titles sat half its width to the left (margin + translate); now centred.
+- Checked with Playwright, EN + AR, every page (Studio empty and with sample projects): 2560x1440, 3440x1440, 3840x2160, plus 360, 390, 980x1960, 1440, 1600, 1920, 2200.
+
 ## Infrastructure (verified 2026-11-22)
 - GitHub: `abdelmoeimediab/abdelmoneim-portfolio`, default branch `main`. Pushes to any branch get a Vercel preview; `main` is production.
 - Vercel: project `abdelmoneim-portfolio` (`prj_BWpXtKe1fT3wp5YvgHQrKMFfFNP9`), team `team_KtFZhTm3dQ59hFyMXxhMPGqn`, Hobby plan. Custom domain (2026-12-10): `www.abdelmoneimdiab.com` is primary; apex `abdelmoneimdiab.com` 308-redirects to www (Vercel domain setting); `abdelmoneim-portfolio-theta.vercel.app` 308-redirects to www with path + query via the host-matched `redirects` in `vercel.json` (source `/(.*)` -> `$1`; `/:path*` did not match the bare `/`; preview URLs are not matched). `-pink.vercel.app` is not attached to this project; vercel.json has a rule for it in case it ever is. Preview deployments are behind Vercel SSO protection.
