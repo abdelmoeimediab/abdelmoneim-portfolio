@@ -80,6 +80,14 @@ Read this first, then `docs/design-brief.md` (the owner's full design brief) and
 - Also: with reduced motion the spotlight behind the Work / Studio / Experience titles sat half its width to the left (margin + translate); now centred.
 - Checked with Playwright, EN + AR, every page (Studio empty and with sample projects): 2560x1440, 3440x1440, 3840x2160, plus 360, 390, 980x1960, 1440, 1600, 1920, 2200.
 
+## FTTC + Overthinking, doubled logo fix (2026-12-20, branch `feat/fttc-overthinking`, PR #10)
+- `fttc`: the Ministry of Investment and Foreign Trade and FTTC are **one client** (owner). One partner row with one lockup image holding both logos (`assets/logos/fttc(-mono).webp`), so every count sees one. Never split it into two partners. The two FTTC jobs in Experience carry `client: 'fttc'`, which links the company name to the client page (any job can use `client`).
+- `overthinking` (show with Arafa): 5 YouTube Shorts `overthinking-<episode>` (no `poster`, they autoplay like the rest; they lead Fresh) and the 5 reel covers the owner designed as their own pieces `overthinking-cover-<episode>` (category social, 1080x1920 `src` in `assets/social/overthinking/`), shown on the client's «Reel covers» tab and in Work > Social Media Design. Never put the covers on the videos (owner, 2026-12-20). New work is added from the dashboard (client «Overthinking»).
+- Company header on dark uses `logoMono` turned light (`.mark-mono`); inverting the colour artwork gave false colours (gold became blue).
+- Doubled logo when opening a client from the strip (dark only): old `.co-fly` rules showed the one-colour and the colour logo together. The flying clone shows only the one-colour logo.
+- `/studio` empty state: measured again on the live site at 2560, 3440 and 3840 (960px, centred, EN + AR); already fixed by PR #9, no change here.
+- DB: applied 2026-12-20 (30 partners, 284 projects; verified equal to content.js).
+
 ## Infrastructure (verified 2026-11-22)
 - GitHub: `abdelmoeimediab/abdelmoneim-portfolio`, default branch `main`. Pushes to any branch get a Vercel preview; `main` is production.
 - Vercel: project `abdelmoneim-portfolio` (`prj_BWpXtKe1fT3wp5YvgHQrKMFfFNP9`), team `team_KtFZhTm3dQ59hFyMXxhMPGqn`, Hobby plan. Custom domain (2026-12-10): `www.abdelmoneimdiab.com` is primary; apex `abdelmoneimdiab.com` 308-redirects to www (Vercel domain setting); `abdelmoneim-portfolio-theta.vercel.app` 308-redirects to www with path + query via the host-matched `redirects` in `vercel.json` (source `/(.*)` -> `$1`; `/:path*` did not match the bare `/`; preview URLs are not matched). `-pink.vercel.app` is not attached to this project; vercel.json has a rule for it in case it ever is. Preview deployments are behind Vercel SSO protection.

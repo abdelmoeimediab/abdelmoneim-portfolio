@@ -670,10 +670,10 @@
   var SC_NAMES = { realestate: 'العقارات', corporate: 'الشركات و B2B', health: 'الصحة والطب', food: 'المطاعم والضيافة', media: 'الإعلانات والميديا' };
   var SC_DEFAULT = {
     'ag-developers': 'realestate', 'owl-properties': 'realestate', 'bany': 'realestate',
-    'mb-engineering': 'corporate', 'essec-solar': 'corporate', 'rentex': 'corporate', 'planet-of-skills': 'corporate',
+    'mb-engineering': 'corporate', 'essec-solar': 'corporate', 'rentex': 'corporate', 'planet-of-skills': 'corporate', 'fttc': 'corporate',
     'refit-clinic': 'health', 'maher-waleed': 'health', 'dea': 'health', 'jal': 'health', 'omouma': 'health',
     'kosharista': 'food', 'lafah-w-lazah': 'food', 'sky-hub': 'food', 'whwm': 'food',
-    'an-marketing': 'media', 'triora': 'media', 'maghawry': 'media', 'glorivia': 'media', 'yora': 'media'
+    'an-marketing': 'media', 'triora': 'media', 'maghawry': 'media', 'glorivia': 'media', 'yora': 'media', 'overthinking': 'media'
   };
   var scInd = 'realestate', scQuery = '', scClient = '', scKind = 'yt';
   // the MB companies count as one client
