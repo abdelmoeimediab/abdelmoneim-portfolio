@@ -810,8 +810,6 @@ html[data-theme="dark"] .co-strip, html[data-theme="dark"] .co-group {
 /* Company page and the strip-to-page flight: the original colour logo on the same light stone plate */
 .company__mark.has-logo img { height: 100%; }
 html[data-theme="dark"] .company__mark.has-logo { background: #E7E5DE; padding: clamp(14px, 1.6vw, 26px); box-sizing: content-box; }
-html[data-theme="dark"] .co-fly .logo-mono { display: none; }
-html[data-theme="dark"] .co-fly .logo-color { display: block; }
 
 /* small surfaces */
 html[data-theme="dark"] .item__media, html[data-theme="dark"] .reel__media { background: var(--stone-2); }
@@ -1882,7 +1880,12 @@ html[data-theme="dark"] .logo-color { display: none; }
 html[data-theme="dark"] .co-chip:focus-visible .logo-mono, html[data-theme="dark"] .wco[aria-pressed="true"] .logo-mono { opacity: 1; }
 html[data-theme="dark"] .company__mark.has-logo, html[data-theme="dark"] .wco.has-logo { background: none; padding: 0; }
 html[data-theme="dark"] .company__mark.has-logo img, html[data-theme="dark"] .co-fly img { filter: invert(1) brightness(1.15); }
-html[data-theme="dark"] .co-fly .logo-mono { display: block; }
+/* the logo flying to the client page is the one-colour one only (both at once looked like a doubled logo) */
+html[data-theme="dark"] .co-fly .logo-mono { opacity: 1; }
+.company__mark img { object-fit: contain; object-position: left center; }
+html[dir="rtl"] .company__mark img { object-position: right center; }
+.company__mark .mark-mono, html[data-theme="dark"] .company__mark .mark-color { display: none; }
+html[data-theme="dark"] .company__mark .mark-mono { display: block; }
 
 /* Work: "Every piece, by type", centred and frameless like the top of the page */
 .work-body .browse { justify-items: center; text-align: center; gap: 0; padding-top: clamp(32px, 6vh, 72px); }

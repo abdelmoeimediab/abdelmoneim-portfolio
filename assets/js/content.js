@@ -750,7 +750,8 @@ window.SITE = {
    "companyName": {
     "ar": "مركز تدريب التجارة الخارجية، وزارة الاستثمار والتجارة الخارجية",
     "en": "Foreign Trade Training Centre (FTTC), Ministry of Investment and Foreign Trade"
-   }
+   },
+   "client": "fttc"
   },
   {
    "ar": {
@@ -779,7 +780,8 @@ window.SITE = {
    "companyName": {
     "ar": "مركز تدريب التجارة الخارجية",
     "en": "Foreign Trade Training Centre (FTTC)"
-   }
+   },
+   "client": "fttc"
   },
   {
    "ar": {
@@ -1084,6 +1086,51 @@ window.SITE = {
    ],
    "industryAr": "علاج طبيعي وتأهيل",
    "industryEn": "Physical Therapy & Rehabilitation"
+  },
+  {
+   "id": "overthinking",
+   "nameEn": "Overthinking",
+   "nameAr": "أوفر ثينكنج (<bdi dir=\"ltr\">Overthinking</bdi>)",
+   "industryEn": "Show & Video Series",
+   "industryAr": "برنامج وسلسلة فيديوهات",
+   "aboutEn": "A short video series with Arafa that takes an everyday question, like why we get angry when we’re hungry, and follows it to the science or the story behind it.",
+   "aboutAr": "سلسلة فيديوهات قصيرة مع عرفه، بتاخد سؤال من حياتنا اليومية، زي ليه بنتعصب وإحنا جعانين، وتوصل للعلم أو الحكاية اللي وراه.",
+   "roleEn": "Editing and motion graphics for the show’s episodes.",
+   "roleAr": "مونتاج وموشن جرافيك لحلقات البرنامج.",
+   "logo": "assets/logos/overthinking.webp",
+   "logoMono": "assets/logos/overthinking-mono.webp",
+   "categories": [
+    {
+     "key": "videos",
+     "labelEn": "Reels",
+     "labelAr": "ريلز",
+     "introEn": "",
+     "introAr": "",
+     "items": [
+      "overthinking-phineas-gage",
+      "overthinking-flu",
+      "overthinking-kitchen",
+      "overthinking-hangry",
+      "overthinking-side-stitch"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fttc",
+   "tall": true,
+   "nameEn": "Foreign Trade Training Centre (FTTC), Ministry of Investment and Foreign Trade",
+   "nameAr": "مركز تدريب التجارة الخارجية، وزارة الاستثمار والتجارة الخارجية (<bdi dir=\"ltr\">FTTC</bdi>)",
+   "short": "FTTC",
+   "industryEn": "Government Training",
+   "industryAr": "التدريب الحكومي",
+   "aboutEn": "The training centre for foreign trade at Egypt’s Ministry of Investment and Foreign Trade, running official training programmes.",
+   "aboutAr": "مركز تدريب التجارة الخارجية التابع لوزارة الاستثمار والتجارة الخارجية في مصر، وبيقدم برامج تدريبية رسمية.",
+   "roleEn": "Visual identity and communication materials for official training programmes, plus ad campaigns, conference graphics and social content.",
+   "roleAr": "هوية بصرية ومواد تواصل للبرامج التدريبية الرسمية، وحملات إعلانية وتصميمات مؤتمرات ومحتوى سوشيال.",
+   "logo": "assets/logos/fttc.webp",
+   "logoMono": "assets/logos/fttc-mono.webp",
+   "categories": []
   },
   {
    "id": "mb-engineering",
@@ -7621,6 +7668,101 @@ window.SITE = {
    "client": "triora",
    "youtube": "fpZtINNvniA",
    "category": "reels"
+  },
+  {
+   "id": "overthinking-phineas-gage",
+   "category": "reels",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "overthinking",
+   "youtube": "ex1IZgVVuYQ",
+   "poster": "assets/posters/overthinking-phineas-gage.jpg",
+   "en": {
+    "title": "The man who survived an iron rod through his head",
+    "role": "Editing and motion graphics",
+    "decision": null
+   },
+   "ar": {
+    "title": "الراجل اللي سيخ حديد دخل في دماغه وعاش",
+    "role": "مونتاج وموشن جرافيك",
+    "decision": null
+   }
+  },
+  {
+   "id": "overthinking-flu",
+   "category": "reels",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "overthinking",
+   "youtube": "jzmGVJzemEg",
+   "poster": "assets/posters/overthinking-flu.jpg",
+   "en": {
+    "title": "When the common flu felt like Corona",
+    "role": "Editing and motion graphics",
+    "decision": null
+   },
+   "ar": {
+    "title": "دور البرد زمان كان زي الكورونا؟",
+    "role": "مونتاج وموشن جرافيك",
+    "decision": null
+   }
+  },
+  {
+   "id": "overthinking-kitchen",
+   "category": "reels",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "overthinking",
+   "youtube": "KjiEKsSyqc8",
+   "poster": "assets/posters/overthinking-kitchen.jpg",
+   "en": {
+    "title": "Why we walk into the kitchen and forget why",
+    "role": "Editing and motion graphics",
+    "decision": null
+   },
+   "ar": {
+    "title": "ليه بننسى إحنا داخلين المطبخ ليه؟",
+    "role": "مونتاج وموشن جرافيك",
+    "decision": null
+   }
+  },
+  {
+   "id": "overthinking-hangry",
+   "category": "reels",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "overthinking",
+   "youtube": "9vU1aUyfUHE",
+   "poster": "assets/posters/overthinking-hangry.jpg",
+   "en": {
+    "title": "Why we get angry when we’re hungry",
+    "role": "Editing and motion graphics",
+    "decision": null
+   },
+   "ar": {
+    "title": "ليه بنتعصب وإحنا جعانين؟",
+    "role": "مونتاج وموشن جرافيك",
+    "decision": null
+   }
+  },
+  {
+   "id": "overthinking-side-stitch",
+   "category": "reels",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "overthinking",
+   "youtube": "dWx7HaqFEuY",
+   "poster": "assets/posters/overthinking-side-stitch.jpg",
+   "en": {
+    "title": "Why your side hurts when you run",
+    "role": "Editing and motion graphics",
+    "decision": null
+   },
+   "ar": {
+    "title": "ليه بطنك بتوجعك وإنت بتجري؟",
+    "role": "مونتاج وموشن جرافيك",
+    "decision": null
+   }
   }
  ],
  "circle": [
@@ -7987,5 +8129,6 @@ window.SITE = {
    "experienceIntro": "Where I have worked and what I was responsible for.",
    "experienceTitle": "Experience"
   }
- }
+ },
+ "studio": []
 };

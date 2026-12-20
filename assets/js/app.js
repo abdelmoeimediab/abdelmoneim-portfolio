@@ -654,6 +654,9 @@
     // In the strip the logos wait in data-src until the strip comes near the screen (bindLogoLoad), so they do not
     // weigh on the first load of Home.
     if (c.logo && strip) inner = '<img class="logo-mono" data-src="' + esc(c.logoMono || c.logo) + '" alt="' + esc(coName(c)) + '" decoding="async"><img class="logo-color" data-src="' + esc(c.logo) + '" alt="" aria-hidden="true" decoding="async">';
+    // company page: the colour artwork on light; on dark the one-colour logo turned light (inverting the colour
+    // artwork would give false brand colours)
+    else if (c.logo && c.logoMono) inner = '<img class="mark-color" src="' + esc(c.logo) + '" alt="' + esc(coName(c)) + '"><img class="mark-mono" src="' + esc(c.logoMono) + '" alt="' + esc(coName(c)) + '">';
     else if (c.logo) inner = '<img src="' + esc(c.logo) + '" alt="' + esc(coName(c)) + '">';
     else if (strip && c.short) inner = brand(c.short);   // long names use their short form in the strip only
     else inner = lang === 'ar' ? esc(coName(c)) : esc(c.nameEn);
@@ -1250,10 +1253,10 @@
   var IND_KEYS = ['realestate', 'corporate', 'health', 'food', 'media'];
   var IND_OF = {
     'ag-developers': 'realestate', 'owl-properties': 'realestate', 'bany': 'realestate',
-    'mb-engineering': 'corporate', 'essec-solar': 'corporate', 'rentex': 'corporate', 'planet-of-skills': 'corporate',
+    'mb-engineering': 'corporate', 'essec-solar': 'corporate', 'rentex': 'corporate', 'planet-of-skills': 'corporate', 'fttc': 'corporate',
     'refit-clinic': 'health', 'maher-waleed': 'health', 'dea': 'health', 'jal': 'health', 'omouma': 'health',
     'kosharista': 'food', 'lafah-w-lazah': 'food', 'sky-hub': 'food', 'whwm': 'food',
-    'an-marketing': 'media', 'triora': 'media', 'maghawry': 'media', 'glorivia': 'media', 'yora': 'media'
+    'an-marketing': 'media', 'triora': 'media', 'maghawry': 'media', 'glorivia': 'media', 'yora': 'media', 'overthinking': 'media'
   };
   var indPick = null;
   function it() { return IND[lang] || IND.en; }
@@ -1576,6 +1579,8 @@
     var t = ui(), p = S.person[lang];
     var jobs = S.experience.map(function (j) {
       var company = j.company ? brand(j.company) : esc(j.companyName[lang]);
+      // j.client: the job's client page (its logos and work)
+      if (j.client && companyById(j.client)) company = '<a class="u" href="#/client/' + esc(j.client) + '">' + company + '</a>';
       var d = j[lang], pts = d.points || [];
       return '' +
         '<article class="job">' +

@@ -49,3 +49,9 @@
 
 ## Do instead
 - A page with its own max-width sets `--pad: var(--gutter)` above 1600px. Check every new page at 2560x1440, 3440x1440 and 3840x2160 in EN and AR, and measure the content width, not only overflow.
+
+## Mistakes
+- 2026-12-20: In dark mode a clicked client logo flew to its page doubled (one-colour + colour stacked). Earlier QA looked only at the start and end states.
+
+## Do instead
+- Test transitions while they run: click the logo for real and count the logos on every frame, light and dark, desktop and phone.
