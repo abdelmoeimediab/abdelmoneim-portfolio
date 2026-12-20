@@ -236,6 +236,8 @@
   function portraitSrc() { return (S.person && S.person.portrait) || PORTRAIT; }
   // a separate About photo only when one is set and differs from the portrait
   function aboutSrc() { var a = S.person && S.person.aboutImage; return a && a !== portraitSrc() ? a : null; }
+  // the closing word of the tagline ("impact." / «أثر.») carries the gold accent
+  function taglineHtml(s) { return esc(s).replace(/(impact|أثر)([.!]?)\s*$/i, '<span class="hero__accent">$1$2</span>'); }
   function homeView() {
     var p = S.person[lang], t = ui(), c = S.contact;
     var info = S.info.map(function (row) {
@@ -268,11 +270,11 @@
           '<div class="hero__labels" data-rise><span>' + esc(t.hello) + '</span>' + STAR + '<span>' + esc(t.edition) + '</span></div>' +
           '<h1 class="hero__name" id="heroName" aria-label="' + esc(p.heroName) + '">' + nameWords + '</h1>' +
           '<div class="hero__copy">' +
-            '<p class="hero__tagline" data-lines>' + esc(p.tagline) + '</p>' +
+            '<p class="hero__tagline" data-lines>' + taglineHtml(p.tagline) + '</p>' +
             '<p class="hero__title" data-rise>' + esc(p.title) + '</p>' +
             '<div class="hero__actions" data-rise>' +
               '<a class="btn btn--ink" href="#/work" data-magnetic><span class="btn__glyph" aria-hidden="true"></span>' + esc(t.seeWork) + '</a>' +
-              '<a class="u link-quiet" href="#/contact">' + esc(t.available) + '</a>' +
+              '<a class="u link-quiet hero__avail" href="#/contact">' + esc(t.available) + '</a>' +
               cvLink('u link-quiet') +
             '</div>' +
             '<div class="hero__meta" data-rise>' +
@@ -2483,7 +2485,7 @@
       var hero = $('#hero'), copy = $('.hero__copy', hero);
       if (hero && copy) {
         hero.style.minHeight = '';
-        var need = copy.offsetTop + copy.offsetHeight + 14, room = hero.offsetHeight - need;
+        var need = copy.offsetTop + copy.offsetHeight + 14 + (parseFloat(getComputedStyle(hero).getPropertyValue('--fig-lift')) || 0), room = hero.offsetHeight - need;
         // short phones: the hero grows a little past the screen so the portrait keeps a real size below the buttons
         if (room < 300) { hero.style.minHeight = (need + 300) + 'px'; room = 300; }
         hero.style.setProperty('--fig-max', room + 'px');
@@ -2601,7 +2603,8 @@
         G.to(p.state, { progress: self.progress, duration: M.long, ease: M.ui, overwrite: 'auto' });
       }
     });
-    var plateTween = G.fromTo(plate, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: M.ui,
+    // The slot's light (or its own photo) comes up by opacity: a moving clip would draw a hard line.
+    var plateTween = G.fromTo(plate, { opacity: 0 }, { opacity: 1, ease: 'none',
       scrollTrigger: { trigger: plate, start: 'top 88%', end: 'center 60%', scrub: .6 } });
     // Safety net: never leave the portrait half revealed.
     var safe = setTimeout(function () {
@@ -3345,7 +3348,7 @@
     if (dock) {
       dock.setAttribute('aria-label', lang === 'ar' ? 'تنقّل سريع' : 'Quick');
       dock.innerHTML = ['home', 'work', 'studio', 'experience', 'rig', 'cv', 'contact'].map(function (r) {
-        return '<a class="dock__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" tabindex="-1">' + esc(r === 'cv' ? (lang === 'ar' ? 'السيرة' : 'CV') : t.nav[r]) + '</a>';
+        return '<a class="dock__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" tabindex="' + (dockOn ? 0 : -1) + '">' + esc(r === 'cv' ? (lang === 'ar' ? 'السيرة' : 'CV') : t.nav[r]) + '</a>';
       }).join('');
     }
   }
@@ -3363,6 +3366,7 @@
   /* ---------- full-screen menu ---------- */
   var menu = document.getElementById('menu'), menuBtn = document.getElementById('menuBtn');
   var menuOpen = false, menuAnim = null;
+  var lastY = 0, dockOn = false, DOCK_MQ = window.matchMedia('(max-width: 991px)');
 
   function renderMenu() {
     var t = ui(), c = S.contact;
@@ -3494,7 +3498,7 @@
   function theme() { return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function themeChrome() {
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme() === 'dark' ? '#0C1210' : '#E7E5DE');
+    if (meta) meta.setAttribute('content', theme() === 'dark' ? '#0C1210' : '#F4F3EF');
   }
   // Rebuild the view so canvas-drawn pieces (portrait halftone, colour fill) pick up the new colours.
   function setTheme(t) {
@@ -3567,11 +3571,11 @@
     }
   })();
 
-  var lastY = 0, dockOn = false;
-  // the mini bar: on while the top bar is tucked away, never over the menu or the viewer
+  // Phones and tablets (owner, 2026-12-20): no Menu button; the bottom bar is the navigation and never leaves.
+  // Desktop: it shows only while the top bar is tucked away. Never over the menu or the viewer.
   function setDock(on) {
     var d = $('#dock'); if (!d) return;
-    on = on && !menuOpen && viewer.hidden;
+    on = (on || DOCK_MQ.matches) && !menuOpen && viewer.hidden;
     if (on === dockOn) return;
     dockOn = on;
     d.classList.toggle('is-on', on);
@@ -3648,4 +3652,6 @@
   window.addEventListener('resize', function () { if (current && current.name === 'work') setFilterState(false); });
   // No loading screen: the first page is drawn at once (the owner asked for a direct, fast entry, 2026-12-10).
   onRoute(); booted = true;
+  setDock(false);
+  if (DOCK_MQ.addEventListener) DOCK_MQ.addEventListener('change', function () { if (menuOpen) closeMenu(true); setDock(false); });
 })();

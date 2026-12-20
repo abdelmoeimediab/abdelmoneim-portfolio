@@ -5,6 +5,8 @@
      then the photo returns as the trail fades
    - travel between slots (scroll): the portrait glides rigidly from the hero into the About frame and turns into
      halftone dots on the way, resolving back to the photo on arrival
+   - mist: the lower torso always dissolves into the page (no bottom or side cut); while it travels the mist climbs
+     and the figure thins out, so it crosses the next section's text as a trace and gathers again on arrival
    - load: the portrait appears bottom-up behind an organic edge, starting as halftone and resolving to the photo
    - depth: a slight perspective tilt that follows the pointer (a few degrees, no scaling)
    Usage: var p = PortraitGL.create({ src, from: el, to: el });
@@ -40,6 +42,7 @@
     'uniform float uAspect;',   // w / h of the plane
     'uniform vec2 uSize;',      // plane size in device px
     'uniform float uCell;',     // halftone cell in device px
+    'uniform float uMist;',     // 0 at rest .. 1 mid-travel
     'uniform vec3 uInk;',
     'uniform vec3 uTrail[12];', // pointer trail: uv.x, uv.y, strength
     'varying vec2 vUv;',
@@ -49,6 +52,15 @@
     '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);',
     '}',
     'float fbm(vec2 p) { float v = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }',
+    // how much of the portrait is left at a point: the bottom fades out on a slightly uneven line, and the sides of the
+    // lower half are feathered too, because the photo itself is cropped there
+    'float mist(vec2 p) {',
+    '  float wob = (fbm(p * vec2(3.0, 2.0)) - 0.5) * 0.10;',
+    '  float lo = mix(0.54, 0.28, uMist), hi = mix(0.96, 0.82, uMist);',
+    '  float v = 1.0 - smoothstep(lo, hi, p.y + wob * smoothstep(0.4, 0.6, p.y) * (1.0 - smoothstep(0.85, 0.96, p.y)));',
+    '  float side = smoothstep(0.0, 0.10, min(p.x, 1.0 - p.x));',
+    '  return v * mix(1.0, side, smoothstep(0.55, 0.80, p.y));',
+    '}',
     'const float A = 0.7853982;',  // 45 degree screen angle
     'void main() {',
     '  vec2 uv = vUv;',
@@ -60,9 +72,10 @@
     '  vec2 cellC = (floor(q / uCell) + 0.5) * uCell;',
     '  vec2 cuv = (transpose2(rot) * cellC) / uSize;',
     '  vec4 s = texture2D(uTex, clamp(cuv, 0.0, 1.0));',
+    '  float keep = mist(uv);',
     '  vec3 rgb = s.a > 0.001 ? s.rgb / s.a : vec3(1.0);',
     '  float lum = dot(rgb, vec3(0.299, 0.587, 0.114));',
-    '  float rad = sqrt(1.0 - lum) * 0.72 * uCell * s.a;',
+    '  float rad = sqrt(1.0 - lum) * 0.72 * uCell * s.a * sqrt(mist(cuv));',   // the dots shrink away in the mist
     '  float d = length(q - cellC);',
     '  float dotA = 1.0 - smoothstep(rad - 1.0, rad + 0.6, d);',
     '  vec4 tone = vec4(uInk * dotA, dotA);',
@@ -81,7 +94,7 @@
     '  float edge = (1.0 - uv.y) + (fbm(uv * 5.0 + uTime * 0.2) - 0.5) * 0.35;',
     '  float m = 1.0 - smoothstep(uReveal * 1.3 - 0.18, uReveal * 1.3, edge);',
     '  m = uReveal >= 0.999 ? 1.0 : m;',
-    '  gl_FragColor = c * m;',
+    '  gl_FragColor = c * m * keep * (1.0 - 0.65 * uMist);',
     '}'
   ].join('\n').replace('transpose2(rot)', 'mat2(rot[0][0], rot[1][0], rot[0][1], rot[1][1])');
 
@@ -130,7 +143,7 @@
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
     var U = {};
-    ['uRect', 'uRes', 'uTilt', 'uTex', 'uTime', 'uReveal', 'uHalf', 'uAspect', 'uSize', 'uCell', 'uInk', 'uTrail']
+    ['uRect', 'uRes', 'uTilt', 'uTex', 'uTime', 'uReveal', 'uHalf', 'uAspect', 'uSize', 'uCell', 'uMist', 'uInk', 'uTrail']
       .forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -213,6 +226,7 @@
       gl.uniform1f(U.uTime, (performance.now() - t0) / 1000);
       gl.uniform1f(U.uReveal, s.reveal);
       gl.uniform1f(U.uHalf, half);
+      gl.uniform1f(U.uMist, smooth(0, 1, travel));
       gl.uniform1f(U.uAspect, r.w / r.h);
       gl.uniform2f(U.uSize, r.w * dpr, r.h * dpr);
       gl.uniform1f(U.uCell, Math.max(5, r.w / 95) * dpr);

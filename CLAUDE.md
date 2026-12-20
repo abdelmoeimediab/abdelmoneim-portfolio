@@ -88,6 +88,15 @@ Read this first, then `docs/design-brief.md` (the owner's full design brief) and
 - `/studio` empty state: measured again on the live site at 2560, 3440 and 3840 (960px, centred, EN + AR); already fixed by PR #9, no change here.
 - DB: applied 2026-12-20 (30 partners, 284 projects; verified equal to content.js).
 
+## Gold accent, seamless portrait, phone bar (2026-12-20, branch `feat/gold-accent-and-seamless-portrait`; code only, no DB change)
+- Gold `#FCD26C` (`--gold`, text on it `--on-gold` #0C1210) is the fill of every primary button (`.btn`, `.topnav__contact`), no border; hover = 2px lift + brightness. Teal stays the brand colour (mark, glows, footer, links). As text on the light canvas gold is unreadable (1.3:1): use `--gold-ink` (#8A6110, small text, 5:1) and `--gold-ink-lg` (#9A6E12, headlines, 4.1:1); in dark mode both are #FCD26C.
+- Active page = translucent gold pill (`--gold-pill`, `--gold-pill-ink`) in the top bar and the bottom bar. This replaces "active states by colour only, never a pill" for navigation; tabs and cards stay frameless.
+- Light canvas `--stone` is #F4F3EF (was #E7E5DE), also in theme-color. The teal hero and the teal About plate are gone: the portrait stands on the page canvas in both themes. The dark glow lives on `.home::before` and runs past the hero, so there is no section seam.
+- Portrait fade: `mist()` in portrait-gl.js (bottom fade + feathered lower sides; climbs and thins to 35% mid-travel through `uMist`) and the same fade as a CSS mask for the plain image (no WebGL, reduced motion). Keep the two in step.
+- The closing word of the tagline ("impact." / «أثر.») is wrapped by `taglineHtml`; change the regex if the tagline changes.
+- The idle cursor dot is hidden (it read as a stray green square under Contact); the cursor shows only as a Play / Open / Drag label.
+- Phones and tablets (<= 991px, `DOCK_MQ`): no Menu button. The bottom bar is always visible (top, scrolling, footer), bigger, with all six pages; Contact is in the header (and in the bar above 620px). It hides only while typing, over the viewer, and the footer keeps 84px clear for it. The full-screen menu remains only at 992-1099px (EN) / 992-1199px (AR), where the top links do not fit.
+
 ## Infrastructure (verified 2026-11-22)
 - GitHub: `abdelmoeimediab/abdelmoneim-portfolio`, default branch `main`. Pushes to any branch get a Vercel preview; `main` is production.
 - Vercel: project `abdelmoneim-portfolio` (`prj_BWpXtKe1fT3wp5YvgHQrKMFfFNP9`), team `team_KtFZhTm3dQ59hFyMXxhMPGqn`, Hobby plan. Custom domain (2026-12-10): `www.abdelmoneimdiab.com` is primary; apex `abdelmoneimdiab.com` 308-redirects to www (Vercel domain setting); `abdelmoneim-portfolio-theta.vercel.app` 308-redirects to www with path + query via the host-matched `redirects` in `vercel.json` (source `/(.*)` -> `$1`; `/:path*` did not match the bare `/`; preview URLs are not matched). `-pink.vercel.app` is not attached to this project; vercel.json has a rule for it in case it ever is. Preview deployments are behind Vercel SSO protection.
