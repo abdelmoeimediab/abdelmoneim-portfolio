@@ -55,3 +55,4 @@
 
 ## Do instead
 - Test transitions while they run: click the logo for real and count the logos on every frame, light and dark, desktop and phone.
+- Reel covers the owner sends are design work to show on their own, not posters for the videos; videos autoplay with no cover.
