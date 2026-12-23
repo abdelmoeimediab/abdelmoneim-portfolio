@@ -22,6 +22,16 @@
   var STACK_MQ = window.matchMedia('(max-width: 900px), (max-aspect-ratio: 1/1)');
   var motion = !!(G && ST) && !reduce;
   if (G && ST) G.registerPlugin(ST);
+  // 'drawer' = cubic-bezier(.32, .72, 0, 1), for panels and the menu (GSAP's core has no CSS beziers)
+  if (G) G.registerEase('drawer', function (x) {
+    if (x <= 0 || x >= 1) return x <= 0 ? 0 : 1;
+    var lo = 0, hi = 1, t = x;
+    for (var i = 0; i < 24; i++) {
+      t = (lo + hi) / 2;
+      if (3 * (1 - t) * (1 - t) * t * .32 + t * t * t < x) lo = t; else hi = t;   // x(t), its second handle is at 0
+    }
+    return 3 * (1 - t) * (1 - t) * t * .72 + 3 * (1 - t) * t * t + t * t * t;
+  });
   if (G && Split) G.registerPlugin(Split);
 
   /* Motion tokens: every tween takes its duration and easing from here (CSS mirrors them as --dur-* / --ease-*).
@@ -342,7 +352,9 @@
   function bindKit() {
     var stage = $('#kitStage', view);
     if (!stage) return;
-    var btns = $$('.kit__btn', view), open = null, busy = false;
+    // want: the set the last click asked for (null = closed); cur: the set on stage; st: how far it is open (0..1) and
+    // which way it turns. Every click retargets from where things are now, so no click is ever dropped.
+    var btns = $$('.kit__btn', view), orbits = $$('.kit__orbit', stage), want = null, cur = null, tl = null, st = { f: 0, spin: -150 }, SWAP = .24;
     var R = function () { var w = stage.clientWidth; return Math.max(112, Math.min(250, w * .36)); };
     var place = function (orb, f, spin) {
       // f: 0 (gathered in the hub) .. 1 (on the circle); spin turns the whole ring as it opens
@@ -354,17 +366,20 @@
       });
     };
     var size = function (orb) { stage.style.height = (R() * 2 + 150) + 'px'; place(orb, 1, 0); };
-    var show = function (key, done) {
-      var orb = $('[data-orbit="' + key + '"]', stage);
-      orb.hidden = false; open = key;
-      btns.forEach(function (b) { var on = b.getAttribute('data-kit') === key; b.setAttribute('aria-expanded', on); b.classList.toggle('is-on', on); });
-      var h = R() * 2 + 150;
-      if (!motion) { stage.style.height = h + 'px'; place(orb, 1, 0); if (done) done(); return; }
-      var st = { f: 0 };
-      G.timeline({ onComplete: done })
-        .to(stage, { height: h, duration: M.base, ease: M.out })
-        .fromTo($('.kit__hub', orb), { scale: .6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: M.short, ease: M.out }, .05)
-        .to(st, { f: 1, duration: M.long, ease: 'back.out(1.25)', onUpdate: function () { place(orb, st.f, -150); } }, .1);
+    var orbOf = function (key) { return $('[data-orbit="' + key + '"]', stage); };
+    var settled = function () { tl = null; if (ST) ST.refresh(); };
+    var draw = function () { if (cur) place(orbOf(cur), st.f, st.spin); };
+    var expand = function () {
+      var orb = orbOf(want), hub = $('.kit__hub', orb), h = R() * 2 + 150, fresh = cur !== want;
+      cur = want; orb.hidden = false;
+      if (!motion) { stage.style.height = h + 'px'; st.f = 1; draw(); settled(); return; }
+      if (fresh) { st.f = 0; st.spin = -150; draw(); G.set(hub, { scale: .6, autoAlpha: 0 }); }
+      tl = G.timeline({ onComplete: settled })
+        .add(clearOthers(orb), 0)
+        .to(orb, { opacity: 1, duration: SWAP, ease: M.ui }, 0)
+        .to(stage, { height: h, duration: M.base, ease: M.out }, 0)
+        .to(hub, { scale: 1, autoAlpha: 1, duration: M.short, ease: M.out }, .05)
+        .to(st, { f: 1, duration: M.long, ease: 'back.out(1.25)', onUpdate: draw }, .1);
       // bring the whole circle into view while it opens
       var r = stage.getBoundingClientRect(), vh = window.innerHeight;
       if (r.top + h > vh - 16) {
@@ -372,29 +387,46 @@
         if (lenis) lenis.scrollTo(y, { duration: M.long }); else window.scrollTo({ top: y, behavior: 'smooth' });
       }
     };
-    var hide = function (done) {
-      var orb = open && $('[data-orbit="' + open + '"]', stage);
-      btns.forEach(function (b) { b.setAttribute('aria-expanded', 'false'); b.classList.remove('is-on'); });
-      open = null;
-      if (!orb) { if (done) done(); return; }
-      var end = function () { orb.hidden = true; if (done) done(); };
-      if (!motion) { stage.style.height = '0px'; end(); return; }
-      var st = { f: 1 };
-      G.timeline({ onComplete: end })
-        .to(st, { f: 0, duration: M.base, ease: M.exit, onUpdate: function () { place(orb, st.f, 150); } })
+    // Software <-> AI: a crossfade in place, not a close and an open. Each ring fades from the opacity it has now, so
+    // quick clicks back and forth turn it round without a jump or a gap.
+    var swap = function () {
+      var next = orbOf(want), h = R() * 2 + 150;
+      if (next.hidden) { next.hidden = false; if (motion) G.set(next, { opacity: 0 }); }
+      cur = want; st.f = 1; st.spin = 0; draw();
+      if (!motion) { orbits.forEach(function (o) { o.hidden = o !== next; }); stage.style.height = h + 'px'; settled(); return; }
+      G.set($('.kit__hub', next), { scale: 1, autoAlpha: 1 });
+      tl = G.timeline({ onComplete: settled })
+        .add(clearOthers(next), 0)
+        .to(next, { opacity: 1, duration: SWAP, ease: M.ui }, 0)
+        .to(stage, { height: h, duration: SWAP, ease: M.ui }, 0);
+    };
+    // a ring still fading out when a new click arrives finishes leaving alongside whatever comes next
+    var clearOthers = function (keep) {
+      var t = G.timeline();
+      orbits.forEach(function (o) {
+        if (o !== keep && !o.hidden) t.to(o, { opacity: 0, duration: SWAP, ease: M.ui, onComplete: function () { o.hidden = true; G.set(o, { clearProps: 'opacity' }); } }, 0);
+      });
+      return t;
+    };
+    var collapse = function () {
+      var orb = orbOf(cur);
+      var gone = function () { orb.hidden = true; if (motion) G.set(orb, { clearProps: 'opacity' }); cur = null; settled(); };
+      if (!motion) { stage.style.height = '0px'; gone(); return; }
+      if (Math.abs(1 - st.f) < .002) st.spin = 150;   // fully open: it closes onwards; midway it turns back the way it came
+      tl = G.timeline({ onComplete: gone })
+        .add(clearOthers(orb), 0)
+        .to(st, { f: 0, duration: M.base, ease: M.exit, onUpdate: draw }, 0)
         .to($('.kit__hub', orb), { scale: .6, autoAlpha: 0, duration: M.fast, ease: M.exit }, .1)
         .to(stage, { height: 0, duration: M.base, ease: M.exit }, .2);
     };
+    var ask = function (key) {
+      want = key;
+      btns.forEach(function (b) { var on = b.getAttribute('data-kit') === key; b.setAttribute('aria-expanded', String(on)); b.classList.toggle('is-on', on); });
+      if (tl) { tl.kill(); tl = null; }
+      if (cur && want && cur !== want) swap(); else if (want) expand(); else if (cur) collapse();
+    };
     btns.forEach(function (b) {
-      b.addEventListener('click', function () {
-        if (busy) return;
-        var key = b.getAttribute('data-kit');
-        busy = true;
-        var free = function () { busy = false; if (ST) ST.refresh(); };
-        if (open === key) hide(free);
-        else if (open) hide(function () { show(key, free); });
-        else show(key, free);
-      });
+      b.addEventListener('click', function () { var key = b.getAttribute('data-kit'); ask(want === key ? null : key); });
     });
     // the hub says what the tool under the pointer (or keyboard focus) is for
     $$('.kit__orbit', stage).forEach(function (orb) {
@@ -407,16 +439,16 @@
         el.addEventListener('click', on);
       });
     });
-    var onResize = function () { if (open) size($('[data-orbit="' + open + '"]', stage)); };
+    var onResize = function () { if (cur && !tl) size(orbOf(cur)); };
     var onKey = function (e) {
-      if (e.key === 'Escape' && open && !busy && viewer.hidden && !menuOpen) { busy = true; hide(function () { busy = false; }); }
+      if (e.key === 'Escape' && want && viewer.hidden && !menuOpen) ask(null);
     };
     window.addEventListener('resize', onResize);
     document.addEventListener('keydown', onKey);
     cleanups.push(function () {
       window.removeEventListener('resize', onResize);
       document.removeEventListener('keydown', onKey);
-      G && G.killTweensOf(stage);
+      if (tl) tl.kill();
     });
   }
 
@@ -665,6 +697,27 @@
     return '<span class="' + cls + (c.logo ? ' has-logo' : '') + (c.tall ? ' is-tall' : '') + '" data-mark="' + esc(c.id) + '">' + inner + '</span>';
   }
   // Clients: an auto-scrolling strip of logos (wordmarks until the logos arrive), each one opens its company page.
+  /* Pause buttons for the strips and the Work showcase (WCAG 2.2.2), same icon and words as the Contact rows and the
+     footer. The choice is kept while the visitor moves around the site. */
+  var motionOff = { clients: false, circle: false, work: false };
+  function pauseBtn(key) {
+    var off = motionOff[key], T = FOOT_T[lang];
+    return '<button type="button" class="mpause" data-mpause="' + key + '" aria-pressed="' + off + '" aria-label="' + esc(off ? T.play : T.pause) + '"><i aria-hidden="true"></i></button>';
+  }
+  function bindPause(key, onChange) {
+    var b = $('[data-mpause="' + key + '"]', view); if (!b) return;
+    b.addEventListener('click', function () {
+      var off = motionOff[key] = !motionOff[key];
+      b.setAttribute('aria-pressed', String(off));
+      b.setAttribute('aria-label', FOOT_T[lang][off ? 'play' : 'pause']);
+      onChange(off);
+    });
+  }
+  // keyboard focus inside el (a mouse click leaves focus behind too, and that must not stop anything)
+  function keyFocusIn(el) {
+    var a = document.activeElement;
+    try { return !!(a && el && el.contains(a) && a.matches(':focus-visible')); } catch (e) { return false; }
+  }
   function groupOf(id) { var g = S.groups || []; for (var i = 0; i < g.length; i++) if (g[i].members.indexOf(id) !== -1) return g[i]; return null; }
   function clientsShowcase() {
     var t = ui();
@@ -704,6 +757,7 @@
         '<div class="clients-show__head">' +
           '<h2 class="clients-show__title" id="clientsTitle" data-reveal>' + esc(t.clientsTitle) + '</h2>' +
           '<p class="clients-show__intro" data-reveal>' + esc(t.clientsIntro) + '</p>' +
+          pauseBtn('clients') +
         '</div>' +
         '<div class="co-strip" id="coStrip"><ul class="co-track">' + items(false) + '</ul><ul class="co-track" aria-hidden="true">' + items(true) + '</ul></div>' +
         panels +
@@ -726,27 +780,30 @@
     var panel = $('#coGroup');
     if (!panel) return;
     var chips = $$('.co-chip--group', view), grid = $('.co-group__grid', panel);
-    var open = false;
+    var open = false, lis = $$('li', grid), OPEN = .38, CLOSE = .3;
     var set = function (on) {
       if (on === open) return;
       open = on;
+      if (motion) G.killTweensOf([panel].concat(lis));   // a click midway turns the panel round from where it is
       chips.forEach(function (c) { c.setAttribute('aria-expanded', String(on)); });
       if (on) {
+        var fresh = panel.hidden;
         panel.hidden = false;
         if (motion) {
-          G.fromTo(panel, { height: 0 }, { height: 'auto', duration: M.long, ease: M.out, clearProps: 'height' });
-          G.from($$('li', grid), { y: 24, autoAlpha: 0, duration: M.base, ease: M.out, stagger: .05, delay: .1, clearProps: 'all' });
+          if (fresh) { G.set(panel, { height: 0 }); G.set(lis, { y: 16, autoAlpha: 0 }); }
+          G.to(panel, { height: 'auto', duration: OPEN, ease: 'drawer', clearProps: 'height' });
+          G.to(lis, { y: 0, autoAlpha: 1, duration: .25, ease: M.ui, stagger: .02, delay: .03, clearProps: 'all' });
         }
         // bring the panel into view if it opened below the fold
         var r = panel.getBoundingClientRect();
         if (r.top > window.innerHeight * .7) {
           var y = window.scrollY + r.top - window.innerHeight * .35;
-          if (lenis) lenis.scrollTo(y, { duration: M.slow }); else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+          if (lenis) lenis.scrollTo(y, { duration: M.base }); else window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
         }
       } else if (motion) {
-        G.to(panel, { height: 0, duration: M.base, ease: M.exit, onComplete: function () { panel.hidden = true; G.set(panel, { clearProps: 'height' }); if (ST) ST.refresh(); } });
+        G.to(panel, { height: 0, duration: CLOSE, ease: 'drawer', onComplete: function () { panel.hidden = true; G.set(panel, { clearProps: 'height' }); if (ST) ST.refresh(); } });
       } else panel.hidden = true;
-      if (ST) setTimeout(function () { ST.refresh(); if (lenis) lenis.resize(); }, (M.long + .1) * 1000);
+      if (ST) setTimeout(function () { ST.refresh(); if (lenis) lenis.resize(); }, (OPEN + .1) * 1000);
     };
     chips.forEach(function (c) { c.addEventListener('click', function () { set(!open); }); });
     $('[data-group-close]', panel).addEventListener('click', function () { set(false); chips[0].focus({ preventScroll: true }); });
@@ -761,13 +818,13 @@
     var people = (S.circle || []).map(function (p, i) {
       var name = lang === 'ar' ? p.nameAr : p.nameEn, role = lang === 'ar' ? p.roleAr : p.roleEn;
       return '<li class="peer" data-peer="' + i + '">' +
-          '<span class="peer__av"><span class="peer__photo" data-peer-photo="' + i + '"></span><span class="peer__ht" data-peer-ht="' + i + '"></span></span>' +
+          '<span class="peer__av"><span class="peer__photo" data-peer-photo="' + i + '"></span></span>' +
           '<span class="peer__name">' + esc(name) + '</span><span class="peer__role">' + (lang === 'ar' ? role : esc(role)) + '</span>' +
         '</li>';
     }).join('');
     return '' +
       '<section class="circle" id="circle" aria-labelledby="circleTitle">' +
-        '<h2 class="circle__title" id="circleTitle" data-reveal>' + sig(t.circleTitle) + '</h2>' +
+        '<div class="circle__head"><h2 class="circle__title" id="circleTitle" data-reveal>' + sig(t.circleTitle) + '</h2>' + pauseBtn('circle') + '</div>' +
         '<div class="circle__strip" id="circleStrip"><ul class="circle__track">' + people + '</ul><ul class="circle__track" aria-hidden="true">' + people + '</ul></div>' +
       '</section>';
   }
@@ -1308,7 +1365,7 @@
     return indClients(key).map(function (c, i) {
       var co = c.x.co, p = c.lead, isVideo = p.type === 'video' || p.type === 'carousel';
       var ar = p.ratio === '9:16' ? '0.5625' : p.ratio === '4:5' ? '0.8' : p.ratio === '1:1' ? '1' : '1.7778';
-      return '<article class="wcard" style="--i:' + i + ';--ar:' + ar + '">' +
+      return '<article class="wcard' + (p.ratio === '16:9' ? ' wcard--wide' : '') + '" style="--i:' + i + ';--ar:' + ar + '">' +
           '<button type="button" class="wcard__media ' + rc(p.ratio) + '" data-project="' + esc(p.id) + '" aria-label="' + esc((isVideo ? w.play : '') + ' ' + p[lang].title) + '">' +
             '<img src="' + esc(posterFor(p)) + '" alt="" loading="lazy" decoding="async">' +
             (isVideo ? '<span class="wcard__play" aria-hidden="true"><i></i><b>' + esc(w.play) + '</b></span>' : '') +
@@ -1332,9 +1389,9 @@
         '<h1 class="whero__title" data-ww="label">' + esc(w.hero) + '</h1>' +
         '<p class="whero__line" data-ww="headline" aria-label="' + esc(w.heroBig) + '">' + esc(w.heroBig) + '</p>' +
         '<p class="whero__sub" data-ww="copy">' + esc(w.heroLine) + ' ' + esc(w.heroLine2) + '</p>' +
-        '<div class="wpills" role="group" aria-label="' + esc(w.hero) + '" data-ww="parent">' + pills + '</div>' +
+        '<div class="wbar"><div class="wpills" role="group" aria-label="' + esc(w.hero) + '" data-ww="parent">' + pills + '</div>' + pauseBtn('work') + '</div>' +
       '</header>' +
-      '<div class="wcards" id="wcards" data-ww="media" aria-live="polite">' + indCardsHtml(indPick) + '</div>';
+      '<div class="wcards" id="wcards" data-ww="media">' + indCardsHtml(indPick) + '</div>';
   }
   // wolfwhale filter change: cards fade out in .25s, then back in one after another (.5s, 50ms apart)
   /* The showcase runs itself (owner, 2026-12-12): the current industry's pieces play, then after CYCLE ms on
@@ -1348,29 +1405,42 @@
       $$('.wcard__media[data-project]', box).forEach(function (b) {
         b.addEventListener('click', function () { openViewer(b.getAttribute('data-project'), b); });
       });
-      bindPreviews(box);
+      if (!motionOff.work) bindPreviews(box);
     };
     bindCards();
-    var swapping = false, rtl = root.dir === 'rtl';
+    // The last tab asked for always wins: a click while the frames are leaving changes what comes in, and a click while
+    // they are arriving sends them off again from where they are. No click is dropped.
+    var tw = null, phase = 'idle', dir = 1, rtl = root.dir === 'rtl';
+    var arrive = function () {
+      releasePreviews(box);
+      box.innerHTML = indCardsHtml(indPick);
+      bindCards();
+      if (motion) {
+        phase = 'in';
+        tw = G.fromTo($$('.wcard', box), { x: 60 * dir, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: .35, ease: 'power3.out', stagger: .04, clearProps: 'transform', onComplete: function () { phase = 'idle'; tw = null; } });
+      }
+      if (ST) ST.refresh();
+    };
     var select = function (k, auto) {
-      if (k === indPick || swapping) return;
-      var keys = indKeys(), dir = keys.indexOf(k) > keys.indexOf(indPick) ? 1 : -1;
-      if (auto) dir = 1;
+      if (k === indPick) return;
+      var keys = indKeys();
+      dir = auto || keys.indexOf(k) > keys.indexOf(indPick) ? 1 : -1;
       if (rtl) dir = -dir;
       indPick = k;
+      box.setAttribute('aria-live', auto ? 'off' : 'polite');   // a screen reader hears a picked tab, not the timed ones
       $$('.wpill', view).forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-ind') === k)); });
-      var swap = function () {
-        releasePreviews(box);
-        box.innerHTML = indCardsHtml(k);
-        bindCards();
-        if (motion) G.fromTo($$('.wcard', box), { x: 60 * dir, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: .9, ease: 'power3.out', stagger: .08, clearProps: 'transform', onComplete: function () { swapping = false; } });
-        else swapping = false;
-        if (ST) ST.refresh();
-      };
-      if (!motion) { swap(); return; }
-      swapping = true;
-      G.to($$('.wcard', box), { x: -60 * dir, autoAlpha: 0, duration: .4, ease: 'power2.out', stagger: .04, onComplete: swap });
+      if (!motion) { arrive(); return; }
+      if (phase === 'out') return;   // already leaving: arrive() reads the new pick
+      if (tw) tw.kill();
+      phase = 'out';
+      tw = G.to($$('.wcard', box), { x: -60 * dir, autoAlpha: 0, duration: .18, ease: 'power2.out', onComplete: arrive });
     };
+    // the pause button stops the timed change and the playing previews together
+    bindPause('work', function (off) {
+      elapsed = 0;
+      if (off) { releasePreviews(box); $$('[data-yt]', box).forEach(function (m) { m.removeAttribute('data-yt'); }); }
+      else { hold = 0; bindPreviews(box); }
+    });
     var hold = 0, inView = false, hover = false, elapsed = 0, last = Date.now();
     $$('.wpill', view).forEach(function (b) {
       b.addEventListener('click', function () { hold = Date.now() + CYCLE_AFTER_PICK; elapsed = 0; select(b.getAttribute('data-ind'), false); });
@@ -1378,20 +1448,18 @@
     if (!motion) return;
     box.addEventListener('pointerenter', function () { hover = true; });
     box.addEventListener('pointerleave', function () { hover = false; });
-    box.addEventListener('focusin', function () { hover = true; });
-    box.addEventListener('focusout', function () { hover = false; });
     var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }, { threshold: .35 }) : null;
     if (io) io.observe(box); else inView = true;
     var iv = setInterval(function () {
       var now = Date.now(), dt = now - last; last = now;
       var keys = indKeys();
-      if (keys.length < 2 || !inView || hover || document.hidden || swapping || now < hold || !viewer.hidden) return;
+      if (keys.length < 2 || motionOff.work || !inView || hover || document.hidden || phase !== 'idle' || now < hold || !viewer.hidden || keyFocusIn(box) || keyFocusIn($('.wbar', view))) return;
       elapsed += dt;
       if (elapsed < CYCLE) return;
       elapsed = 0;
       select(keys[(keys.indexOf(indPick) + 1) % keys.length], true);
     }, 250);
-    cleanups.push(function () { clearInterval(iv); if (io) io.disconnect(); });
+    cleanups.push(function () { clearInterval(iv); if (io) io.disconnect(); if (tw) tw.kill(); });
   }
   // the wolfwhale entrance, value for value (their page timeline, defaults power3.out)
   function wwEnter(tl) {
@@ -2499,11 +2567,25 @@
     el.style.insetInlineEnd = '';
     var size = 100 * avail / natural * .995;
     el.style.setProperty('--name-size', Math.min(size, window.innerHeight * .3) + 'px');
+    // The portrait stands under the name and never covers a letter (owner, 2026-12-23): its height is what is left
+    // below the lowest ink of the name, less a small gap (the hair starts at the very top of the cut-out).
+    var h = $('#hero'), word = $('.hero__word', el);
+    if (!h || !word) return;
+    var cs = getComputedStyle(el), ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var m = ctx.measureText(el.textContent), lh = parseFloat(cs.lineHeight), pt = parseFloat(getComputedStyle(word).paddingTop) || 0;
+    var base = el.offsetTop + pt + (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+    var ink = base + Math.max(0, m.actualBoundingBoxDescent) + Math.max(10, window.innerHeight * .014);
+    h.style.setProperty('--fig-max', Math.floor(h.offsetHeight - ink) + 'px');
   }
 
   function setHeaderTone(y) {
     var h = current && current.name === 'home' ? $('#hero') : null;
-    header.classList.toggle('on-hero', !!h && y < h.offsetHeight - header.offsetHeight);
+    // Work, Studio and Experience open on the emerald light, which runs up behind the header: no bar at the very top,
+    // and further down a bar whose lower edge fades out, so it never cuts the light with a line.
+    var lit = !!current && ['work', 'studio', 'experience'].indexOf(current.name) !== -1;
+    header.classList.toggle('is-soft', lit);
+    header.classList.toggle('on-hero', (!!h && y < h.offsetHeight - header.offsetHeight) || (lit && y < 8));
   }
 
   /* ---------- home: motion ---------- */
@@ -2556,7 +2638,7 @@
     }
     // Both strips (clients, Creative Circle) run on their own and ease to a stop on hover.
     freshMotion();
-    stripMotion($('#coStrip'), '.co-track', 80);
+    stripMotion($('#coStrip'), '.co-track', 80, 'clients');
     circleMotion();
     sectionSnap();
 
@@ -2590,12 +2672,16 @@
     var hex = getComputedStyle(root).getPropertyValue('--halftone').trim().replace('#', '');
     var ink = hex.length === 6 ? [0, 2, 4].map(function (i) { return parseInt(hex.substr(i, 2), 16); }) : null;
     // With its own About photo, the portrait stays in the hero instead of gliding into the About frame.
-    var p = window.PortraitGL.create({ src: portraitSrc(), from: heroImg, to: aboutSrc() ? heroImg : slot, ink: ink });
+    var p = window.PortraitGL.create({ src: portraitSrc(), from: heroImg, to: aboutSrc() ? heroImg : slot, ink: ink,
+      watch: [$('#hero'), $('#about')],
+      fade: parseFloat(getComputedStyle(root).getPropertyValue('--fade-from')) / 100 || .54 });
     if (!p) return null;
     document.body.appendChild(p.canvas);
-    var tick = function () { p.render(); };
+    // It is drawn only while something changes: the renderer asks for frames (onWake) and says when to stop.
+    var tick = function () { if (!p.render()) G.ticker.remove(tick); };
     var failed = false;
-    p.onReady = function () { if (!failed) { root.classList.add('is-gl'); G.ticker.add(tick); } };
+    p.onWake = function () { if (!failed) G.ticker.add(tick); };
+    p.onReady = function () { if (!failed) root.classList.add('is-gl'); };
     p.onError = function () { failed = true; root.classList.remove('is-gl'); };
     var st = ST.create({
       trigger: '#hero', start: 'top top', endTrigger: plate, end: 'center 58%',
@@ -2623,31 +2709,8 @@
   }
 
   /* ---------- Creative Circle ---------- */
-  // Each avatar gets two images drawn once: the photo (or a placeholder) and its print-halftone version,
-  // the same language as the hero portrait. Hover scales the circle a little and wipes the halftone in.
-  function halftoneFrom(src, size, cell, ink) {
-    var data = src.getContext('2d').getImageData(0, 0, size, size).data;
-    var out = document.createElement('canvas');
-    out.width = out.height = size;
-    var o = out.getContext('2d');
-    o.fillStyle = ink;
-    var a = Math.PI / 4, cs = Math.cos(a), sn = Math.sin(a), R = size;
-    for (var gy = -R; gy < R; gy += cell) {
-      for (var gx = -R; gx < R; gx += cell) {
-        var cx = gx + cell / 2, cy = gy + cell / 2;
-        var x = cx * cs - cy * sn + size / 2, y = cx * sn + cy * cs + size / 2;
-        if (x < 0 || y < 0 || x >= size || y >= size) continue;
-        var i = ((y | 0) * size + (x | 0)) * 4, al = data[i + 3] / 255;
-        if (al < .05) continue;
-        var lum = (.299 * data[i] + .587 * data[i + 1] + .114 * data[i + 2]) / 255;
-        var r = Math.sqrt(1 - lum) * cell * .72 * al;
-        if (r < .35) continue;
-        o.beginPath(); o.arc(x, y, r, 0, Math.PI * 2); o.fill();
-      }
-    }
-    return out.toDataURL('image/png');
-  }
-
+  // Each avatar is drawn once: the photo, or a numbered placeholder. Nothing here is clickable, so nothing reacts to
+  // the pointer (the strip itself still pauses under it, so names can be read).
   function buildPeers() {
     var SIZE = 320;
     (S.circle || []).forEach(function (p, idx) {
@@ -2666,9 +2729,8 @@
           g.fillStyle = cv.getPropertyValue('--ink-2').trim() || '#565C57'; g.font = '400 104px Gloock, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
           g.fillText(String(idx + 1).padStart(2, '0'), SIZE / 2, SIZE / 2 + 6);
         }
-        var photo = c.toDataURL('image/png'), ht = halftoneFrom(c, SIZE, 7, '#1C2320');
+        var photo = c.toDataURL('image/png');
         $$('[data-peer-photo="' + idx + '"]', view).forEach(function (el) { el.style.backgroundImage = 'url(' + photo + ')'; });
-        $$('[data-peer-ht="' + idx + '"]', view).forEach(function (el) { el.style.backgroundImage = 'url(' + ht + ')'; });
       };
       if (p.image) {
         var img = new Image();
@@ -2681,7 +2743,7 @@
   }
 
   // The strip scrolls on its own; hovering it eases the speed down to a stop, leaving eases it back up.
-  function circleMotion() { stripMotion($('#circleStrip'), '.circle__track', 46); }
+  function circleMotion() { stripMotion($('#circleStrip'), '.circle__track', 46, 'circle'); }
 
   /* Home, mouse wheel: at the edge of a section, one wheel step carries you to the next (or previous) section in a
      single smooth move, and the portrait morph plays along with it. Inside a section taller than the screen, the
@@ -2730,11 +2792,12 @@
   /* Auto-scrolling strips (clients, Creative Circle). They run on their own and ease to a stop on hover.
      While the pointer rests on a strip, the mouse wheel (or a trackpad swipe) runs through it, and it can be
      dragged with the mouse or a finger. The loop never ends, so the wheel never gets stuck at an edge. */
-  function stripMotion(strip, trackSel, dur) {
+  function stripMotion(strip, trackSel, dur, key) {
     if (!strip) return;
     strip.classList.add('is-js');
     var tracks = $$(trackSel, strip);
     var tw = G.to(tracks, { xPercent: root.dir === 'rtl' ? 100 : -100, ease: 'none', duration: dur, repeat: -1 });
+    if (motionOff[key]) tw.timeScale(0);
     var wrap = function (p) { return ((p % 1) + 1) % 1; };
     var width = function () { return tracks[0].offsetWidth || 1; };
     var proxy = { p: 0 }, moving = null;
@@ -2748,6 +2811,26 @@
           onComplete: function () { moving = null; } });
       } else { proxy.p = to; tw.progress(wrap(to)); moving = null; }
     };
+    // back to speed, unless the visitor paused the strip or the keyboard is still in it
+    var run = function () {
+      if (motionOff[key] || keyFocusIn(strip)) return;
+      G.to(tw, { timeScale: 1, duration: M.long, ease: M.exit, overwrite: true });
+    };
+    bindPause(key, function (off) {
+      if (off) G.to(tw, { timeScale: 0, duration: M.fast, ease: M.ui, overwrite: true }); else run();
+    });
+    // keyboard: the strip stops while a logo in it has focus, and brings that logo inside the strip
+    strip.addEventListener('focusin', function (e) {
+      if (!keyFocusIn(strip)) return;
+      G.killTweensOf(tw); tw.timeScale(0);   // at once: a slowing strip would carry the logo off
+      strip.scrollLeft = 0;   // the browser may have scrolled the clipped strip to the focused logo
+      var a = strip.getBoundingClientRect(), b = e.target.getBoundingClientRect(), edge = 24;
+      var off = b.left < a.left + edge ? b.left - (a.left + edge) : b.right > a.right - edge ? b.right - (a.right - edge) : 0;
+      if (moving) { moving.kill(); moving = null; }
+      // only this copy of the row takes focus, so it stays between its two ends (wrapping would show the other copy)
+      if (off) tw.progress(Math.max(0, Math.min(.999, tw.progress() + (root.dir === 'rtl' ? -off : off) / width())));
+    });
+    strip.addEventListener('focusout', function (e) { if (!strip.contains(e.relatedTarget)) setTimeout(run, 0); });
     var armed = false, armT = 0;
     var slow = function () {
       G.to(tw, { timeScale: 0, duration: M.base, ease: M.ui, overwrite: true });
@@ -2757,7 +2840,7 @@
     };
     var go = function () {
       clearTimeout(armT); armed = false; strip.classList.remove('is-armed'); strip.removeAttribute('data-lenis-prevent-wheel');
-      if (!drag) G.to(tw, { timeScale: 1, duration: M.long, ease: M.exit, overwrite: true });
+      if (!drag) run();
     };
     strip.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') slow(); });
     strip.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') go(); });
@@ -2797,7 +2880,7 @@
       if (!drag || (e && drag.id !== e.pointerId)) return;
       drag = null;
       strip.classList.remove('is-drag');
-      if (!strip.matches(':hover') || (e && e.pointerType !== 'mouse')) G.to(tw, { timeScale: 1, duration: M.long, ease: M.exit, overwrite: true });
+      if (!strip.matches(':hover') || (e && e.pointerType !== 'mouse')) run();
     };
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', endDrag);
@@ -3392,6 +3475,7 @@
   function openMenu() {
     if (menuOpen) return;
     menuOpen = true;
+    var fresh = menu.hidden;   // false: reopened while it was still closing, so it carries on from where it is
     menu.hidden = false;
     menuBtn.setAttribute('aria-expanded', 'true');
     $('#menuBtnLabel').textContent = ui().menuClose;
@@ -3403,10 +3487,15 @@
     if (lenis) lenis.stop();
     if (menuAnim) menuAnim.kill();
     if (motion) {
+      if (fresh) {
+        G.set(menu, { clipPath: 'inset(0% 0% 100% 0%)' });
+        G.set('.menu__link .menu__roll', { yPercent: 110 });
+        G.set('.menu__foot > *', { y: 12, autoAlpha: 0 });
+      }
       menuAnim = G.timeline()
-        .fromTo(menu, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: M.base, ease: M.move })
-        .from('.menu__link .menu__roll', { yPercent: 110, duration: M.long, stagger: .07, ease: M.out }, .35)
-        .from('.menu__foot > *', { y: 20, autoAlpha: 0, duration: M.base, stagger: .08, ease: M.out, clearProps: 'all' }, .55);
+        .to(menu, { clipPath: 'inset(0% 0% 0% 0%)', duration: .42, ease: 'drawer' }, 0)
+        .to('.menu__link .menu__roll', { yPercent: 0, duration: .35, stagger: .025, ease: M.ui }, .08)
+        .to('.menu__foot > *', { y: 0, autoAlpha: 1, duration: .25, stagger: .03, ease: M.ui, clearProps: 'all' }, .2);
     }
     var first = $('.menu__link');
     if (first) first.focus({ preventScroll: true });
@@ -3425,7 +3514,7 @@
       if (lenis && viewer.hidden) lenis.start();
     };
     if (menuAnim) menuAnim.kill();
-    if (motion && !instant) menuAnim = G.to(menu, { clipPath: 'inset(0% 0% 100% 0%)', duration: M.base, ease: M.move, onComplete: done });
+    if (motion && !instant) menuAnim = G.to(menu, { clipPath: 'inset(0% 0% 100% 0%)', duration: .35, ease: 'drawer', onComplete: done });
     else done();
     if (!instant) menuBtn.focus();
   }
@@ -3581,11 +3670,23 @@
     d.classList.toggle('is-on', on);
     $$('.dock__link', d).forEach(function (a) { a.tabIndex = on ? 0 : -1; });
   }
+  // Desktop: the floating bar steps away while films (Fresh, the Work showcase, the grids) or the big footer name are behind it,
+  // so it never covers a film's captions or the name. (On phones the bar is fixed by the owner's choice.)
+  function dockClear() {
+    var d = $('#dock'); if (!d) return;
+    var away = false;
+    if (dockOn && !DOCK_MQ.matches && !keyFocusIn(d)) {
+      var vh = window.innerHeight, top = vh - d.offsetHeight - 24;
+      away = $$('.fresh__track, .wcards, .grid, .foot__marquee', document).some(function (el) { var r = el.getBoundingClientRect(); return r.top < vh - 8 && r.bottom > top; });
+    }
+    d.classList.toggle('is-away', away);
+  }
   function onScroll(y) {
     setHeaderTone(y);
     if (y > lastY + 6 && y > 140) header.classList.add('is-hidden');
     else if (y < lastY - 6 || y < 140) header.classList.remove('is-hidden');
     setDock(header.classList.contains('is-hidden') && y > 260);
+    dockClear();
     lastY = y;
   }
 

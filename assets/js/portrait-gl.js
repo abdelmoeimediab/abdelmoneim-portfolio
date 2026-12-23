@@ -9,8 +9,12 @@
      and the figure thins out, so it crosses the next section's text as a trace and gathers again on arrival
    - load: the portrait appears bottom-up behind an organic edge, starting as halftone and resolving to the photo
    - depth: a slight perspective tilt that follows the pointer (a few degrees, no scaling)
-   Usage: var p = PortraitGL.create({ src, from: el, to: el });
-          p.state.progress / reveal / halftone / offsetX / offsetY / tiltX / tiltY; p.render(); p.destroy().
+   - idle: nothing is drawn unless something changed. Writing to p.state, the pointer over the portrait, scrolling and
+     resizing wake it; it sleeps again a few frames after the last change, and at once when the sections it lives in
+     (opts.watch) are off screen
+   Usage: var p = PortraitGL.create({ src, from: el, to: el, watch: [el, ...] });
+          p.onWake = start calling p.render() every frame, until it returns false;
+          p.state.progress / reveal / halftone / offsetX / offsetY / tiltX / tiltY; p.destroy().
    Returns null when WebGL is unavailable, so the caller keeps the plain <img>. */
 (function () {
   'use strict';
@@ -43,6 +47,7 @@
     'uniform vec2 uSize;',      // plane size in device px
     'uniform float uCell;',     // halftone cell in device px
     'uniform float uMist;',     // 0 at rest .. 1 mid-travel
+    'uniform float uFade;',     // where the bottom fade starts at rest (lower on the light canvas)
     'uniform vec3 uInk;',
     'uniform vec3 uTrail[12];', // pointer trail: uv.x, uv.y, strength
     'varying vec2 vUv;',
@@ -56,7 +61,7 @@
     // lower half are feathered too, because the photo itself is cropped there
     'float mist(vec2 p) {',
     '  float wob = (fbm(p * vec2(3.0, 2.0)) - 0.5) * 0.10;',
-    '  float lo = mix(0.54, 0.28, uMist), hi = mix(0.96, 0.82, uMist);',
+    '  float lo = mix(uFade, 0.28, uMist), hi = mix(0.96, 0.82, uMist);',
     '  float v = 1.0 - smoothstep(lo, hi, p.y + wob * smoothstep(0.4, 0.6, p.y) * (1.0 - smoothstep(0.85, 0.96, p.y)));',
     '  float side = smoothstep(0.0, 0.10, min(p.x, 1.0 - p.x));',
     '  return v * mix(1.0, side, smoothstep(0.55, 0.80, p.y));',
@@ -143,19 +148,41 @@
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
     var U = {};
-    ['uRect', 'uRes', 'uTilt', 'uTex', 'uTime', 'uReveal', 'uHalf', 'uAspect', 'uSize', 'uCell', 'uMist', 'uInk', 'uTrail']
+    ['uRect', 'uRes', 'uTilt', 'uTex', 'uTime', 'uReveal', 'uHalf', 'uAspect', 'uSize', 'uCell', 'uMist', 'uFade', 'uInk', 'uTrail']
       .forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     var ink = (opts.ink || [28, 35, 32]).map(function (v) { return v / 255; });
+    var fade = opts.fade || 0.54;   // same value as --fade-from in main.css
     var tex = gl.createTexture(), ready = false;
     var api = {
       canvas: canvas,
-      state: { progress: 0, reveal: 0, halftone: 1, offsetX: 0, offsetY: 0, tiltX: 0, tiltY: 0 },
+      state: {},
+      onWake: null,
       onReady: null,
       onError: null
     };
+    // awake: render() is being called every frame; seen: one of the watched sections is on screen; blank: the canvas
+    // is already clear; drawn: the values of the last frame drawn (null = draw the next one whatever they are)
+    var awake = false, seen = true, blank = true, quiet = 0, drawn = null, QUIET = 8;
+    function wake() {
+      quiet = 0;
+      if (awake || !ready || !seen) return;
+      awake = true;
+      if (api.onWake) api.onWake();
+    }
+    function redraw() { drawn = null; wake(); }
+    // every tween writes here, so a value that changes wakes the renderer by itself
+    var vals = { progress: 0, reveal: 0, halftone: 1, offsetX: 0, offsetY: 0, tiltX: 0, tiltY: 0 };
+    Object.keys(vals).forEach(function (k) {
+      Object.defineProperty(api.state, k, {
+        enumerable: true,
+        get: function () { return vals[k]; },
+        set: function (v) { if (v !== vals[k]) { vals[k] = v; wake(); } }
+      });
+    });
+
     var img = new Image();
     img.decoding = 'async';
     // a photo uploaded from the admin dashboard lives on Supabase Storage: ask for it with CORS so WebGL may use it
@@ -170,6 +197,7 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       ready = true;
       if (api.onReady) api.onReady();
+      wake();
     };
     img.onerror = function () { if (api.onError) api.onError(); };
     img.src = opts.src;
@@ -185,6 +213,7 @@
       last = [cx, cy];
       trail[head] = [u, v, 1];
       head = (head + 1) % N;
+      wake();
     }
     function onPointer(e) { feed(e.clientX, e.clientY); }
     function onTouch(e) { var t = e.touches && e.touches[0]; if (t) feed(t.clientX, t.clientY); }
@@ -198,28 +227,67 @@
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
       gl.viewport(0, 0, canvas.width, canvas.height);
+      redraw();   // a resized canvas is an empty one
     }
     resize();
     window.addEventListener('resize', resize);
+    window.addEventListener('scroll', wake, { passive: true });
+    document.addEventListener('visibilitychange', redraw);
+    var io = null, ro = null;
+    if (opts.watch && 'IntersectionObserver' in window) {
+      var inside = opts.watch.map(function () { return true; });
+      io = new IntersectionObserver(function (en) {
+        en.forEach(function (x) { inside[opts.watch.indexOf(x.target)] = x.isIntersecting; });
+        var was = seen;
+        seen = inside.some(Boolean);
+        if (seen !== was) { if (seen) redraw(); else render(); }   // leaving: clear once, then sleep
+      });
+      opts.watch.forEach(function (el) { io.observe(el); });
+    }
+    // the slots can change size without a window resize (fonts arriving, the name being fitted)
+    if ('ResizeObserver' in window) {
+      ro = new ResizeObserver(wake);
+      ro.observe(opts.from); ro.observe(opts.to);
+    }
 
     var t0 = performance.now();
     var trailData = new Float32Array(N * 3);
+    function wipe() {
+      if (blank) return;
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      blank = true;
+    }
+    // Draws a frame if anything changed since the last one. Returns false once there is nothing left to do: stop
+    // calling it until onWake.
     function render() {
-      if (!ready) return;
-      var s = api.state, W = window.innerWidth, H = window.innerHeight;
+      if (!ready) return false;
+      if (!seen) { wipe(); drawn = null; awake = false; return false; }
+      var s = vals, W = window.innerWidth, H = window.innerHeight;
       var A = opts.from.getBoundingClientRect(), B = opts.to.getBoundingClientRect();
       var pr = Math.max(0, Math.min(1, s.progress)), e = ease(pr);
       var r = { x: lerp(A.left, B.left, e) + s.offsetX, y: lerp(A.top, B.top, e) + s.offsetY, w: lerp(A.width, B.width, e), h: lerp(A.height, B.height, e) };
       lastRect = r;
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      if (r.y > H || r.y + r.h < 0 || r.w < 2) return;
-      var travel = Math.sin(Math.PI * pr);
-      var half = Math.max(s.halftone, smooth(0.08, 0.55, travel));
+      var inked = false;
       for (var i = 0; i < N; i++) {
-        trail[i][2] *= 0.965;
+        trail[i][2] = trail[i][2] > .004 ? trail[i][2] * 0.965 : 0;
+        if (trail[i][2]) inked = true;
         trailData[i * 3] = trail[i][0]; trailData[i * 3 + 1] = trail[i][1]; trailData[i * 3 + 2] = trail[i][2];
       }
+      var now = [r.x, r.y, r.w, r.h, pr, s.reveal, s.halftone, s.tiltX, s.tiltY, inked];
+      var same = !!drawn && !inked && now.every(function (v, k) { return v === drawn[k]; });
+      drawn = now;
+      if (same) {
+        if (++quiet > QUIET) awake = false;
+        return awake;
+      }
+      quiet = 0;
+      if (r.y > H || r.y + r.h < 0 || r.w < 2) { wipe(); return true; }
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      blank = false;
+      var travel = Math.sin(Math.PI * pr);
+      var half = Math.max(s.halftone, smooth(0.08, 0.55, travel));
       gl.uniform4f(U.uRect, r.x, r.y, r.w, r.h);
       gl.uniform2f(U.uRes, W, H);
       gl.uniform2f(U.uTilt, s.tiltX, s.tiltY);
@@ -227,6 +295,7 @@
       gl.uniform1f(U.uReveal, s.reveal);
       gl.uniform1f(U.uHalf, half);
       gl.uniform1f(U.uMist, smooth(0, 1, travel));
+      gl.uniform1f(U.uFade, fade);
       gl.uniform1f(U.uAspect, r.w / r.h);
       gl.uniform2f(U.uSize, r.w * dpr, r.h * dpr);
       gl.uniform1f(U.uCell, Math.max(5, r.w / 95) * dpr);
@@ -236,6 +305,7 @@
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.uniform1i(U.uTex, 0);
       gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+      return true;
     }
     api.render = render;
 
@@ -244,6 +314,11 @@
       window.removeEventListener('touchmove', onTouch);
       window.removeEventListener('touchstart', onTouch);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('scroll', wake);
+      document.removeEventListener('visibilitychange', redraw);
+      if (io) io.disconnect();
+      if (ro) ro.disconnect();
+      ready = false;
       var lose = gl.getExtension('WEBGL_lose_context');
       if (lose) lose.loseContext();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);

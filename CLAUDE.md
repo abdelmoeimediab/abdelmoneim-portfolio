@@ -76,7 +76,7 @@ Read this first, then `docs/design-brief.md` (the owner's full design brief) and
 
 ## Wide screens: 2K, ultrawide, 4K (2026-12-15, branch `fix/wide-screen-columns`; code only, no DB change)
 - Bug: above 1600px `--pad` is also what centres the 2200px column, so it grows with the screen (620px a side at 3440, 820px at 3840). `.studio` and `.experience` have their own max-width and used it as inner padding too: their content was 40px / 0px wide on ultrawide and 0px on 4K.
-- Fix: `--gutter` (3.9u) is the plain side gutter; `--pad` = max(gutter, centring). **Any page with its own `max-width` + auto margins must set `--pad: var(--gutter)`** (list next to `:root` in the 1600px block). Studio's empty state is a 960px column with 24px between the four steps.
+- Fix: `--gutter` (3.9u) is the plain side gutter; `--pad` = max(gutter, centring). **Any page with its own `max-width` + auto margins must set `--pad: var(--gutter)`** (none does since 2026-12-23). Studio's empty state is a 960px column with 24px between the four steps.
 - Also: with reduced motion the spotlight behind the Work / Studio / Experience titles sat half its width to the left (margin + translate); now centred.
 - Checked with Playwright, EN + AR, every page (Studio empty and with sample projects): 2560x1440, 3440x1440, 3840x2160, plus 360, 390, 980x1960, 1440, 1600, 1920, 2200.
 
@@ -96,6 +96,24 @@ Read this first, then `docs/design-brief.md` (the owner's full design brief) and
 - The closing word of the tagline ("impact." / «أثر.») is wrapped by `taglineHtml`; change the regex if the tagline changes.
 - The idle cursor dot is hidden (it read as a stray green square under Contact); the cursor shows only as a Play / Open / Drag label.
 - Phones and tablets (<= 991px, `DOCK_MQ`): no Menu button. The bottom bar is always visible (top, scrolling, footer), bigger, with all six pages; Contact is in the header (and in the bar above 620px). It hides only while typing, over the viewer, and the footer keeps 84px clear for it. The full-screen menu remains only at 992-1099px (EN) / 992-1199px (AR), where the top links do not fit.
+
+## Batch 1: P0 fixes, 12-column rail, editorial Work (2026-12-23, branch `feat/batch1-p0-p1-grid`)
+- Content (final, owner): name is one word, `ABDELMONEIM ASHRAF` (hero, footer, portrait alt); experience 5+; 30 brands stays; Rig stays i7-12700K / 128 GB (not this machine's parts); the CV keeps 20+ brands, address and date of birth. DB rows changed with it (production content comes from Supabase): `heroName`, `heroNameSig`, `portraitAlt`, `footName`, and the experience `info` value 4 -> 5.
+- Grid: every split starts on column 1, 5, 7 (or 8-9) of one 12-column rail (block "Batch 1" at the end of main.css, from 901px). Work, Studio and Experience headers are left-aligned; Studio and Experience no longer have their own max-width, so they use the global `--pad`.
+- Hero: `fitName` measures the name's lowest ink and sets `--fig-max`, so the portrait stands under the letters at every size. `--fade-from` (72% light, 54% dark) sets where the bottom fade starts, for the shader and the CSS mask.
+- Tabs: `bindIndustry` and `bindKit` always follow the latest click (no busy lock). Pause buttons (`pauseBtn` / `bindPause` / `motionOff`) on the clients strip, Creative Circle and the Work showcase; all stop on keyboard focus (`keyFocusIn`).
+- Work showcase: lead piece on 7 columns (16:9 lead: 8 + 4), second on columns 9-11, lower. Active marks are gold (`--gold-ink`).
+- Heading roles: Schibsted = name, page titles, labels, card titles, controls; Gloock = section headings and editorial lines. Arabic = Alexandria.
+- Vertical YouTube previews use a 16:9 player centred on the card (a tall player switches to the Shorts interface). No `loop` / `playlist`.
+- Header on Work / Studio / Experience: `.is-soft` (faded lower edge); the emerald light starts behind it.
+- Desktop floating bar: `dockClear()` hides it while films or the footer name are behind it.
+- Not done on purpose: the glasses in the portrait (the owner replaces the image).
+
+## Batch 2: motion, idle work, touch (2026-12-23, same branch; no DB change)
+- Portrait: `portrait-gl.js` draws only when something changed. Writing to `p.state`, the pointer over it, scroll and resize wake it (`onWake`); `render()` returns false when it can stop; `opts.watch` (hero + about) clears it once and stops it off screen. Anything new that moves the portrait must go through `p.state` or call for a wake, or it will not be drawn.
+- Work frames .18s out / .35s in. Toolkit Software <-> AI is a .24s crossfade (`swap` in `bindKit`); opening and closing keep the ring spin. MB panel .38s / .3s and the menu .42s / .35s use the `drawer` ease (cubic-bezier(.32, .72, 0, 1), registered in app.js). All of them turn round from where they are when clicked midway.
+- `.rig__part` hover is `translateX(8px)` (-8px in Arabic); Fresh image hover is `--dur-ui`; press feedback (.97, `--dur-press`) on Toolkit, Fresh, MB close and the Work / Fresh cards. Creative Circle portraits no longer react to the pointer (their halftone layer is gone).
+- Touch: bottom bar links, footer links and EN / AR are at least 44px wide. Removed the unused `.whero__grid`, `.whero__star`, `.work-giant` CSS.
 
 ## Infrastructure (verified 2026-11-22)
 - GitHub: `abdelmoeimediab/abdelmoneim-portfolio`, default branch `main`. Pushes to any branch get a Vercel preview; `main` is production.
