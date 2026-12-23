@@ -78,7 +78,7 @@ window.SITE = {
     "v": "years"
    },
    "type": "count",
-   "value": 4,
+   "value": 5,
    "suffix": "+"
   },
   {
@@ -508,7 +508,7 @@ window.SITE = {
    ],
    "title": "Multimedia & Visual Designer",
    "tagline": "Ideas into visuals. Visuals into impact.",
-   "heroName": "ABDEL MONEIM ASHRAF",
+   "heroName": "ABDELMONEIM ASHRAF",
    "education": [
     {
      "note": "Financial analysis and accounting principles, international trade and export/import regulations, supply chain and logistics management, business development and negotiation.",
@@ -523,8 +523,8 @@ window.SITE = {
      "school": "Helwan University, Cairo"
     }
    ],
-   "heroNameSig": "ABDEL M{O}NEIM ASHR{A}F",
-   "portraitAlt": "Portrait of Abdel Moneim Ashraf"
+   "heroNameSig": "ABDELM{O}NEIM ASHR{A}F",
+   "portraitAlt": "Portrait of Abdelmoneim Ashraf"
   }
  },
  "contact": {
@@ -8206,7 +8206,7 @@ window.SITE = {
    "viewAll": "View all",
    "decision": "Visual decision",
    "emptyCat": "Projects for this category are being prepared.",
-   "footName": "ABDEL M{O}NEIM ASHR{A}F",
+   "footName": "ABDELM{O}NEIM ASHR{A}F",
    "freshNew": "New",
    "industry": "Industry",
    "kitClose": "Close",
