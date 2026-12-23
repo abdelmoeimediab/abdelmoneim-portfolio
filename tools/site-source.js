@@ -80,6 +80,9 @@ function validate(S) {
     if (p.client && !co.has(p.client)) errs.push('project ' + p.id + ': unknown client ' + p.client);
     if (!cats.has(p.category)) errs.push('project ' + p.id + ': unknown category ' + p.category);
     if (!p.en || !p.ar) errs.push('project ' + p.id + ': en/ar missing');
+    // collections (COLLECTIONS in app.js): shown on their own under /work, never counted as client work
+    if (p.collection && !['case-studies', 'big-projects'].includes(p.collection)) errs.push('project ' + p.id + ': unknown collection ' + p.collection);
+    if (p.collection && p.client) errs.push('project ' + p.id + ': a collection piece must not belong to a client');
   });
   (S.fresh || []).forEach((f) => { if (!pid.has(f.id)) errs.push('fresh: unknown project ' + f.id); });
   (S.featured || []).forEach((id) => { if (!pid.has(id)) errs.push('featured: unknown project ' + id); });

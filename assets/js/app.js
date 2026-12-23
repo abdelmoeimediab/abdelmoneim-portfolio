@@ -16,7 +16,9 @@
   var cursor = document.getElementById('cursor');
 
   var G = window.gsap, ST = window.ScrollTrigger, Split = window.SplitText;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Owner, 2026-12-23: motion is the work here, so nothing on the site is switched off by prefers-reduced-motion. The
+  // pause buttons on the moving strips stay. Read the media query here again to bring the calmer version back.
+  var reduce = false;
   // The stacked (phone/tablet) hero: narrow screens, and any portrait-or-square screen (Android Chrome "Desktop site"
   // at ~980px wide on a tall phone, iPad portrait). Same query as the matching block at the end of main.css.
   var STACK_MQ = window.matchMedia('(max-width: 900px), (max-aspect-ratio: 1/1)');
@@ -105,6 +107,21 @@
   function posterFor(p) { if (p.poster) return p.poster; if (p.youtube) return ytThumb(p.youtube); return p.drive ? 'assets/posters/' + encodeURIComponent(p.drive) + '.jpg' : p.src; }
   function driveThumb(p) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.drive) + '&sz=w540'; }
 
+  /* ---------- collections ----------
+     Work that is not client work. A project joins one with `collection: '<key>'`; it then lives only there: never in the
+     client showcase, the browse grid, the clients strip or any client count. A collection shows on /work as soon as it
+     holds a project, so a new kind (Big Projects) needs only its projects. */
+  var COLLECTIONS = [
+    { key: 'case-studies', en: ['Case Studies', 'Brands taken apart and rebuilt, page by page. Open one and the site puts on its identity.'],
+      ar: ['دراسات حالة', 'براندات اتفكّت واتبنت من الأول، صفحة صفحة. افتح واحدة والموقع كله هيلبس هويتها.'] },
+    { key: 'big-projects', en: ['Big Projects', 'Long jobs with many parts, told from the first brief to the last file.'],
+      ar: ['مشاريع كبيرة', 'شغل طويل وفيه حاجات كتير، متحكي من أول بريف لآخر ملف.'] }
+  ];
+  function collOf(key) { return COLLECTIONS.filter(function (c) { return c.key === key; })[0] || null; }
+  function collItems(key) { return S.projects.filter(function (p) { return p.collection === key; }); }
+  function collsOn() { return COLLECTIONS.filter(function (c) { return collItems(c.key).length; }); }
+  function clientWork() { return S.projects.filter(function (p) { return !p.collection; }); }
+
   /* ---------- router ---------- */
   function parse() {
     var h = (location.hash || '').replace(/^#\/?/, '').split('/');
@@ -115,7 +132,7 @@
     if (['home', 'work', 'studio', 'experience', 'contact', 'client', 'rig', 'identity', 'cv'].indexOf(name) === -1) name = 'home';
     if (name === 'client' && !(h[1] && companyById(h[1]))) name = 'home';
     if (name === 'identity' && !(h[1] && projectById(h[1]) && projectById(h[1]).identity)) name = 'home';
-    var wtab = name === 'work' && h[1] ? (WORK_TABS.indexOf(h[1]) !== -1 ? h[1] : CAT_TO_TAB[h[1]] || null) : null;
+    var wtab = name === 'work' && h[1] ? (collOf(h[1]) && collItems(h[1]).length ? h[1] : WORK_TABS.indexOf(h[1]) !== -1 ? h[1] : CAT_TO_TAB[h[1]] || null) : null;
     var param = name === 'work' ? wtab : name === 'client' || name === 'identity' ? h[1] : name === 'experience' && h[1] === 'certs' ? 'certs' : null;
     // a company page's tab is its own step in history (#/client/<id>/<tab>), so Back / the phone's swipe returns to
     // the tab before instead of leaving the company
@@ -153,6 +170,8 @@
       }
       return;
     }
+    if (motion && current && current.name === 'rig' && rigExit && r.name !== 'rig') { rigExit = false; pendingMorph = cleanMorph(); rigMorphOut(r); return; }
+    rigExit = false;
     // leaving a company page for Home (Back link or swipe): land on the clients list, where it was opened from
     if (current && current.name === 'client' && r.name === 'home') returnTo = 'clients';
     if (!busy && current && r.name === 'work' && current.name === 'work') { current = r; updateWork(true); return; }
@@ -160,6 +179,8 @@
     if (motion && r.name === 'work' && !(current && current.name === 'work')) { pendingMorph = cleanMorph(); if (busy) stopNav(); workPreload(r); return; }
     if (!current || !motion) { pendingMorph = cleanMorph(); show(r); enter(r); return; }
     if (r.name === 'client' && pendingMorph && !busy) { morphToCompany(r); return; }
+    if (r.name === 'rig' && rigFrom && !busy && buddy) { morphToRig(r); return; }
+    rigFrom = null;
     pendingMorph = cleanMorph();
     transition(r);
   }
@@ -175,6 +196,7 @@
   function stopNav() {
     var resume = !!navTl && !navTl._morph;
     if (navTl) { if (navTl._morph) G.set([view, '#foot'], { autoAlpha: 1 }); navTl.kill(); navTl = null; }
+    if (rigFly) { rigFly.remove(); rigFly = null; rigMorphing = false; G.killTweensOf(buddy.bot); G.set(buddy.bot, { clearProps: 'all' }); buddy.quiet(false); }
     if (morphFly) { morphFly.kill(); morphFly = null; G.set([view, '#foot'], { autoAlpha: 1 }); pendingMorph = cleanMorph(); }
     busy = false;
     return resume;
@@ -185,8 +207,11 @@
     var midway = busy ? stopNav() : false;
     busy = true; navShown = false;
     curtainLabel.textContent = navLabel(r);
+    // into a brand page the curtain already wears the brand; out of it, it is the portfolio's own green again
+    var th = r.name === 'identity' ? projectById(r.param).identity.theme : null;
+    if (!midway) { curtain.style.background = th ? th.curtain || th.soft : root.classList.contains('is-brand') ? '#00AA83' : ''; curtain.style.color = th ? th.ink : root.classList.contains('is-brand') ? '#0B1311' : ''; }
     var dir = depth(r) >= depth(current) ? 1 : -1;
-    var tl = G.timeline({ onComplete: function () { busy = false; navTl = null; } });
+    var tl = G.timeline({ onComplete: function () { busy = false; navTl = null; curtain.style.background = curtain.style.color = ''; } });
     if (!midway) tl.set(curtain, { y: 0, yPercent: 100 * dir });
     // Quick curtain (about 0.7 s in all, was about 1.5 s): the owner found the slide too long (2026-12-10).
     tl.fromTo(curtainLabel, { yPercent: 40 * dir, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: .25, ease: M.out }, .08)
@@ -202,6 +227,7 @@
     runCleanups();
     current = r;
     document.documentElement.classList.toggle('route-cv', r.name === 'cv');
+    setBrand(r.name === 'identity' ? projectById(r.param) : null);
     // the CV keeps its own address (/cv); every other page lives on / with a hash
     try {
       var onCvPath = /^\/cv(\.html)?\/?$/.test(location.pathname);
@@ -231,10 +257,11 @@
         setTimeout(jump, 700);
       }
     }
-    header.classList.remove('is-hidden');
+    setBars(false);
     setNav();
     setHeaderTone(0);
     bindView();
+    placeBuddy(r);
     var t = ui();
     var page = r.name === 'cv' ? CV_NAV[lang === 'ar' ? 'ar' : 'en'].bar : r.name === 'identity' ? projectById(r.param)[lang].title : r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? '' : t.nav[r.name];
     document.title = page ? page + ' | ' + t.title : t.title;
@@ -268,7 +295,6 @@
       return '<div class="info__row" data-reveal><dt>' + esc(d.k) + '</dt><dd>' + v + '</dd></div>';
     }).join('');
     var nameWords = p.heroNameSig.split(' ').map(function (w) { return '<span class="hero__word"><span data-split>' + sig(w) + '</span></span>'; }).join(' ');
-    var socials = c.socials.slice(0, 2).map(function (s) { return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>'; }).join(lang === 'ar' ? '، ' : ', ');
     // The portrait and the About photo can be replaced from the admin dashboard (S.person.portrait / aboutImage);
     // the built-in portrait keeps its smaller phone version.
     var pic = portraitSrc(), own = aboutSrc();
@@ -284,12 +310,7 @@
             '<p class="hero__title" data-rise>' + esc(p.title) + '</p>' +
             '<div class="hero__actions" data-rise>' +
               '<a class="btn btn--ink" href="#/work" data-magnetic><span class="btn__glyph" aria-hidden="true"></span>' + esc(t.seeWork) + '</a>' +
-              '<a class="u link-quiet hero__avail" href="#/contact">' + esc(t.available) + '</a>' +
-              cvLink('u link-quiet') +
-            '</div>' +
-            '<div class="hero__meta" data-rise>' +
-              '<span class="hero__socials">' + socials + '</span>' +
-              '<span class="hero__clock"><span>' + esc(t.city) + '</span> <bdi dir="ltr" id="cairoClock">--:--:--</bdi></span>' +
+              '<div class="hero__more"><a class="u link-quiet hero__avail" href="#/contact">' + esc(t.available) + '</a>' + cvLink('u link-quiet') + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="hero__figure" id="heroSlot">' +
@@ -518,6 +539,7 @@
             '<p class="rig__tip" id="rigTip" hidden></p>' +
             '<button type="button" class="rig__whole" id="rigWhole" hidden>' + esc(t.rigWhole) + '</button>' +
           '</div>' +
+          '<div class="rig__host" id="rigHost"></div>' +
           '<ol class="rig__list" id="rigList">' + rows + '</ol>' +
         '</div>' +
         '<div class="rig__uses">' +
@@ -842,24 +864,30 @@
   }
   function idImg(src, cls, alt) { return '<img class="' + (cls || '') + '" src="' + esc(src) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async">'; }
   function identityView(p) {
-    var I = p.identity, th = I.theme, c = companyById(p.client), t = ui(), n = 0;
+    var I = p.identity, th = I.theme, t = ui(), n = 0;
+    // the brand: a client, or (a collection's project) the name written in the project itself
+    var c = companyById(p.client) || { id: '', nameEn: I.brand.en, nameAr: I.brand.ar }, home = brandHome(p);
+    var homeName = p.client ? coName(c) : collOf(p.collection)[lang][0];
     var tone = function (k) { return th[k] || k; };
     var vars = '--i-bg:' + th.bg + ';--i-ink:' + th.ink + ';--i-soft:' + th.soft + ';--i-calm:' + th.calm +
-      ';--i-head:\'' + th.head + '\', Georgia, serif;--i-text:\'' + th.text + '\', \'Schibsted Grotesk\', sans-serif;';
-    var html = '<article class="idn" style="' + vars + '" data-idn>' +
+      ';--i-head:\'' + th.head + '\', Georgia, serif;--i-text:\'' + th.text + '\', \'Schibsted Grotesk\', sans-serif;' +
+      (th.headAr ? '--i-head-ar:\'' + th.headAr + '\', \'Alexandria\', sans-serif;--i-text-ar:\'' + th.textAr + '\', \'Alexandria\', sans-serif;' : '') +
+      Object.keys(th.extra || {}).map(function (k) { return '--i-' + k + ':' + th.extra[k] + ';'; }).join('');
+    var html = '<article class="idn' + (I.cover ? ' idn--x' : '') + '" style="' + esc(vars) + '" data-idn>' + (I.cover ? IDN_X.cover(I.cover, p, I) :
       '<header class="idn-hero">' +
         '<h1 class="sr-only">' + esc(p[lang].title) + '</h1>' +
-        '<div class="idn-hero__top" data-ir><a href="#/client/' + esc(c.id) + '" data-link class="idn-back">' + (lang === 'ar' ? '→ ' : '← ') + coName(c) + '</a>' +
+        '<div class="idn-hero__top" data-ir><span>' + esc(p[lang].title) + '</span>' +
           '<span>' + esc(t.idnKind) + ' · ' + esc(I.year) + '</span></div>' +
         '<div class="idn-hero__logo" data-svg="' + esc(I.logo) + '" role="img" aria-label="' + esc(c.nameEn) + '"></div>' +
         '<div class="idn-hero__foot">' +
           '<p class="idn-hero__intro" data-ir>' + idT(I.intro) + '</p>' +
           '<ul class="idn-scope" data-ir>' + (I.scope[lang] || I.scope.en).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
         '</div>' +
-      '</header>';
+      '</header>');
     I.chapters.forEach(function (ch) {
-      if (ch.type !== 'close') n++;
-      var head = function () { return idLabel(ch, n) + (ch.title ? '<h2 class="idn-title" data-ir>' + idT(ch.title) + '</h2>' : ''); };
+      if (IDN_X[ch.type]) { html += IDN_X[ch.type](ch, p, I); return; }
+      if (ch.type !== 'close' && ch.label) n++;
+      var head = function () { return (ch.label ? idLabel(ch, n) : '') + (ch.title ? '<h2 class="idn-title" data-ir>' + idT(ch.title) + '</h2>' : ''); };
       var text = ch.text ? '<p class="idn-text" data-ir>' + idT(ch.text) + '</p>' : '';
       if (ch.type === 'story') {
         var side = ch.images
@@ -889,16 +917,16 @@
         html += '<section class="idn-sec idn-colours">' + head() + '<p class="idn-hint" data-ir>' + idT(ch.copy) + '</p>' +
           '<div class="idn-chips">' + ch.items.map(function (k) {
             var rgb = k.hex.match(/\w\w/g).map(function (h) { return parseInt(h, 16); }).join(' ');
-            var dark = parseInt(k.hex.slice(1, 3), 16) < 128;
+            var dark = k.hex.match(/\w\w/g).reduce(function (a, h, i) { return a + parseInt(h, 16) * [.299, .587, .114][i]; }, 0) < 90;
             return '<button type="button" class="idn-chip' + (dark ? ' is-dark' : '') + '" style="background:' + k.hex + ';flex-grow:' + k.share + '" data-hex="' + k.hex + '" data-chip>' +
               '<span class="idn-chip__share">' + k.share + '%</span><span class="idn-chip__name">' + esc(k.name) + '</span>' +
               '<span class="idn-chip__hex" dir="ltr" data-hexout>' + k.hex + '</span><span class="idn-chip__rgb" dir="ltr">RGB ' + rgb + '</span>' +
               '<span class="idn-chip__role">' + esc(lang === 'ar' ? k.ar : k.en) + '</span></button>';
           }).join('') + '</div>' +
-          '<p class="idn-sub" data-ir>' + idT(ch.productLabel) + '</p><div class="idn-prod">' + ch.product.map(function (k) {
+          (!ch.product ? '' : '<p class="idn-sub" data-ir>' + idT(ch.productLabel) + '</p><div class="idn-prod">' + ch.product.map(function (k) {
             return '<button type="button" class="idn-swatch" data-hex="' + k.hex + '" data-chip><i style="background:' + k.hex + '"></i><span>' + esc(k.name) +
               '<small dir="ltr" data-hexout>' + k.hex + '</small><small>' + idBrand(k.en) + '</small></span></button>';
-          }).join('') + '</div></section>';
+          }).join('') + '</div>') + '</section>';
       } else if (ch.type === 'type') {
         html += '<section class="idn-sec idn-type">' + head() + '<div class="idn-faces">' + ch.fonts.map(function (f) {
           return '<div class="idn-face" data-ir><span class="idn-face__aa idn-f-' + f.font + '" lang="en">Aa</span><b class="idn-face__name">' + esc(f.name) + '</b>' +
@@ -940,11 +968,195 @@
       } else if (ch.type === 'close') {
         html += '<footer class="idn-sec idn-close"><div class="idn-close__logo" data-svg="' + esc(I.logo) + '" data-ir></div>' +
           '<p class="idn-quote" data-ir>' + idBrand(ch.quote) + '</p><p class="idn-credit" data-ir>' + idT(ch.credit) + '</p>' +
-          '<a class="idn-back idn-back--end" href="#/client/' + esc(c.id) + '" data-link>' + (lang === 'ar' ? '→ ' : '← ') + coName(c) + '</a></footer>';
+          '<a class="idn-back idn-back--end" href="' + esc(home) + '" data-link>' + (lang === 'ar' ? '→ ' : '← ') + esc(homeName) + '</a></footer>';
       }
     });
     return html + '</article>';
   }
+
+  /* ---------- boards on phones (owner's permanent rule B, 2026-12-23) ----------
+     Up to 900px a brand guideline is not reflowed: it is laid out once at BOARD px, like a presentation, and the whole
+     thing is scaled to the screen, so every phone shows the same boards in the same proportions. Pinch-zoom is the
+     browser's own (the viewport tag never limits it). The scale is one number, --bz, used by .idn in main.css. */
+  var BOARD = 960, BOARD_MQ = window.matchMedia('(max-width: 900px)');
+  function fitBoards(art) {
+    var fit = function () {
+      if (BOARD_MQ.matches) art.style.setProperty('--bz', (document.documentElement.clientWidth / BOARD).toFixed(5)); else art.style.removeProperty('--bz');
+      if (ST) ST.refresh();
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    cleanups.push(function () { window.removeEventListener('resize', fit); });
+  }
+
+  /* ---------- more chapters for a full identity (first used by Farha) ----------
+     cover, split, voice, steps, lockup, faces, cast, wink, patterns, wide, trio, menu, posts, film, deck, thanks.
+     Same rules as the chapters above: copy comes from the project, colours from its theme (--i-*), no labels above titles. */
+  function xHead(ch) { return '<h2 class="idn-title" data-ir>' + idT(ch.title) + '</h2>' + (ch.text ? '<p class="idn-text" data-ir>' + idT(ch.text) + '</p>' : ''); }
+  function xBg(ch) { return ch.bg ? ' style="background:var(--i-' + ch.bg + ')"' : ''; }
+  var X_T = {
+    en: { replay: 'Play again', wink: 'Tap her for a wink', prev: 'Previous board', next: 'Next board', board: 'Board', zoom: 'Pinch to zoom in on any board' },
+    ar: { replay: 'شغّله تاني', wink: 'دوس عليها تغمزلك', prev: 'اللوحة اللي قبلها', next: 'اللوحة اللي بعدها', board: 'لوحة', zoom: 'قرّب بصوابعك على أي لوحة' }
+  };
+  var IDN_X = {
+    cover: function (ch, p, I) {
+      return '<header class="fx-cover"><div class="fx-cover__seven" data-svg="' + esc(ch.seven) + '" aria-hidden="true"></div>' +
+        '<div class="fx-cover__copy"><h1 class="fx-cover__t"><span class="sr-only">' + esc(p[lang].title) + '. </span>' + idT(ch.title) + '</h1>' +
+          '<p class="fx-cover__k">' + idT(ch.kind) + '</p><p class="fx-cover__s">' + idT(ch.scope) + '</p>' +
+          '<p class="fx-cover__z">' + esc(X_T[lang].zoom) + '</p></div>' +
+        '<div class="fx-cover__logo" data-svg="' + esc(I.logo) + '" data-lockup role="img" aria-label="' + esc(I.brand[lang]) + '"></div>' +
+        '<div class="fx-wave" aria-hidden="true"><i style="background-image:url(' + esc(ch.wave) + ')"></i></div></header>';
+    },
+    split: function (ch) {
+      return '<section class="idn-sec fx-split"><div class="fx-split__copy">' + xHead(ch) + (ch.big ? '<p class="fx-big" lang="ar" dir="rtl" data-ir>' + esc(ch.big) + '</p>' : '') +
+        (ch.more ? '<p class="idn-text" data-ir>' + idT(ch.more) + '</p>' : '') + '</div><div class="fx-split__pic"' + xBg(ch) + ' data-iclip>' + idImg(ch.image, '', '') + '</div></section>';
+    },
+    voice: function (ch) {
+      return '<section class="fx-voice">' + ch.items.map(function (v) {
+        return '<div class="fx-voice__c" style="background:var(--i-' + v.bg + ')"><h2 data-ir>' + idT(v.name) + '</h2><p data-ir>' + idT(v.text) + '</p><p class="fx-voice__say" lang="ar" dir="rtl" data-ir>' + esc(v.say) + '</p></div>';
+      }).join('') + '</section>';
+    },
+    steps: function (ch, p, I) {
+      return '<section class="idn-sec fx-steps">' + xHead(ch) + '<ol class="fx-steps__row">' + ch.items.map(function (s, i) {
+        return '<li data-ir><div class="fx-steps__pic' + (s.logo ? ' is-logo' : '') + '">' + (s.logo ? '<div data-svg="' + esc(I.logo) + '"></div>' : idImg(s.image, '', '')) + '</div><b>' + idT(s.name) + '</b><span>' + idT(s.text) + '</span></li>';
+      }).join('') + '</ol></section>';
+    },
+    lockup: function (ch, p, I) {
+      return '<section class="idn-sec fx-lock" data-lock data-on="' + esc(ch.grounds[0].key) + '"><div class="fx-lock__copy">' + xHead(ch) +
+          '<ul class="fx-lock__facts">' + ch.facts.map(function (f) { return '<li data-ir><b dir="ltr">' + esc(f[0]) + '</b><span>' + idT(f[1]) + '</span></li>'; }).join('') + '</ul></div>' +
+        '<div class="fx-lock__stage"><div class="fx-lock__logo" data-svg="' + esc(I.logo) + '"></div><svg class="fx-lock__lines" viewBox="1000 364 1251 1333" aria-hidden="true">' +
+          '<circle cx="1634.8" cy="1017.2" r="493.8"/><circle cx="1634.8" cy="1017.2" r="544.8" stroke-dasharray="14 12"/><path d="M1634.8 364V1697M1000 1017.2H2251" stroke-dasharray="14 12"/><path d="M1130 1360V1598M1112 1360H1148M1112 1598H1148"/><text x="1090" y="1500" text-anchor="end">X</text></svg></div>' +
+        '<div class="fx-lock__bar" role="group" aria-label="' + esc(idT(ch.pick)) + '">' + ch.grounds.map(function (g, i) {
+          return '<button type="button" data-ground="' + esc(g.key) + '" aria-pressed="' + (i === 0) + '"><i style="background:var(--i-' + g.key + ')"></i>' + idT(g.name) + '</button>';
+        }).join('') + '<button type="button" data-lines aria-pressed="false">' + idT(ch.lines) + '</button></div></section>';
+    },
+    faces: function (ch) {
+      return '<section class="fx-faces">' + ch.items.map(function (f) {
+        var ar = f.lang === 'ar';
+        return '<div class="fx-face" style="background:var(--i-' + f.bg + ')" lang="' + f.lang + '" dir="' + (ar ? 'rtl' : 'ltr') + '"><h2 style="font-family:\'' + esc(f.font) + '\'" data-ir>' + esc(f.name) + '</h2>' +
+          '<p class="fx-face__role" lang="' + lang + '" dir="' + (lang === 'ar' ? 'rtl' : 'ltr') + '" data-ir>' + idT(f.role) + '</p>' +
+          '<p class="fx-face__abc" style="font-family:\'' + esc(f.font) + '\'" data-ir>' + esc(f.abc) + '</p>' +
+          '<p class="fx-face__try" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="' + esc(f.name) + '" style="font-family:\'' + esc(f.font) + '\'">' + esc(f.sample) + '</p></div>';
+      }).join('') + '</section>';
+    },
+    cast: function (ch) {
+      return '<section class="idn-sec fx-cast"' + xBg(ch) + '><div>' + xHead(ch) + '</div><ul>' + ch.items.map(function (c) {
+        return '<li data-ir>' + idImg(c.image, '', '') + '<b>' + idT(c.name) + '</b></li>';
+      }).join('') + '</ul></section>';
+    },
+    wink: function (ch) {
+      return '<section class="idn-sec fx-wink"' + xBg(ch) + '><div>' + xHead(ch) + '</div><button type="button" class="fx-wink__b" data-wink aria-label="' + esc(X_T[lang].wink) + '">' +
+        ch.frames.map(function (f, i) { return '<img src="' + esc(f) + '" alt="" decoding="async"' + (i ? '' : ' class="is-on"') + '>'; }).join('') + '<span>' + esc(X_T[lang].wink) + '</span></button></section>';
+    },
+    patterns: function (ch) {
+      var row = function (i) { return ch.icons.map(function (u, k) { return '<i data-svg="' + esc(u) + '" style="--k:' + ((k + i) % 4) + '"></i>'; }).join(''); };
+      return '<section class="idn-sec fx-pat"><div class="fx-pat__copy">' + xHead(ch) + '</div><div class="fx-pat__tiles">' + ['paper', 'teal', 'yellow'].map(function (k) {
+        return '<div class="fx-pat__t fx-pat__t--' + k + '" aria-hidden="true" data-iclip><div>' + [0, 1, 2, 3, 4].map(function (i) { return '<span>' + row(i) + row(i) + '</span>'; }).join('') + '</div></div>';
+      }).join('') + '</div></section>';
+    },
+    wide: function (ch) {
+      return '<section class="fx-wide"><figure data-iclip>' + idImg(ch.image, '', lang === 'ar' ? ch.alt.ar : ch.alt.en) + '</figure>' + (ch.title ? '<div class="fx-wide__c">' + xHead(ch) + '</div>' : '') + '</section>';
+    },
+    trio: function (ch) {
+      return '<section class="idn-sec fx-trio">' + xHead(ch) + '<div>' + ch.images.map(function (m) { return '<figure class="idn-fig" data-iclip>' + idImg(m[0], '', m[lang === 'ar' ? 2 : 1]) + '</figure>'; }).join('') + '</div></section>';
+    },
+    menu: function (ch) {
+      return '<section class="idn-sec fx-menu"' + xBg(ch) + '><div>' + xHead(ch) + '</div><div class="fx-menu__p" dir="ltr" data-menu>' + ch.panels.map(function (m, i) {
+        return '<figure style="--i:' + i + '">' + idImg(m, '', '') + '</figure>'; }).join('') + '</div></section>';
+    },
+    posts: function (ch) {
+      return '<section class="idn-sec fx-posts">' + xHead(ch) + '<div>' + ch.images.map(function (m) { return '<figure class="idn-fig" data-iclip>' + idImg(m, '', '') + '</figure>'; }).join('') + '</div></section>';
+    },
+    film: function (ch) {
+      var v = function (f, cls) { return '<figure class="fx-film ' + cls + '"><video muted playsinline preload="none" poster="' + esc(f.poster) + '" data-film="' + esc(f.src) + '" aria-label="' + esc(lang === 'ar' ? f.ar : f.en) + '"></video>' +
+        '<button type="button" class="fx-film__b" data-replay aria-label="' + esc(X_T[lang].replay) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></figure>'; };
+      return '<section class="idn-sec fx-films"' + xBg(ch) + '>' + xHead(ch) + '<div class="fx-films__g">' + ch.films.map(function (f) { return v(f, 'fx-film--' + f.shape); }).join('') + '</div></section>';
+    },
+    deck: function (ch) {
+      var first = ch.boards[0], n = ch.boards.length;
+      return '<section class="idn-sec fx-deck" data-deck tabindex="0" role="group" aria-label="' + esc(idT(ch.title)) + '"' + xBg(ch) + '>' + xHead(ch) +
+        '<div class="fx-deck__stage"><img src="' + esc(ch.dir + first[0] + '.webp') + '" alt="' + esc(first[1]) + '" loading="lazy" decoding="async"></div>' +
+        '<div class="fx-deck__bar"><button type="button" data-step="-1" aria-label="' + esc(X_T[lang].prev) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>' +
+          '<p aria-live="polite"><b dir="ltr"><span data-n>1</span> / ' + n + '</b> <span data-name lang="en" dir="ltr">' + esc(first[1]) + '</span></p>' +
+          '<button type="button" data-step="1" aria-label="' + esc(X_T[lang].next) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>' +
+        '<div class="fx-deck__strip" data-lenis-prevent-touch>' + ch.boards.map(function (b, i) { return '<button type="button" data-board="' + i + '" aria-label="' + esc(X_T[lang].board + ' ' + (i + 1) + ': ' + b[1]) + '" aria-pressed="' + (i === 0) + '"><img src="' + esc(ch.dir + b[0] + '-s.webp') + '" alt="" loading="lazy" decoding="async"></button>'; }).join('') + '</div></section>';
+    },
+    thanks: function (ch, p, I) {
+      return '<footer class="fx-thanks"><div class="fx-thanks__a"><h2 data-ir>' + idT(ch.title) + '</h2><dl>' + I.credits.map(function (c) { return '<div data-ir><dt>' + idT(c.role) + '</dt><dd>' + idT(c.name) + '</dd></div>'; }).join('') + '</dl>' +
+          '<a class="fx-btn" href="' + esc(brandHome(p)) + '">' + esc(BRAND_T[lang]) + '</a></div>' +
+        '<div class="fx-thanks__b"><div data-svg="' + esc(I.logo) + '" class="fx-thanks__logo"></div><p data-ir>' + idT(ch.text) + '</p></div></footer>';
+    }
+  };
+  // the lockup puts itself together: disc, chef, letters one by one, then the ring of words
+  function lockupIn(el) {
+    if (!motion) return;
+    var letters = $$('.fw-l', el), tl = G.timeline({ delay: .25 });
+    tl.from($('.fw-disc', el), { scale: .72, autoAlpha: 0, transformOrigin: '50% 50%', duration: .7, ease: 'back.out(1.5)' }, 0)
+      .from($('.fw-chef', el), { yPercent: 9, autoAlpha: 0, duration: .7, ease: 'power3.out' }, .22)
+      .from(letters, { y: -190, rotation: function (i) { return [-14, 10, -18, 12, 9][i] || 0; }, autoAlpha: 0, transformOrigin: '50% 100%', duration: .62, ease: 'back.out(1.7)', stagger: .06 }, .5)
+      .from($$('.fw-arc', el), { scale: .6, autoAlpha: 0, transformOrigin: '50% 50%', duration: .4, ease: 'power3.out', stagger: .025 }, .95);
+    cleanups.push(function () { tl.kill(); });
+  }
+  function bindIdnX(art) {
+    var lock = $('[data-lock]', art);
+    if (lock) {
+      $$('[data-ground]', lock).forEach(function (b) { b.addEventListener('click', function () {
+        lock.setAttribute('data-on', b.getAttribute('data-ground'));
+        $$('[data-ground]', lock).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      }); });
+      $('[data-lines]', lock).addEventListener('click', function () { this.setAttribute('aria-pressed', String(lock.classList.toggle('is-lined'))); });
+    }
+    // the wink plays once per tap (the guideline's own rule: never in a loop beside text), and once when she comes on screen
+    var wk = $('[data-wink]', art);
+    if (wk) {
+      var fr = $$('img', wk), run = 0, seq = [[1, 120], [2, 90], [3, 260], [4, 260], [0, 0]];
+      var show = function (i) { fr.forEach(function (m, k) { m.classList.toggle('is-on', k === i); }); };
+      var wink = function () { var id = ++run, k = 0; (function next() { if (id !== run) return; var s = seq[k++]; show(s[0]); if (k < seq.length) setTimeout(next, s[1]); })(); };
+      wk.addEventListener('click', wink);
+      wk.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') wink(); });
+      var wio = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { wio.disconnect(); setTimeout(wink, 700); } }, { threshold: .6 });
+      wio.observe(wk);
+      cleanups.push(function () { run++; wio.disconnect(); });
+    }
+    var mn = $('[data-menu]', art);
+    if (mn) {
+      var mio = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { mio.disconnect(); mn.classList.add('is-open'); } }, { threshold: .35 });
+      mio.observe(mn); cleanups.push(function () { mio.disconnect(); });
+    }
+    var dk = $('[data-deck]', art);
+    if (dk) {
+      var ch = projectById(current.param).identity.chapters.filter(function (c) { return c.type === 'deck'; })[0];
+      var at = 0, st = $('.fx-deck__stage', dk), strip = $('.fx-deck__strip', dk), thumbs = $$('[data-board]', dk);
+      var go = function (i, d) {
+        i = (i + ch.boards.length) % ch.boards.length; if (i === at) return;
+        d = d || (i > at ? 1 : -1); at = i;
+        var b = ch.boards[i], old = $$('img', st), im = new Image();
+        im.alt = b[1]; im.src = ch.dir + b[0] + '.webp';
+        $('[data-n]', dk).textContent = i + 1; $('[data-name]', dk).textContent = b[1];
+        thumbs.forEach(function (t, k) { t.setAttribute('aria-pressed', String(k === i)); });
+        var t = thumbs[i]; strip.scrollTo({ left: t.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' });
+        var put = function () {
+          if (at !== i) return;
+          st.appendChild(im);
+          if (lang === 'ar') d = -d;
+          if (motion) G.fromTo(im, { xPercent: 6 * d, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: .32, ease: 'power3.out', onComplete: function () { old.forEach(function (o) { o.remove(); }); } });
+          else old.forEach(function (o) { o.remove(); });
+        };
+        if (im.decode) im.decode().then(put, put); else im.onload = put;
+        [1, -1].forEach(function (k) { new Image().src = ch.dir + ch.boards[(i + k + ch.boards.length) % ch.boards.length][0] + '.webp'; });
+      };
+      $$('[data-step]', dk).forEach(function (b) { b.addEventListener('click', function () { var d = +b.getAttribute('data-step'); go(at + d, d); }); });
+      thumbs.forEach(function (t, i) { t.addEventListener('click', function () { go(i); }); });
+      dk.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); if (lang === 'ar') d = -d; go(at + d, d); } });
+      var sx = null;
+      st.addEventListener('touchstart', function (e) { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+      st.addEventListener('touchend', function (e) {
+        if (sx === null || (window.visualViewport && window.visualViewport.scale > 1.05)) return;   // zoomed in: a finger pans the board
+        var d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) { d = d < 0 ? 1 : -1; if (lang === 'ar') d = -d; go(at + d, d); }
+      }, { passive: true });
+    }
+  }
+
 
   var idnSvgCache = {};
   function idnSvg(url) {
@@ -994,11 +1206,15 @@
     var art = $('[data-idn]', view); if (!art) return;
     var p = projectById(current.param), th = p.identity.theme;
     idnFonts(th);
+    fitBoards(art);
+    bindFilms(art);
+    bindIdnX(art);
     $$('[data-svg]', art).forEach(function (el) {
       idnSvg(el.getAttribute('data-svg')).then(function (svg) {
         if (!document.contains(el)) return;
         el.innerHTML = svg;
         if (el.hasAttribute('data-build')) idnBuild(el);
+        if (el.hasAttribute('data-lockup')) lockupIn(el);
         if (motion && el.hasAttribute('data-mark')) G.from(el, { xPercent: lang === 'ar' ? 40 : -40, autoAlpha: 0, duration: M.slow, ease: M.out, scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
         if (motion && el.classList.contains('idn-hero__logo')) G.from($$('path', el), { yPercent: 30, autoAlpha: 0, duration: M.slow, ease: M.out, stagger: .004, delay: .15 });
       });
@@ -1029,7 +1245,7 @@
       ST.create({ trigger: s, start: 'top 85%', once: true, onEnter: function () { s.classList.add('is-struck'); } });
     });
     // the hero logo drifts up a little as the page scrolls
-    G.to('.idn-hero__logo', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.idn-hero', start: 'top top', end: 'bottom top', scrub: true } });
+    if ($('.idn-hero', art)) G.to('.idn-hero__logo', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.idn-hero', start: 'top top', end: 'bottom top', scrub: true } });
   }
 
   function companyView(c) {
@@ -1277,7 +1493,7 @@
   // a company chip filters by the company, or by every company of its group (the MB companies are one chip)
   function workCompanies() {
     var used = {};
-    S.projects.forEach(function (p) { if (p.client) used[p.client] = true; });
+    clientWork().forEach(function (p) { if (p.client) used[p.client] = true; });
     var seen = {}, out = [];
     (S.companies || []).forEach(function (c) {
       var g = groupOf(c.id), id = g ? g.id : c.id;
@@ -1292,7 +1508,7 @@
   function workCoById(id) { var l = workCompanies(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
   function workItems(tab, coId) {
     var co = coId ? workCoById(coId) : null;
-    return S.projects.filter(function (p) { return tabOf(p) === tab && (!co || co.members.indexOf(p.client) !== -1); });
+    return clientWork().filter(function (p) { return tabOf(p) === tab && (!co || co.members.indexOf(p.client) !== -1); });
   }
   function workTabs(coId) { return WORK_TABS.filter(function (k) { return workItems(k, null).length; }); }
 
@@ -1337,12 +1553,12 @@
         var x = workCompanies().filter(function (w) { return w.members.indexOf(p.client) !== -1; })[0];
         if (!x || seen[x.id]) return null;
         seen[x.id] = true;
-        var items = S.projects.filter(function (q) { return x.members.indexOf(q.client) !== -1; });
+        var items = clientWork().filter(function (q) { return x.members.indexOf(q.client) !== -1; });
         return { x: x, items: items, lead: leadOf(items, p) };
       });
     } else {
       out = workCompanies().filter(function (x) { return IND_OF[x.co.id] === key; }).map(function (x) {
-        var items = S.projects.filter(function (p) { return x.members.indexOf(p.client) !== -1; });
+        var items = clientWork().filter(function (p) { return x.members.indexOf(p.client) !== -1; });
         return { x: x, items: items, lead: leadOf(items, null) };
       });
     }
@@ -1360,23 +1576,44 @@
     return (t && t[lang] && String(t[lang]).trim()) || it().names[k];
   }
   function indKeys() { return indTabs().filter(function (t) { return t.show !== false && indClients(t.key).length; }).map(function (t) { return t.key; }); }
+  /* The reel (owner, 2026-12-23): every self-playing film of the industry's clients, not one per client. Each client's
+     lead piece first, then the clients take turns, so neighbours are different brands. */
+  var REEL_MAX = 16;
+  function indReel(key) {
+    var queues = indClients(key).map(function (c) {
+      var rest = c.items.filter(function (p) { return autoPlays(p) && p !== c.lead; });
+      return [c.lead].concat(rest).map(function (p) { return { co: c.x.co, p: p }; });
+    }), out = [], i = 0;
+    while (out.length < REEL_MAX && queues.some(function (q) { return i < q.length; })) {
+      queues.forEach(function (q) { if (i < q.length && out.length < REEL_MAX) out.push(q[i]); });
+      i++;
+    }
+    return out;
+  }
   function indCardsHtml(key) {
     var w = it();
-    return indClients(key).map(function (c, i) {
-      var co = c.x.co, p = c.lead, isVideo = p.type === 'video' || p.type === 'carousel';
+    return indReel(key).map(function (c, i) {
+      var co = c.co, p = c.p;
       var ar = p.ratio === '9:16' ? '0.5625' : p.ratio === '4:5' ? '0.8' : p.ratio === '1:1' ? '1' : '1.7778';
       return '<article class="wcard' + (p.ratio === '16:9' ? ' wcard--wide' : '') + '" style="--i:' + i + ';--ar:' + ar + '">' +
-          '<button type="button" class="wcard__media ' + rc(p.ratio) + '" data-project="' + esc(p.id) + '" aria-label="' + esc((isVideo ? w.play : '') + ' ' + p[lang].title) + '">' +
-            '<img src="' + esc(posterFor(p)) + '" alt="" loading="lazy" decoding="async">' +
-            (isVideo ? '<span class="wcard__play" aria-hidden="true"><i></i><b>' + esc(w.play) + '</b></span>' : '') +
+          '<button type="button" class="wcard__media ' + rc(p.ratio) + '" data-project="' + esc(p.id) + '" aria-label="' + esc(w.play + ' ' + p[lang].title) + '">' +
+            '<img src="' + esc(posterFor(p)) + '" alt="" loading="' + (i < 5 ? 'eager' : 'lazy') + '" decoding="async" draggable="false">' +
+            '<span class="wcard__play" aria-hidden="true"><i></i></span>' +
           '</button>' +
           '<div class="wcard__body">' +
-            '<p class="wcard__client">' + clientName(co) + '</p>' +
             '<h2 class="wcard__title">' + esc(p[lang].title) + '</h2>' +
-            '<a class="wcard__link" href="#/client/' + esc(co.id) + '">' + esc(w.view) + ' <span class="wcard__arrow" aria-hidden="true">' + (lang === 'ar' ? '&larr;' : '&rarr;') + '</span></a>' +
+            '<a class="wcard__link" href="#/client/' + esc(co.id) + '" draggable="false"><span>' + clientName(co) + '</span> <span class="wcard__arrow" aria-hidden="true">' + (lang === 'ar' ? '&larr;' : '&rarr;') + '</span></a>' +
           '</div>' +
         '</article>';
     }).join('');
+  }
+  // Client work and each collection side by side: two words under the headline, the open one in full ink
+  var WMODE = { en: 'Client Work', ar: 'شغل العملاء' };
+  function workSwitch() {
+    var on = collsOn(); if (!on.length) return '';
+    var link = function (href, label, n, key) { return '<a class="wmode" href="' + href + '" data-mode="' + key + '">' + esc(label) + (n ? '<sup>' + n + '</sup>' : '') + '</a>'; };
+    return '<nav class="wmodes" aria-label="' + esc(it().hero) + '" data-ww="parent">' + link('#/work', WMODE[lang], 0, '') +
+      on.map(function (c) { return link('#/work/' + c.key, c[lang][0], collItems(c.key).length, c.key); }).join('') + '</nav>';
   }
   function indHeroHtml() {
     var w = it(), keys = indKeys();
@@ -1389,35 +1626,72 @@
         '<h1 class="whero__title" data-ww="label">' + esc(w.hero) + '</h1>' +
         '<p class="whero__line" data-ww="headline" aria-label="' + esc(w.heroBig) + '">' + esc(w.heroBig) + '</p>' +
         '<p class="whero__sub" data-ww="copy">' + esc(w.heroLine) + ' ' + esc(w.heroLine2) + '</p>' +
-        '<div class="wbar"><div class="wpills" role="group" aria-label="' + esc(w.hero) + '" data-ww="parent">' + pills + '</div>' + pauseBtn('work') + '</div>' +
+        workSwitch() +
       '</header>' +
-      '<div class="wcards" id="wcards" data-ww="media">' + indCardsHtml(indPick) + '</div>';
+      '<div data-wmode="client">' +
+        '<div class="wbar"><div class="wpills" role="group" aria-label="' + esc(w.hero) + '" data-ww="parent">' + pills + '</div>' + pauseBtn('work') + '</div>' +
+        '<div class="wreel" id="wreel" role="region" aria-label="' + esc(w.hero) + '" data-ww="media"><div class="wcards" id="wcards">' + indCardsHtml(indPick) + '</div></div>' +
+      '</div>';
   }
-  // wolfwhale filter change: cards fade out in .25s, then back in one after another (.5s, 50ms apart)
-  /* The showcase runs itself (owner, 2026-12-12): the current industry's pieces play, then after CYCLE ms on
-     screen it swipes to the next industry, round and round. It waits while the pointer is on the frames, while
-     the section is off screen or the tab hidden, and for a while after the visitor picks a tab. No cycling with
-     reduced motion. */
-  var CYCLE = 9000, CYCLE_AFTER_PICK = 15000;
+  // a collection's page: its line, then one wide frame per project. The frame plays the brand's own film
+  var CASE_T = { en: { open: 'Open the case study', by: 'By' }, ar: { open: 'افتح دراسة الحالة', by: 'شغل' } };
+  function collHtml(key) {
+    var c = collOf(key); if (!c) return '';
+    return '<p class="cases__line">' + esc(c[lang][1]) + '</p><div class="cases">' + collItems(key).map(function (p) {
+      var I = p.identity || {}, k = I.card || {};
+      return '<article class="case"><a class="case__link" href="#/identity/' + esc(p.id) + '" style="--c-bg:' + esc(k.bg || (I.theme || {}).bg || '') + '">' +
+          '<span class="case__media">' + (k.video ? '<video muted playsinline preload="none" poster="' + esc(k.poster) + '" data-film="' + esc(k.video) + '" tabindex="-1" aria-hidden="true"></video>' : '<img src="' + esc(k.poster || p.poster) + '" alt="" decoding="async">') + '</span>' +
+          '<span class="case__body"><span class="case__title">' + esc(p[lang].title) + '</span><span class="case__sum">' + (p[lang].summary ? idT({ ar: p[lang].summary, en: p[lang].summary }) : '') + '</span>' +
+          '<span class="case__credits">' + (I.credits || []).map(function (x) { return '<span><b>' + idT(x.role) + '</b> ' + idT(x.name) + '</span>'; }).join('') + '</span>' +
+          '<span class="case__open">' + esc(CASE_T[lang].open) + ' <span aria-hidden="true">' + (lang === 'ar' ? '&larr;' : '&rarr;') + '</span></span></span></a></article>';
+    }).join('') + '</div>';
+  }
+  // a muted film plays once each time it comes on screen and holds its last frame; .is-loop ones repeat after a rest
+  function bindFilms(ctx) {
+    var list = $$('video[data-film]', ctx); if (!list.length) return;
+    var play = function (v) { if (!v.src) { v.src = v.getAttribute('data-film'); } v.currentTime = 0; var q = v.play(); if (q && q.catch) q.catch(function () {}); };
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { var v = e.target; if (e.isIntersecting) { if (!v._on) { v._on = true; play(v); } } else { v._on = false; clearTimeout(v._again); v.pause(); } });
+    }, { threshold: .45 });
+    list.forEach(function (v) {
+      io.observe(v);
+      v.addEventListener('ended', function () { if (v._on && v.hasAttribute('data-again')) v._again = setTimeout(function () { if (v._on) play(v); }, 2600); });
+      var b = v.parentNode.querySelector('[data-replay]');
+      if (b) b.addEventListener('click', function () { clearTimeout(v._again); play(v); });
+    });
+    cleanups.push(function () { io.disconnect(); list.forEach(function (v) { clearTimeout(v._again); v.pause(); v.removeAttribute('src'); v.load(); }); });
+  }
+  /* The reel moves by itself, slowly, and hands over to the next industry when it reaches its end. The wheel runs through
+     it sideways with inertia, and the page takes the wheel back at both ends; a wheel that was already scrolling the page
+     when it reached the reel keeps scrolling the page. Drag it with the mouse, swipe it with a finger, or use the
+     arrows. It waits under the pointer, with keyboard focus inside, off screen and in a hidden tab. */
+  var GLIDE = 38, END_REST = 1600, AFTER_USE = 3200;
   function bindIndustry() {
-    var box = $('#wcards'); if (!box) return;
+    var box = $('#wcards'), reel = $('#wreel'); if (!box || !reel) return;
+    var rtl = root.dir === 'rtl', sg = rtl ? -1 : 1, dragged = false;
     var bindCards = function () {
       $$('.wcard__media[data-project]', box).forEach(function (b) {
-        b.addEventListener('click', function () { openViewer(b.getAttribute('data-project'), b); });
+        b.addEventListener('click', function () { if (!dragged) openViewer(b.getAttribute('data-project'), b); });
       });
       if (!motionOff.work) bindPreviews(box);
     };
     bindCards();
+    var x = 0, tx = 0, set = 0, hold = Date.now() + 2600, endAt = 0, inView = false, hover = false, drag = null;
+    var max = function () { return Math.max(0, reel.scrollWidth - reel.clientWidth); };
+    var clamp = function (v) { return Math.max(0, Math.min(max(), v)); };
+    var used = function (ms) { hold = Date.now() + (ms || AFTER_USE); endAt = 0; };
+
     // The last tab asked for always wins: a click while the frames are leaving changes what comes in, and a click while
     // they are arriving sends them off again from where they are. No click is dropped.
-    var tw = null, phase = 'idle', dir = 1, rtl = root.dir === 'rtl';
+    var tw = null, phase = 'idle', dir = 1;
     var arrive = function () {
       releasePreviews(box);
       box.innerHTML = indCardsHtml(indPick);
+      x = tx = set = 0; reel.scrollLeft = 0; endAt = 0;
       bindCards();
       if (motion) {
         phase = 'in';
-        tw = G.fromTo($$('.wcard', box), { x: 60 * dir, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: .35, ease: 'power3.out', stagger: .04, clearProps: 'transform', onComplete: function () { phase = 'idle'; tw = null; } });
+        tw = G.fromTo($$('.wcard', box), { x: 60 * dir, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: .35, ease: 'power3.out', stagger: .035, clearProps: 'transform', onComplete: function () { phase = 'idle'; tw = null; } });
       }
       if (ST) ST.refresh();
     };
@@ -1428,43 +1702,90 @@
       if (rtl) dir = -dir;
       indPick = k;
       box.setAttribute('aria-live', auto ? 'off' : 'polite');   // a screen reader hears a picked tab, not the timed ones
-      $$('.wpill', view).forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-ind') === k)); });
+      $$('.wpill', view).forEach(function (q) { q.setAttribute('aria-pressed', String(q.getAttribute('data-ind') === k)); });
       if (!motion) { arrive(); return; }
       if (phase === 'out') return;   // already leaving: arrive() reads the new pick
       if (tw) tw.kill();
       phase = 'out';
       tw = G.to($$('.wcard', box), { x: -60 * dir, autoAlpha: 0, duration: .18, ease: 'power2.out', onComplete: arrive });
     };
-    // the pause button stops the timed change and the playing previews together
+    // the pause button stops the glide and the playing previews together
     bindPause('work', function (off) {
-      elapsed = 0;
       if (off) { releasePreviews(box); $$('[data-yt]', box).forEach(function (m) { m.removeAttribute('data-yt'); }); }
       else { hold = 0; bindPreviews(box); }
     });
-    var hold = 0, inView = false, hover = false, elapsed = 0, last = Date.now();
     $$('.wpill', view).forEach(function (b) {
-      b.addEventListener('click', function () { hold = Date.now() + CYCLE_AFTER_PICK; elapsed = 0; select(b.getAttribute('data-ind'), false); });
+      b.addEventListener('click', function () { used(1800); select(b.getAttribute('data-ind'), false); });
     });
-    if (!motion) return;
-    box.addEventListener('pointerenter', function () { hover = true; });
-    box.addEventListener('pointerleave', function () { hover = false; });
-    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }, { threshold: .35 }) : null;
-    if (io) io.observe(box); else inView = true;
-    var iv = setInterval(function () {
-      var now = Date.now(), dt = now - last; last = now;
-      var keys = indKeys();
-      if (keys.length < 2 || motionOff.work || !inView || hover || document.hidden || phase !== 'idle' || now < hold || !viewer.hidden || keyFocusIn(box) || keyFocusIn($('.wbar', view))) return;
-      elapsed += dt;
-      if (elapsed < CYCLE) return;
-      elapsed = 0;
-      select(keys[(keys.indexOf(indPick) + 1) % keys.length], true);
-    }, 250);
-    cleanups.push(function () { clearInterval(iv); if (io) io.disconnect(); if (tw) tw.kill(); });
+
+    var passing = 0;   // when the wheel last scrolled the page
+    var pageWheel = function (e) { if (!reel.contains(e.target)) passing = performance.now(); };
+    window.addEventListener('wheel', pageWheel, { passive: true, capture: true });
+    reel.addEventListener('wheel', function (e) {
+      if (e.ctrlKey) return;
+      var side = Math.abs(e.deltaX) > Math.abs(e.deltaY), d = side ? e.deltaX * sg : e.deltaY, now = performance.now();
+      if (e.deltaMode === 1) d *= 32; else if (e.deltaMode === 2) d *= reel.clientWidth;
+      if (!side && now - passing < 160) { passing = now; return; }        // the page was already moving: let it pass
+      if ((d > 0 && tx >= max() - 1) || (d < 0 && tx <= 1)) { if (!side) passing = now; return; }   // an end: the page goes on
+      e.preventDefault(); e.stopPropagation();
+      tx = clamp(tx + d * 1.25);
+      used();
+    }, { passive: false });
+    reel.addEventListener('scroll', function () {   // a finger, the keyboard or a focused card moved it natively
+      var real = reel.scrollLeft * sg;
+      if (Math.abs(real - set) > 2) { x = tx = set = real; used(); }
+    }, { passive: true });
+    reel.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button) return;
+      drag = { x: e.clientX, from: tx, last: e.clientX, t: performance.now(), v: 0 }; dragged = false;
+    });
+    var move = function (e) {
+      if (!drag) return;
+      var d = e.clientX - drag.x, now = performance.now();
+      if (!dragged && Math.abs(d) < 6) return;
+      dragged = true; reel.classList.add('is-drag');
+      drag.v = drag.v * .6 + (e.clientX - drag.last) / Math.max(1, now - drag.t) * .4; drag.last = e.clientX; drag.t = now;
+      tx = clamp(drag.from - d * sg); used();
+    };
+    var up = function () {
+      if (!drag) return;
+      if (dragged) { tx = clamp(tx - drag.v * 320 * sg); setTimeout(function () { dragged = false; }, 0); }
+      drag = null; reel.classList.remove('is-drag');
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    reel.addEventListener('pointerenter', function (e) { hover = e.pointerType === 'mouse'; });
+    reel.addEventListener('pointerleave', function () { hover = false; });
+    var io = new IntersectionObserver(function (en) { inView = en[0].isIntersecting; }, { threshold: .35 });
+    io.observe(reel);
+    var last = performance.now();
+    var tick = function () {
+      var now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now;
+      var idle = !preOn && !motionOff.work && inView && !hover && !drag && !document.hidden && phase === 'idle' && Date.now() > hold && viewer.hidden && !keyFocusIn(reel) && !keyFocusIn($('.wbar', view));
+      if (idle) {
+        if (tx < max() - .5) { tx = Math.min(max(), tx + GLIDE * dt); endAt = 0; }
+        else {
+          var keys = indKeys();
+          if (!endAt) endAt = Date.now() + (max() < 2 ? 9000 : END_REST);
+          else if (Date.now() > endAt && keys.length > 1) { endAt = 0; select(keys[(keys.indexOf(indPick) + 1) % keys.length], true); }
+        }
+      }
+      if (Math.abs(tx - x) < .05) { if (x === tx) return; x = tx; } else x += (tx - x) * (1 - Math.exp(-dt * (drag ? 28 : 8.5)));
+      set = x;
+      reel.scrollLeft = x * sg;
+      set = reel.scrollLeft * sg;   // the browser may round it
+    };
+    if (G) G.ticker.add(tick);
+    cleanups.push(function () {
+      if (G) G.ticker.remove(tick);
+      io.disconnect(); if (tw) tw.kill();
+      window.removeEventListener('wheel', pageWheel, { capture: true });
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+    });
   }
   // the wolfwhale entrance, value for value (their page timeline, defaults power3.out)
   function wwEnter(tl) {
     var h = $('[data-ww="headline"]', view), copy = $('[data-ww="copy"]', view),
-      pills = $('[data-ww="parent"]', view), media = $('[data-ww="media"]', view), label = $('[data-ww="label"]', view);
+      pills = $$('[data-ww="parent"]', view).reduce(function (a, el) { return a.concat($$(':scope > *', el)); }, []), media = $('[data-ww="media"]', view), label = $('[data-ww="label"]', view);
     if (label) {
       G.set(label, { autoAlpha: 0, y: '0.4em', filter: 'blur(0.18em)' });
       tl.to(label, { autoAlpha: 1, y: '0em', filter: 'blur(0em)', duration: 1.35, ease: 'power3.out', clearProps: 'filter' }, 0.16);
@@ -1484,9 +1805,9 @@
       G.set(words, { autoAlpha: 0, y: '0.7em', filter: 'blur(0.2em)' });
       tl.to(words, { autoAlpha: 1, y: '0em', filter: 'blur(0em)', duration: 1.45, stagger: 0.028, ease: 'power3.out', clearProps: 'filter' }, 0.58);
     }
-    if (pills && pills.children.length) {
-      G.set(pills.children, { autoAlpha: 0, y: '0.75em', filter: 'blur(0.2em)' });
-      tl.to(pills.children, { autoAlpha: 1, y: '0em', filter: 'blur(0em)', duration: 1.45, stagger: 0.11, ease: 'power3.out', clearProps: 'transform,filter' }, 0.32);
+    if (pills.length) {
+      G.set(pills, { autoAlpha: 0, y: '0.75em', filter: 'blur(0.2em)' });
+      tl.to(pills, { autoAlpha: 1, y: '0em', filter: 'blur(0em)', duration: 1.45, stagger: 0.07, ease: 'power3.out', clearProps: 'transform,filter' }, 0.32);
     }
     if (media) {
       G.set(media, { autoAlpha: 0, y: '1.05em', scale: 0.985, transformOrigin: '50% 50%' });
@@ -1507,7 +1828,8 @@
     return '' +
       '<section class="work">' +
         indHeroHtml() +
-      '<div class="page work-body">' +
+      '<div class="page wcoll" data-wmode="coll" hidden></div>' +
+      '<div class="page work-body" data-wmode="client">' +
         '<div class="browse">' +
           '<h2 class="browse__title" data-rise>' + esc(w.allTitle) + '</h2>' +
           '<p class="browse__line" data-rise>' + esc(w.allLine) + '</p>' +
@@ -2130,9 +2452,25 @@
     return { tab: tab, co: co };
   }
   function workHash(tab, co) { return '#/work/' + tab + (co ? '/' + co : ''); }
+  // client work or one collection: the address says which, the two never show together
+  function setWorkMode(animate) {
+    var key = collOf(current.param) ? current.param : '', coll = $('[data-wmode="coll"]', view), was = coll.getAttribute('data-key') || '';
+    $$('.wmode', view).forEach(function (a) { if (a.getAttribute('data-mode') === key) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (was === key && coll.hasAttribute('data-key')) return key;
+    coll.setAttribute('data-key', key);
+    $$('[data-wmode]', view).forEach(function (el) { el.hidden = (el === coll) !== !!key; });
+    coll.innerHTML = key ? collHtml(key) : '';
+    if (key) bindFilms(coll);
+    if (animate && motion) G.fromTo($$('[data-wmode]:not([hidden])', view), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .32, ease: 'power3.out', clearProps: 'all' });
+    if (ST) ST.refresh();
+    return key;
+  }
   function updateWork(animate) {
     var box = $('#workSections');
     if (!box) return;
+    var had = !!($('[data-wmode="coll"]', view).getAttribute('data-key'));
+    if (setWorkMode(animate)) return;
+    if (had && animate) animate = false;   // coming back from a collection: the whole block already fades in
     var st = workState();
     var paint = function () {
       workTriggers.splice(0).forEach(function (s) { s.kill(); }); // only the grid's own triggers (keep the orbit's)
@@ -2498,7 +2836,7 @@
     var targets = [];
     $$('[data-split]', ctx).forEach(function (el) {
       if (lang === 'en' && Split) {
-        var s = new Split(el, { type: 'chars' });
+        var s = new Split(el, { type: 'words, chars' });   // words too: letters alone could wrap in the middle of a word
         cleanups.push(function () { s.revert(); });
         targets.push(s.chars);
       } else {
@@ -2516,6 +2854,7 @@
     // Home is the first thing people see: its name arrives quicker than other pages' headings.
     lines.forEach(function (chars, i) { wwIn(chars, 'headline', .24 + i * .12, tl); });
     var rise = $$('[data-rise]', view);
+    if (rigMorphing) rise = rise.filter(function (el) { return el.id !== 'rigView'; });   // the robot is landing on it: it stays put
     if (rise.length) wwIn(rise, 'parent', .32, tl);
 
     if (r.name === 'work' || r.name === 'contact' || r.name === 'experience' || r.name === 'studio') wwEnter(tl);
@@ -2528,7 +2867,7 @@
 
   /* ---------- home: clock, name fit ---------- */
   function bindHome() {
-    var clocks = $$('#cairoClock, .js-clock', view);
+    var clocks = $$('.js-clock', view);
     var tick = function () {
       var now = '';
       try { now = new Date().toLocaleTimeString('en-GB', { timeZone: 'Africa/Cairo', hour12: false }); } catch (e) {}
@@ -2543,12 +2882,22 @@
     if (document.fonts) document.fonts.ready.then(fitName);
   }
 
+  var glNow = null, heroTop = null, heroFade = [.54, .96];   // the hologram on screen, and where its bottom fade runs in the hero
   // Desktop: the giant name is sized to fill the hero width on one line.
   function fitName() {
     var el = $('#heroName');
     if (!el) return;
     if (STACK_MQ.matches) {
       el.style.removeProperty('--name-size');
+      // the longest word fills the line at most: it is never cut, whatever the phone's width
+      el.style.fontSize = '';
+      var widest = Math.max.apply(null, $$('.hero__word', el).map(function (w) { return w.getBoundingClientRect().width; })), line = el.clientWidth;
+      if (widest > line) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * line / widest * .985).toFixed(2) + 'px';
+      heroFade = [.6, .96];
+      heroTop = null;
+      if (glNow) { glNow.fadeHero = heroFade; glNow.topHero = null; }
+      $('#hero').style.removeProperty('--fig-top'); $('#hero').style.removeProperty('--fig-h');
+      $('#hero').style.removeProperty('--fade-a'); $('#hero').style.removeProperty('--fade-b');
       // phones: the portrait starts below the buttons, never under them (owner, 2026-12-12)
       var hero = $('#hero'), copy = $('.hero__copy', hero);
       if (hero && copy) {
@@ -2560,23 +2909,34 @@
       }
       return;
     }
+    el.style.fontSize = '';
     el.style.setProperty('--name-size', '100px');
     var avail = el.clientWidth;
     el.style.insetInlineEnd = 'auto';            // shrink to the text to measure it
     var natural = el.offsetWidth;
     el.style.insetInlineEnd = '';
     var size = 100 * avail / natural * .995;
-    el.style.setProperty('--name-size', Math.min(size, window.innerHeight * .3) + 'px');
-    // The portrait stands under the name and never covers a letter (owner, 2026-12-23): its height is what is left
-    // below the lowest ink of the name, less a small gap (the hair starts at the very top of the cut-out).
-    var h = $('#hero'), word = $('.hero__word', el);
-    if (!h || !word) return;
+    el.style.setProperty('--name-size', Math.min(size, window.innerHeight * (lang === 'ar' ? .165 : .3)) + 'px');
+    // One centred axis (owner, 2026-12-23): name, portrait, copy. The portrait hangs from the lowest ink of the name, so
+    // it never covers a letter, and it is as tall as it takes for its middle to meet the copy: it has faded out by then,
+    // so the words under it stand on clear canvas.
+    var h = $('#hero'), word = $('.hero__word', el), copy = $('.hero__copy', h);
+    if (!h || !word || !copy) return;
     var cs = getComputedStyle(el), ctx = document.createElement('canvas').getContext('2d');
     ctx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
     var m = ctx.measureText(el.textContent), lh = parseFloat(cs.lineHeight), pt = parseFloat(getComputedStyle(word).paddingTop) || 0;
     var base = el.offsetTop + pt + (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
-    var ink = base + Math.max(0, m.actualBoundingBoxDescent) + Math.max(10, window.innerHeight * .014);
-    h.style.setProperty('--fig-max', Math.floor(h.offsetHeight - ink) + 'px');
+    var ink = base + Math.max(0, m.actualBoundingBoxDescent) + Math.max(8, window.innerHeight * .008);
+    // it reaches up behind the name (owner, 2026-12-23): the letters stay in front and the figure is quieter behind them
+    var cap = base - m.actualBoundingBoxAscent, top = ink - (ink - cap) * .62, H = Math.min((copy.offsetTop - top) / .585, h.clientWidth * .82);
+    heroFade = [(copy.offsetTop - top) / H - .14, (copy.offsetTop - top) / H + .045];
+    heroTop = [(ink - top) / H - .035, (ink - top) / H + .03];
+    if (glNow) glNow.topHero = heroTop;
+    if (glNow) glNow.fadeHero = heroFade;
+    h.style.setProperty('--fig-top', Math.round(top) + 'px');
+    h.style.setProperty('--fig-h', Math.round(H) + 'px');
+    h.style.setProperty('--fade-a', (heroFade[0] * 100).toFixed(1) + '%');
+    h.style.setProperty('--fade-b', (heroFade[1] * 100).toFixed(1) + '%');
   }
 
   function setHeaderTone(y) {
@@ -2593,13 +2953,8 @@
     var glp = setupGL();
     var hero = $('#hero');
 
-    // Entrance: the portrait appears bottom-up as halftone dots, then resolves into the photo (WebGL);
-    // the fallback simply rises in.
-    if (glp) {
-      // quick entrance (about 1.3 s, was about 2.6 s)
-      tl.to(glp.state, { reveal: 1, duration: .8, ease: M.ui }, 0);
-      tl.to(glp.state, { halftone: 0, duration: .7, ease: M.move }, .55);
-    }
+    // Entrance: the hologram is scanned in from the bottom up (WebGL); the fallback simply rises in.
+    if (glp) tl.to(glp.state, { reveal: 1, duration: 1.3, ease: 'power2.out' }, 0);
     else tl.from('#heroImg', { yPercent: 8, autoAlpha: 0, duration: .8, ease: M.out }, 0);
 
     // Leaving the hero: the name drifts up, the copy lifts away.
@@ -2661,27 +3016,29 @@
     }
   }
 
-  /* The portrait is drawn by PortraitGL on a fixed canvas without ever being warped: the pointer or a finger
-     turns what it passes into print halftone, and on scroll it glides into the About frame, going halftone on
-     the way and resolving back to the photo on arrival. */
+  /* The portrait is drawn by PortraitGL on a fixed canvas without ever being warped: a living hologram in the hero, the
+     real photo wherever the pointer or a finger passes, and on scroll it glides into the About frame and gathers into
+     the photo on arrival. */
   function setupGL() {
     if (!window.PortraitGL) return null;
     var heroImg = $('#heroImg'), slot = $('#aboutSlot'), plate = $('#aboutPlate');
     if (!heroImg || !slot || !plate) return null;
-    // Halftone ink follows the theme (dark dots on the light theme, teal dots on the dark one).
-    var hex = getComputedStyle(root).getPropertyValue('--halftone').trim().replace('#', '');
-    var ink = hex.length === 6 ? [0, 2, 4].map(function (i) { return parseInt(hex.substr(i, 2), 16); }) : null;
+    // bright emerald outline on the dark canvas, deep emerald on the light one; gold only as an accent
+    var dark = root.getAttribute('data-theme') === 'dark';
     // With its own About photo, the portrait stays in the hero instead of gliding into the About frame.
-    var p = window.PortraitGL.create({ src: portraitSrc(), from: heroImg, to: aboutSrc() ? heroImg : slot, ink: ink,
+    var p = window.PortraitGL.create({ src: portraitSrc(), from: heroImg, to: aboutSrc() ? heroImg : slot,
+      dark: dark, colorA: dark ? '#00AA83' : '#0E5A44', colorB: '#FCD26C', colorC: dark ? '#0E5A44' : '#00AA83',
       watch: [$('#hero'), $('#about')],
       fade: parseFloat(getComputedStyle(root).getPropertyValue('--fade-from')) / 100 || .54 });
     if (!p) return null;
+    glNow = p; p.fadeHero = heroFade; p.topHero = heroTop;
     document.body.appendChild(p.canvas);
     // It is drawn only while something changes: the renderer asks for frames (onWake) and says when to stop.
     var tick = function () { if (!p.render()) G.ticker.remove(tick); };
     var failed = false;
     p.onWake = function () { if (!failed) G.ticker.add(tick); };
-    p.onReady = function () { if (!failed) root.classList.add('is-gl'); };
+    // the plain photo is hidden from the start, not once the canvas is ready: his face must never show at rest
+    root.classList.add('is-gl');
     p.onError = function () { failed = true; root.classList.remove('is-gl'); };
     var st = ST.create({
       trigger: '#hero', start: 'top top', endTrigger: plate, end: 'center 58%',
@@ -2694,7 +3051,7 @@
       scrollTrigger: { trigger: plate, start: 'top 88%', end: 'center 60%', scrub: .6 } });
     // Safety net: never leave the portrait half revealed.
     var safe = setTimeout(function () {
-      if (p.state.reveal < 1 || p.state.halftone > 0) G.to(p.state, { reveal: 1, halftone: 0, duration: M.base });
+      if (p.state.reveal < 1) G.to(p.state, { reveal: 1, duration: M.base });
     }, 4500);
     cleanups.push(function () {
       clearTimeout(safe);
@@ -2702,6 +3059,7 @@
       st.kill();
       plateTween.kill();
       p.destroy();
+      if (glNow === p) glNow = null;
       root.classList.remove('is-gl');
       G.set(plate, { clearProps: 'clipPath' });
     });
@@ -3417,12 +3775,13 @@
   }
 
   /* ---------- header, language ---------- */
-  // desktop top bar (owner, 2026-12-14): Home · Work · Studio · Experience · Rig · CV in the middle, the Contact ↗ CTA on the right
+  // desktop top bar: Home · Work · Studio · Experience · CV in the middle, the Contact ↗ CTA on the right. The rig is not a
+  // link here: its robot opens it (owner, 2026-12-23)
   function renderTopNav() {
     var t = ui(), cvn = CV_NAV[lang === 'ar' ? 'ar' : 'en'], nav = $('#topnav'), ct = $('#topContact');
     if (!nav) return;
     nav.setAttribute('aria-label', lang === 'ar' ? 'التنقّل' : 'Primary');
-    nav.innerHTML = ['home', 'work', 'studio', 'experience', 'rig', 'cv'].map(function (r) {
+    nav.innerHTML = ['home', 'work', 'studio', 'experience', 'cv'].map(function (r) {
       return '<a class="topnav__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '">' + esc(r === 'cv' ? cvn.bar : t.nav[r]) + '</a>';
     }).join('');
     // the site's one primary action: always visible, next to Menu on phones (owner, 2026-12-14)
@@ -3430,20 +3789,21 @@
     var dock = $('#dock');
     if (dock) {
       dock.setAttribute('aria-label', lang === 'ar' ? 'تنقّل سريع' : 'Quick');
-      dock.innerHTML = ['home', 'work', 'studio', 'experience', 'rig', 'cv', 'contact'].map(function (r) {
+      dock.innerHTML = '<span class="dock__pill" aria-hidden="true"></span>' + ['home', 'work', 'studio', 'experience', 'cv', 'contact'].map(function (r) {
         return '<a class="dock__link" href="' + (r === 'cv' ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" tabindex="' + (dockOn ? 0 : -1) + '">' + esc(r === 'cv' ? (lang === 'ar' ? 'السيرة' : 'CV') : t.nav[r]) + '</a>';
       }).join('');
     }
   }
   function setNav() {
     $$('.topnav__link, .topnav__contact, .dock__link').forEach(function (a) {
-      var r = a.getAttribute('data-route'), on = current && (current.name === r || (r === 'work' && current.name === 'client'));
+      var r = a.getAttribute('data-route'), on = current && (current.name === r || (r === 'work' && (current.name === 'client' || current.name === 'identity')));
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     $$('.menu__link').forEach(function (a) {
       var r = a.getAttribute('data-route');
       if (current && current.name === r) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    placeDockPill();
   }
 
   /* ---------- full-screen menu ---------- */
@@ -3454,7 +3814,7 @@
   function renderMenu() {
     var t = ui(), c = S.contact;
     var cvn = CV_NAV[lang === 'ar' ? 'ar' : 'en'];
-    $('#menuNav').innerHTML = ['home', 'work', 'studio', 'experience', 'rig', 'contact', 'cv'].map(function (r) {
+    $('#menuNav').innerHTML = ['home', 'work', 'studio', 'experience', 'contact', 'cv'].map(function (r) {
       var cv = r === 'cv', label = sig(cv ? cvn.menu : t.navSig[r]);
       return '<a class="menu__link" href="' + (cv ? '#/cv' : '#/' + (r === 'home' ? '' : r)) + '" data-route="' + r + '" aria-label="' + esc(cv ? cvn.bar : t.nav[r]) + '">' +
         '<span class="menu__roll"><span class="menu__word">' + label + '</span><span class="menu__word" aria-hidden="true">' + label + '</span></span></a>';
@@ -3480,10 +3840,9 @@
     menuBtn.setAttribute('aria-expanded', 'true');
     $('#menuBtnLabel').textContent = ui().menuClose;
     root.classList.add('menu-open');
-    setDock(false);
     // the page behind the menu leaves the tab order and the screen reader while it is open
     view.inert = true; document.getElementById('foot').inert = true;
-    header.classList.remove('is-hidden');
+    setBars(false);
     if (lenis) lenis.stop();
     if (menuAnim) menuAnim.kill();
     if (motion) {
@@ -3555,6 +3914,7 @@
   function applyChrome() {
     var t = ui(), p = S.person[lang];
     root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    if (brandNow) { var bp = brandNow; brandNow = null; setBrand(bp); }   // the brand's other-script typefaces
     document.title = t.title;
     renderMenu();
     renderFooter();
@@ -3587,13 +3947,58 @@
   function theme() { return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function themeChrome() {
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme() === 'dark' ? '#0C1210' : '#F4F3EF');
+    if (meta) meta.setAttribute('content', brandNow ? brandNow.identity.theme.bg : theme() === 'dark' ? '#0C1210' : '#F4F3EF');
   }
+
+  /* ---------- brand takeover (owner's permanent rule A, 2026-12-23) ----------
+     An open brand guideline page wears that brand, not the portfolio: its palette and typefaces replace the site's own
+     tokens on <html>, so everything that reads a token follows (canvas, text, buttons, focus, selection, scrollbar,
+     browser bar). The header keeps only the way back and the language; the footer, the bottom bar, the robot and the
+     snow step out. Leaving the page puts the portfolio back. Every value comes from p.identity.theme. */
+  var brandNow = null, BRAND_VARS = [];
+  function setBrand(p) {
+    if (brandNow === p) return;
+    BRAND_VARS.splice(0).forEach(function (k) { root.style.removeProperty(k); });
+    brandNow = p;
+    root.classList.toggle('is-brand', !!p);
+    if (!p) { root.removeAttribute('data-brand'); root.setAttribute('data-theme', mqDark.matches ? 'dark' : 'light'); themeChrome(); renderBrandBar(); if (snow) { snow.theme(theme() === 'dark'); snow.show(true); } return; }
+    var th = p.identity.theme, mix = function (k) { return 'color-mix(in srgb, ' + th.ink + ' ' + k + '%, ' + th.bg + ')'; };
+    var fam = function (n, rest) { return n ? "'" + n + "', " + rest : rest; };
+    var head = lang === 'ar' ? fam(th.headAr, "'Alexandria', sans-serif") : fam(th.head, 'Georgia, serif');
+    var text = lang === 'ar' ? fam(th.textAr, "'Alexandria', sans-serif") : fam(th.text, "'Schibsted Grotesk', sans-serif");
+    var v = {
+      '--stone': th.bg, '--stone-2': mix(8), '--stone-3': mix(18), '--stone-dock': th.bg, '--ink': th.ink, '--ink-2': mix(72), '--line': mix(22),
+      '--teal': th.accent || th.soft, '--teal-ink': th.ink, '--gold': th.accent || th.soft, '--on-gold': th.ink, '--gold-ink': th.ink, '--gold-ink-lg': th.ink,
+      '--gold-pill': th.soft, '--gold-pill-ink': th.ink, '--f-display': head, '--f-sans': text
+    };
+    Object.keys(v).forEach(function (k) { root.style.setProperty(k, v[k]); BRAND_VARS.push(k); });
+    root.setAttribute('data-brand', p.id);
+    if (snow) snow.show(false);
+    root.setAttribute('data-theme', 'light');   // the brand's own ground, whatever the device setting is
+    idnFonts(th);
+    themeChrome();
+    renderBrandBar();
+  }
+  var BRAND_T = { en: 'Back to the portfolio', ar: 'ارجع للبورتفوليو' };
+  function brandHome(p) { return p.collection ? '#/work/' + p.collection : '#/client/' + p.client; }
+  function renderBrandBar() {
+    var b = $('#brandBack');
+    b.hidden = !brandNow;
+    if (!brandNow) return;
+    b.href = brandHome(brandNow);
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(BRAND_T[lang]) + '</span>';
+  }
+  $('#brandBack').addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    goBack(this.getAttribute('href'));
+  });
   // Rebuild the view so canvas-drawn pieces (portrait halftone, colour fill) pick up the new colours.
   function setTheme(t) {
-    if (t === theme()) return;
+    if (brandNow || t === theme()) return;
     var swap = function () {
       root.setAttribute('data-theme', t);
+      if (snow) snow.theme(t === 'dark');
       themeChrome();
       if (current) { var r = current; current = null; show(r); enter(r); }
     };
@@ -3660,34 +4065,247 @@
     }
   })();
 
-  // Phones and tablets (owner, 2026-12-20): no Menu button; the bottom bar is the navigation and never leaves.
-  // Desktop: it shows only while the top bar is tucked away. Never over the menu or the viewer.
-  function setDock(on) {
-    var d = $('#dock'); if (!d) return;
-    on = (on || DOCK_MQ.matches) && !menuOpen && viewer.hidden;
-    if (on === dockOn) return;
-    dockOn = on;
-    d.classList.toggle('is-on', on);
-    $$('.dock__link', d).forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+  /* ---------- the two bars (owner, 2026-12-23) ----------
+     Desktop: one of them at a time. The bottom bar leaves in the same frame the top bar starts to come back, and the
+     other way round, because both are drawn from one number: 0 = top bar, 1 = bottom bar. The number is a critically
+     damped spring (response .4 s, no bounce), so a change of direction half way turns both round from where they are,
+     with the speed they had. Phones and tablets (owner, 2026-12-20): the bottom bar is the only navigation there, so it
+     never leaves; only the top bar moves. */
+  var barAt = 0, barV = 0, barTo = 0, barRun = false, turnY = 0, turnDir = 0;
+  function drawBars() {
+    header.style.setProperty('--bar', barAt.toFixed(4));
+    $('#dock').style.setProperty('--bar', barAt.toFixed(4));
   }
-  // Desktop: the floating bar steps away while films (Fresh, the Work showcase, the grids) or the big footer name are behind it,
-  // so it never covers a film's captions or the name. (On phones the bar is fixed by the owner's choice.)
-  function dockClear() {
-    var d = $('#dock'); if (!d) return;
-    var away = false;
-    if (dockOn && !DOCK_MQ.matches && !keyFocusIn(d)) {
-      var vh = window.innerHeight, top = vh - d.offsetHeight - 24;
-      away = $$('.fresh__track, .wcards, .grid, .foot__marquee', document).some(function (el) { var r = el.getBoundingClientRect(); return r.top < vh - 8 && r.bottom > top; });
+  function stepBars(time, ms) {
+    var dt = Math.min(.05, ms / 1000), w = 2 * Math.PI / .4, d = barAt - barTo, n = barV + w * d, e = Math.exp(-w * dt);
+    barAt = barTo + (d + n * dt) * e;
+    barV = (barV - w * n * dt) * e;
+    if (Math.abs(barAt - barTo) < .0008 && Math.abs(barV) < .01) {
+      barAt = barTo; barV = 0; barRun = false;
+      G.ticker.remove(stepBars);
+      $('#dock').classList.remove('is-moving');
     }
-    d.classList.toggle('is-away', away);
+    drawBars();
   }
+  function setBars(down) {
+    down = !!down && !menuOpen && !brandNow;
+    var d = $('#dock'), on = (down || DOCK_MQ.matches) && !menuOpen && !brandNow;
+    header.classList.toggle('is-hidden', down);
+    d.classList.toggle('is-on', on);
+    if (on !== dockOn) { dockOn = on; $$('.dock__link', d).forEach(function (a) { a.tabIndex = on ? 0 : -1; }); }
+    if (barTo === (down ? 1 : 0)) return;
+    barTo = down ? 1 : 0;
+    if (!G) { barAt = barTo; drawBars(); return; }
+    d.classList.add('is-moving');
+    if (!barRun) { barRun = true; G.ticker.add(stepBars); }
+  }
+  // the gold mark of the open page is one piece that glides from link to link
+  function placeDockPill() {
+    var d = $('#dock'), pill = $('.dock__pill', d), a = $('.dock__link[aria-current="page"]', d);
+    if (!pill) return;
+    pill.style.opacity = a && a.offsetWidth ? 1 : 0;
+    if (!a || !a.offsetWidth) return;
+    var first = !pill.style.clipPath;
+    if (first) pill.style.transition = 'none';
+    pill.style.clipPath = 'inset(' + a.offsetTop + 'px ' + (d.clientWidth - a.offsetLeft - a.offsetWidth) + 'px ' + (d.clientHeight - a.offsetTop - a.offsetHeight) + 'px ' + a.offsetLeft + 'px round 999px)';
+    if (first) { void pill.offsetWidth; pill.style.transition = ''; }
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(placeDockPill).observe($('#dock'));
+  // the keyboard reached a link of the tucked-away top bar: bring it back
+  header.addEventListener('focusin', function (e) { if (barTo && e.target.matches(':focus-visible')) setBars(false); });
   function onScroll(y) {
     setHeaderTone(y);
-    if (y > lastY + 6 && y > 140) header.classList.add('is-hidden');
-    else if (y < lastY - 6 || y < 140) header.classList.remove('is-hidden');
-    setDock(header.classList.contains('is-hidden') && y > 260);
-    dockClear();
+    // 16px in one direction decides, however slowly it is scrolled
+    var dir = y > lastY ? 1 : y < lastY ? -1 : turnDir;
+    if (dir !== turnDir) { turnDir = dir; turnY = lastY; }
+    if (y < 140) setBars(false);
+    else if (Math.abs(y - turnY) > 16) setBars(dir > 0);
     lastY = y;
+  }
+
+  /* ---------- the rig's robot, and the page change it makes ----------
+     The robot stands in the corner of every page and opens /rig by turning into the workstation: it jumps to the middle
+     while a dark stage opens from under its feet, its parts slide into a PC tower, and the tower lands where the 3D rig
+     stands. On the rig page it is the host, perched on the stage; pressing it there plays the same thing backwards. */
+  var BUDDY_T = {
+    en: { say: 'See my rig', label: 'See my rig: the workstation behind the work', host: 'Fold it back', hostLabel: 'Close the rig and go back' },
+    ar: { say: 'شوف جهازي', label: 'شوف جهازي: الجهاز اللي بيطلع عليه الشغل', host: 'اقفل ونرجع', hostLabel: 'اقفل صفحة الجهاز وارجع' }
+  };
+  var buddy = null, rigFrom = null, rigExit = false, rigFly = null, rigMorphing = false;
+  if (window.Buddy) buddy = window.Buddy.mount({ onClick: function (el) {
+    if (busy) return;
+    if (current.name === 'rig') { rigExit = true; goBack('#/'); return; }
+    rigFrom = el.querySelector('.bot').getBoundingClientRect();
+    location.hash = '#/rig';
+  } });
+  // the 3D scene's files start loading when the visitor reaches for the robot, so the real case is there when it lands
+  if (buddy) ['pointerenter', 'focus', 'touchstart'].forEach(function (ev) {
+    buddy.el.addEventListener(ev, function () {
+      if (document.getElementById('threePre')) return;
+      var l = document.createElement('link'); l.id = 'threePre'; l.rel = 'modulepreload'; l.href = 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+      document.head.appendChild(l); loadRig().catch(function () {});
+    }, { passive: true });
+  });
+  function placeBuddy(r) {
+    if (!buddy) return;
+    var T = BUDDY_T[lang], host = r.name === 'rig' ? $('#rigHost', view) : null;
+    buddy.place(host);
+    if (host) cleanups.push(function () { buddy.place(null); });   // before the page's markup is replaced
+    buddy.show(r.name !== 'identity');
+    if (r.name === 'identity') return;
+    buddy.say(host ? T.host : T.say, host ? T.hostLabel : T.label, host ? 9000 : 6500);
+    // phones: outside Home and the rig the bubble keeps folded, so it never sits on a page's text
+    if (DOCK_MQ.matches && !host && r.name !== 'home') buddy.hush();
+  }
+  // where the 3D case stands inside its view when the page opens (measured from rig-3d.js's opening camera), as the box
+  // the robot's drawing uses: the drawn workstation and the real one cover each other
+  function rigCaseRect() {
+    var v = $('#rigView', view).getBoundingClientRect(), k = v.height * (v.width / v.height < .9 ? .736 : 1), u = .913 * k / 120;
+    return { left: v.left + v.width / 2 - .09 * k - 60 * u, top: v.top + v.height / 2 + .027 * k - 69.85 * u, width: 120 * u, height: 140 * u };
+  }
+  function rigReadyThen(fn) {   // the 3D case is drawn (or cannot be): at most 1.8 s
+    var t0 = performance.now(), iv = setInterval(function () {
+      var v = $('#rigView', view);
+      if (v && !v.classList.contains('is-ready') && !v.classList.contains('is-flat') && performance.now() - t0 < 1800) return;
+      clearInterval(iv); fn();
+    }, 30);
+    return function () { clearInterval(iv); };
+  }
+  // the overlay: a dark stage that opens as a circle, and one robot moved with transforms only
+  function rigOverlay(t) {
+    var o = document.createElement('div');
+    o.className = 'rigm'; o.setAttribute('aria-hidden', 'true');
+    o.innerHTML = '<div class="rigm__bg"></div><div class="rigm__bot"><div class="rigm__in">' + window.Buddy.svg() + '</div></div>';
+    document.body.appendChild(o);
+    var bot = $('.rigm__bot', o), inner = $('.rigm__in', o), svg = $('svg', o), bg = $('.rigm__bg', o), light = theme() !== 'dark';
+    $('[data-g="extra"]', svg).innerHTML = $('[data-g="extra"]', buddy.bot).innerHTML;   // it leaves with its cap on
+    var W = window.innerWidth, H = window.innerHeight, big = Math.min(H * .46, W * .72, 420), bw = big * 120 / 140;
+    bot.style.width = bw + 'px'; bot.style.height = big + 'px';
+    var st = { t: t, r: 0 };
+    var me = { el: o, bot: bot, inner: inner, bg: bg, st: st,
+      at: function (r) { return { x: r.left, y: r.top, scale: r.width / bw }; },
+      draw: function () { window.Buddy.pose(svg, st.t, light); },
+      clip: function (r) { var cx = r.left + r.width / 2, cy = r.top + r.height * .8; return function () { bg.style.clipPath = 'circle(' + Math.max(0, st.r).toFixed(1) + 'px at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px)'; }; },
+      centre: { left: (W - bw) / 2, top: (H - big) / 2, width: bw, height: big }, full: Math.hypot(W, H) + 60 };
+    me.draw();
+    rigFly = o;
+    return me;
+  }
+  // a hop between two places: across at an even pace, up and over, then a soft landing on its feet
+  function rigHop(from, to, out) {
+    var b = buddy.bot, home = b.getBoundingClientRect(), d = function (r) { return { x: r.left + r.width / 2 - home.left - home.width / 2, y: r.top + r.height - home.top - home.height }; };
+    var a = d(from), z = d(to), peak = Math.min(a.y, z.y) - 62, tl = G.timeline();
+    G.set(b, { x: a.x, y: a.y, scale: out ? 1 : .55, autoAlpha: out ? 1 : 0, transformOrigin: '50% 100%' });
+    tl.to(b, { autoAlpha: out ? 1 : 1, duration: .08 }, 0)
+      .to(b, { x: z.x, duration: .5, ease: 'none' }, 0)
+      .to(b, { y: peak, duration: .24, ease: 'power2.out' }, 0)
+      .to(b, { y: z.y, duration: .26, ease: 'power2.in' }, .24)
+      .to(b, { scale: out ? .55 : 1, duration: .42, ease: 'power2.out' }, .04);
+    if (out) tl.to(b, { autoAlpha: 0, duration: .1 }, .42);
+    else tl.to(b, { scaleY: .84, scaleX: 1.1, duration: .07, ease: 'power2.out' }, .5).to(b, { scaleY: 1, scaleX: 1, duration: .34, ease: 'back.out(3)' }, .57);
+    return tl;
+  }
+  function caseTop(r) { var w = buddy.bot.getBoundingClientRect(); return { left: r.left + r.width * .62 - w.width / 2, top: r.top + r.height * .09 - w.height * .55, width: w.width, height: w.height }; }
+
+  /* Robot -> rig, about 1.3 s: it crouches and jumps to the middle while the stage opens from under its feet; the rig page
+     is laid out behind the stage; on the way down every part of the robot becomes a part of the workstation, landing exactly
+     where the 3D case stands. The drawing melts into the real case, and the robot hops out of it to its place. */
+  function morphToRig(r) {
+    var from = rigFrom, o = rigOverlay(0), clip = o.clip(from), start = o.at(from), mid = o.at(o.centre), dead = false, wait = null;
+    rigFrom = null; busy = true; navTarget = r; navShown = false; rigMorphing = true;
+    G.set(o.bot, start); clip();
+    buddy.show(false); buddy.quiet(true);   // the bubble waits until it stands somewhere
+    var gone = function () { dead = true; buddy.quiet(false); rigMorphing = false; root.classList.remove('rig-lands'); if (wait) wait(); G.killTweensOf([o.bot, o.inner, o.bg, o.st, buddy.bot]); G.set(buddy.bot, { clearProps: 'all' }); if (rigFly === o.el) rigFly = null; o.el.remove(); };
+    var tl = G.timeline({ onComplete: function () { busy = false; navTl = null; } });
+    tl.to(o.inner, { scaleY: .82, scaleX: 1.1, duration: .11, ease: 'power2.out' }, 0)
+      .to(o.inner, { scaleY: 1.1, scaleX: .94, duration: .12, ease: 'power2.out' }, .11)
+      .to(o.inner, { scaleY: 1, scaleX: 1, duration: .3, ease: 'power2.out' }, .24)
+      .to(o.st, { r: o.full, duration: .5, ease: 'power2.in', onUpdate: clip }, .08)
+      .to(o.bot, { x: mid.x, scale: mid.scale, duration: .46, ease: 'power2.inOut' }, .11)
+      .to(o.bot, { y: mid.y - 24, duration: .46, ease: 'power3.out' }, .11)
+      .add(function () {
+        navShown = true; show(navTarget); buddy.show(false);
+        // another page was asked for on the way: it opens behind the stage, the stage fades, the robot is back in its corner
+        if (navTarget.name !== 'rig') { G.to(o.el, { autoAlpha: 0, duration: .25, ease: 'power2.out', onComplete: function () { gone(); placeBuddy(current); } }); enter(navTarget); return; }
+        root.classList.add('rig-lands');
+        cleanups.push(gone);
+        var land = o.at(rigCaseRect());
+        G.to(o.bot, { x: land.x, scale: land.scale, duration: .62, ease: 'power3.inOut' });
+        G.to(o.bot, { y: land.y, duration: .62, ease: 'power3.inOut' });
+        G.to(o.st, { t: 1, duration: .62, ease: 'power3.inOut', onUpdate: o.draw });
+        G.to(o.inner, { scaleY: .97, scaleX: 1.015, duration: .08, ease: 'power2.out', delay: .58 });
+        G.to(o.inner, { scaleY: 1, scaleX: 1, duration: .3, ease: 'back.out(2.4)', delay: .66 });
+        G.to(o.bg, { autoAlpha: 0, duration: .36, ease: 'power2.out', delay: .4 });
+        G.delayedCall(.36, function () { if (!dead) enter(navTarget); });
+        G.delayedCall(.7, function () {
+          if (dead) return;
+          wait = rigReadyThen(function () {
+            if (dead) return;
+            root.classList.add('rig-shows');
+            G.to(o.bot, { autoAlpha: 0, duration: .34, ease: 'power1.inOut', delay: .06 });
+            placeBuddy(navTarget);
+            rigHop(caseTop(rigCaseRect()), buddy.bot.getBoundingClientRect(), false).eventCallback('onComplete', function () {
+              root.classList.remove('rig-shows'); gone();
+            });
+          });
+        });
+      }, .6)
+      .to({}, { duration: .72 }, .62);
+    navTl = tl;
+  }
+  // rig -> robot, the same story backwards: it hops into the case, the case folds up around it, and it lands in its corner
+  function rigMorphOut(r) {
+    var o = rigOverlay(1), at = rigCaseRect(), clip = o.clip(at), mid = o.at(o.centre), gl = $('.rig__gl', view);
+    busy = true; navTarget = r; navShown = false;
+    buddy.quiet(true);
+    G.set(o.bot, Object.assign(o.at(at), { autoAlpha: 0 })); clip();
+    var here = buddy.bot.getBoundingClientRect(), hop = rigHop(here, caseTop(at), true);
+    var tl = G.timeline({ onComplete: function () { busy = false; navTl = null; if (rigFly === o.el) rigFly = null; o.el.remove(); } });
+    tl.add(hop, 0)
+      .to(o.bot, { autoAlpha: 1, duration: .2, ease: 'power1.inOut' }, .26);
+    if (gl) tl.to(gl, { opacity: 0, duration: .22, ease: 'power1.inOut' }, .34);
+    tl.to(o.inner, { scaleY: .95, scaleX: 1.02, duration: .08, ease: 'power2.out' }, .48)
+      .to(o.inner, { scaleY: 1, scaleX: 1, duration: .2, ease: 'power2.out' }, .56)
+      .to(o.st, { r: o.full, duration: .42, ease: 'power2.in', onUpdate: clip }, .5)
+      .to(o.bot, Object.assign(mid, { duration: .5, ease: 'power3.inOut' }), .56)
+      .to(o.st, { t: 0, duration: .5, ease: 'power3.inOut', onUpdate: o.draw }, .56)
+      .add(function () {
+        navShown = true;
+        G.set(buddy.bot, { clearProps: 'all' });
+        show(navTarget);
+        var home = buddy.bot.getBoundingClientRect(), close = o.clip(home), land = o.at(home);
+        buddy.show(false);
+        close();
+        G.to(o.st, { r: 0, duration: .5, ease: 'power2.out', onUpdate: close });
+        G.to(o.bot, { x: land.x, scale: land.scale, duration: .5, ease: 'power2.inOut' });
+        G.to(o.bot, { y: land.y, duration: .5, ease: 'power2.in' });
+        enter(navTarget);
+      }, 1.08)
+      .add(function () {
+        buddy.quiet(false); placeBuddy(navTarget);
+        G.set(o.bot, { autoAlpha: 0 });
+        G.fromTo(buddy.bot, { scaleY: .82, scaleX: 1.12, transformOrigin: '50% 100%' }, { scaleY: 1, scaleX: 1, duration: .4, ease: 'back.out(3)', clearProps: 'all' });
+      }, 1.59);
+    navTl = tl;
+  }
+
+  /* ---------- season (owner, 2026-12-23) ----------
+     Snow, its bank and the robot's cap exist only until the end of 10 January 2027 in Cairo. After that nothing here
+     runs: snow.js is not even requested. */
+  var SNOW_UNTIL = new Date('2027-01-11T00:00:00+02:00').getTime(), snow = null;
+  function startSnow() {
+    if (new Date().getTime() >= SNOW_UNTIL) return;
+    var sc = document.createElement('script');
+    sc.src = 'assets/js/snow.js' + (VER ? '?v=' + VER : '');
+    sc.onload = function () {
+      sc.remove();
+      if (!window.Snow || new Date().getTime() >= SNOW_UNTIL) return;
+      snow = window.Snow.start({ dark: theme() === 'dark', until: SNOW_UNTIL, onStop: function () { snow = null; window.__snow = null; if (buddy) buddy.dress(''); } });
+      window.__snow = snow;
+      snow.show(!brandNow);
+      if (buddy) buddy.dress('<path d="M21 31C20 17 34 10 60 10S100 17 99 31C95 35 91 28 86 32 81 36 77 29 71 32 65 35 61 28 54 32 48 36 44 29 38 32 32 36 26 34 21 31Z" fill="#F6FAF8"/>');
+    };
+    document.head.appendChild(sc);
   }
 
   /* ---------- micro-interactions ---------- */
@@ -3753,6 +4371,7 @@
   window.addEventListener('resize', function () { if (current && current.name === 'work') setFilterState(false); });
   // No loading screen: the first page is drawn at once (the owner asked for a direct, fast entry, 2026-12-10).
   onRoute(); booted = true;
-  setDock(false);
-  if (DOCK_MQ.addEventListener) DOCK_MQ.addEventListener('change', function () { if (menuOpen) closeMenu(true); setDock(false); });
+  setBars(false);
+  startSnow();
+  if (DOCK_MQ.addEventListener) DOCK_MQ.addEventListener('change', function () { if (menuOpen) closeMenu(true); setBars(false); });
 })();

@@ -7902,6 +7902,754 @@ window.SITE = {
     "role": "تصميم ريل كفر",
     "decision": null
    }
+  },
+  {
+   "id": "farha-identity",
+   "type": "identity",
+   "ratio": "16:9",
+   "client": null,
+   "collection": "case-studies",
+   "category": "identity",
+   "poster": "assets/identity/farha/boards/01.webp",
+   "en": {
+    "role": "Brand guidelines and motion",
+    "title": "Farha (فرحة)",
+    "summary": "A pasta and noodles restaurant whose name means joy. Logo, colour, type, packaging, menu, social and motion, in one live guideline.",
+    "decision": null
+   },
+   "ar": {
+    "role": "دليل الهوية والموشن",
+    "title": "فرحة",
+    "summary": "مطعم باستا ونودلز اسمه هو فكرته. لوجو وألوان وخطوط وتغليف ومنيو وسوشيال وموشن، في دليل واحد شغال قدامك.",
+    "decision": null
+   },
+   "identity": {
+    "year": "2025",
+    "brand": {
+     "en": "Far7a Pasta",
+     "ar": "فرحة باستا"
+    },
+    "logo": "assets/identity/farha/lockup.svg",
+    "theme": {
+     "bg": "#FFFDF8",
+     "ink": "#1D1D1B",
+     "soft": "#F6CA45",
+     "calm": "#4FAEA8",
+     "accent": "#EE7B19",
+     "curtain": "#4FAEA8",
+     "head": "Caveat Brush",
+     "text": "Bellota",
+     "headAr": "Lalezar",
+     "textAr": "Almarai",
+     "fonts": "family=Caveat+Brush&family=Bellota:wght@400;700&family=Lalezar&family=Almarai:wght@400;700",
+     "extra": {
+      "orange": "#EE7B19",
+      "teal": "#4FAEA8",
+      "yellow": "#F6CA45",
+      "cream": "#FFFDF8",
+      "mint": "#7CD9D0"
+     }
+    },
+    "card": {
+     "bg": "#4FAEA8",
+     "video": "assets/identity/farha/logo-teal.mp4",
+     "poster": "assets/identity/farha/logo-teal.webp"
+    },
+    "credits": [
+     {
+      "role": {
+       "en": "Logo & Brand Design by",
+       "ar": "تصميم اللوجو والبراند"
+      },
+      "name": {
+       "en": "Menna Allah Mahmoud",
+       "ar": "منة الله محمود"
+      }
+     },
+     {
+      "role": {
+       "en": "Brand Guidelines & Motion by",
+       "ar": "دليل الهوية والموشن"
+      },
+      "name": {
+       "en": "Abdelmoneim Diab",
+       "ar": "عبد المنعم دياب"
+      }
+     }
+    ],
+    "cover": {
+     "seven": "assets/identity/farha/seven.svg",
+     "wave": "assets/identity/farha/wave.svg",
+     "title": {
+      "en": "Taste the Joy",
+      "ar": "طعم فرحة"
+     },
+     "kind": {
+      "en": "Brand guidelines, 2025",
+      "ar": "دليل الهوية، 2025"
+     },
+     "scope": {
+      "en": "Brand identity, packaging, menu design, motion identity, social media",
+      "ar": "هوية بصرية، تغليف، منيو، موشن، وسوشيال ميديا"
+     }
+    },
+    "chapters": [
+     {
+      "type": "split",
+      "title": {
+       "en": "Far7a means joy",
+       "ar": "<bdi dir=\"ltr\">Far7a</bdi> يعني فرحة"
+      },
+      "big": "فرحة",
+      "text": {
+       "en": "Far7a Pasta is a casual pasta and noodles restaurant. It serves quick, comforting meals in a friendly, modern setting.",
+       "ar": "فرحة باستا مطعم باستا ونودلز بسيط، بيقدّم أكل سريع ومريح في مكان عصري وودود."
+      },
+      "more": {
+       "en": "The name is the Arabic word for joy, written the way people type it: the 7 stands for the letter Haa. That 7 became the loudest shape in the logo and the start of the whole identity.",
+       "ar": "الاسم مكتوب زي ما الناس بتكتبه في الشات: رقم 7 مكان حرف الحاء. والـ 7 دي بقت أعلى شكل في اللوجو، ومنها بدأت الهوية كلها."
+      },
+      "image": "assets/identity/farha/pose-serve.webp",
+      "bg": "orange"
+     },
+     {
+      "type": "voice",
+      "items": [
+       {
+        "bg": "orange",
+        "name": {
+         "en": "Warm",
+         "ar": "دافي"
+        },
+        "text": {
+         "en": "We talk like the person behind the counter.",
+         "ar": "بنتكلم زي اللي واقف ورا الكاونتر."
+        },
+        "say": "أهلاً بيك في فرحة"
+       },
+       {
+        "bg": "teal",
+        "name": {
+         "en": "Playful",
+         "ar": "مرح"
+        },
+        "text": {
+         "en": "Short lines and small jokes, never at the customer.",
+         "ar": "جمل قصيرة وهزار خفيف، عمره ما يكون على الزبون."
+        },
+        "say": "هتختار إيه؟"
+       },
+       {
+        "bg": "yellow",
+        "name": {
+         "en": "Authentic",
+         "ar": "حقيقي"
+        },
+        "text": {
+         "en": "Real dishes, real names, plain prices.",
+         "ar": "أطباق حقيقية بأسمائها، وأسعار واضحة."
+        },
+        "say": "باستا بولونيز، 60 ج"
+       },
+       {
+        "bg": "cream",
+        "name": {
+         "en": "Appetising",
+         "ar": "يفتح النفس"
+        },
+        "text": {
+         "en": "Say what is on the plate: creamy, crisp, spicy.",
+         "ar": "قول اللي في الطبق: كريمي، مقرمش، سبايسي."
+        },
+        "say": "كريمي بالمشروم وسخن"
+       }
+      ]
+     },
+     {
+      "type": "steps",
+      "title": {
+       "en": "From a sketch to a face",
+       "ar": "من سكتش لوش"
+      },
+      "items": [
+       {
+        "image": "assets/identity/farha/evo-1.webp",
+        "name": {
+         "en": "Client references",
+         "ar": "مراجع العميل"
+        },
+        "text": {
+         "en": "The wish list: a chef, noodles, bold letters, a smile.",
+         "ar": "الطلبات: شيف، نودلز، حروف تخينة، وابتسامة."
+        }
+       },
+       {
+        "image": "assets/identity/farha/evo-2.webp",
+        "name": {
+         "en": "Line sketch",
+         "ar": "السكتش"
+        },
+        "text": {
+         "en": "The smiling girl with a fork takes over from the noodle bowl.",
+         "ar": "البنت المبتسمة بالشوكة خدت مكان طبق النودلز."
+        }
+       },
+       {
+        "logo": true,
+        "name": {
+         "en": "Final lockup",
+         "ar": "اللوجو النهائي"
+        },
+        "text": {
+         "en": "One orange, a character with depth, and a 7 that breaks out of the word.",
+         "ar": "برتقالي واحد، شخصية ليها روح، و 7 خارجة بره الكلمة."
+        }
+       }
+      ]
+     },
+     {
+      "type": "lockup",
+      "title": {
+       "en": "Built on one circle",
+       "ar": "مبني على دايرة واحدة"
+      },
+      "text": {
+       "en": "Change the ground and the ring of words changes with it. The cream keyline keeps the name clear on every colour.",
+       "ar": "غيّر الأرضية وهتلاقي الكلام اللي حوالين الدايرة بيتغيّر معاها. والإطار الكريمي بيخلّي الاسم واضح على أي لون."
+      },
+      "pick": {
+       "en": "Pick a ground",
+       "ar": "اختار الأرضية"
+      },
+      "lines": {
+       "en": "Construction",
+       "ar": "خطوط البناء"
+      },
+      "grounds": [
+       {
+        "key": "cream",
+        "name": {
+         "en": "Cream",
+         "ar": "كريمي"
+        }
+       },
+       {
+        "key": "teal",
+        "name": {
+         "en": "Teal",
+         "ar": "تركواز"
+        }
+       },
+       {
+        "key": "yellow",
+        "name": {
+         "en": "Yellow",
+         "ar": "أصفر"
+        }
+       },
+       {
+        "key": "mint",
+        "name": {
+         "en": "Mint",
+         "ar": "نعناعي"
+        }
+       }
+      ],
+      "facts": [
+       [
+        "X",
+        {
+         "en": "The height of the capital F. Every other measure comes from it.",
+         "ar": "ارتفاع حرف F. كل مقاس تاني جاي منه."
+        }
+       ],
+       [
+        "4.1 X",
+        {
+         "en": "Diameter of the orange disc.",
+         "ar": "قطر الدايرة البرتقالي."
+        }
+       ],
+       [
+        "3.3 X",
+        {
+         "en": "Width of the wordmark, 80% of the disc.",
+         "ar": "عرض الكلمة، 80% من الدايرة."
+        }
+       ],
+       [
+        "1.85 X",
+        {
+         "en": "Height of the 7. It drops below the line and rises above the other letters.",
+         "ar": "ارتفاع الـ 7: نازلة تحت السطر وطالعة فوق باقي الحروف."
+        }
+       ]
+      ]
+     },
+     {
+      "type": "colours",
+      "title": {
+       "en": "Orange shouts, teal calms",
+       "ar": "البرتقالي بيعلّي، والتركواز بيهدّي"
+      },
+      "copy": {
+       "en": "Click a colour to copy its code",
+       "ar": "اضغط على أي لون عشان تنسخ الكود"
+      },
+      "items": [
+       {
+        "name": "Cream",
+        "hex": "#FFFDF8",
+        "share": 45,
+        "en": "Paper, pages, keyline",
+        "ar": "الورق والصفحات والإطار"
+       },
+       {
+        "name": "Fresh Teal",
+        "hex": "#4FAEA8",
+        "share": 25,
+        "en": "Packaging, uniform",
+        "ar": "التغليف واليونيفورم"
+       },
+       {
+        "name": "Joy Orange",
+        "hex": "#EE7B19",
+        "share": 18,
+        "en": "The disc, the name",
+        "ar": "الدايرة والاسم"
+       },
+       {
+        "name": "Semolina",
+        "hex": "#F6CA45",
+        "share": 7,
+        "en": "Offers, stickers",
+        "ar": "العروض والاستيكرات"
+       },
+       {
+        "name": "Ink",
+        "hex": "#1D1D1B",
+        "share": 5,
+        "en": "Every line of text",
+        "ar": "كل الكتابة"
+       }
+      ]
+     },
+     {
+      "type": "faces",
+      "items": [
+       {
+        "lang": "en",
+        "font": "Caveat Brush",
+        "bg": "orange",
+        "name": "Caveat Brush",
+        "role": {
+         "en": "Headlines and menu categories",
+         "ar": "العناوين وأقسام المنيو"
+        },
+        "abc": "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789",
+        "sample": "Fresh every day"
+       },
+       {
+        "lang": "ar",
+        "font": "Lalezar",
+        "bg": "cream",
+        "name": "لاليزار",
+        "role": {
+         "en": "Arabic headlines and menu categories",
+         "ar": "العناوين وأقسام المنيو بالعربي"
+        },
+        "abc": "ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي",
+        "sample": "طازة كل يوم"
+       },
+       {
+        "lang": "en",
+        "font": "Bellota",
+        "bg": "cream",
+        "name": "Bellota",
+        "role": {
+         "en": "Section titles, body copy, prices",
+         "ar": "العناوين الفرعية والنصوص والأسعار"
+        },
+        "abc": "ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789",
+        "sample": "Creamy mushroom pasta, cooked to order."
+       },
+       {
+        "lang": "ar",
+        "font": "Almarai",
+        "bg": "teal",
+        "name": "المراعي",
+        "role": {
+         "en": "Arabic body copy and prices",
+         "ar": "النصوص والأسعار بالعربي"
+        },
+        "abc": "ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي",
+        "sample": "باستا بالكريمة والمشروم، بتتعمل وقت الطلب."
+       }
+      ]
+     },
+     {
+      "type": "cast",
+      "bg": "yellow",
+      "title": {
+       "en": "Meet the chef",
+       "ar": "اتعرّف على الشيف"
+      },
+      "text": {
+       "en": "Same face, same red scarf, same proportions. Change the job, never the person.",
+       "ar": "نفس الوش، نفس الإيشارب الأحمر، نفس النسب. المهمة بتتغيّر، هي لأ."
+      },
+      "items": [
+       {
+        "image": "assets/identity/farha/pose-welcome.webp",
+        "name": {
+         "en": "Welcome",
+         "ar": "بترحّب"
+        }
+       },
+       {
+        "image": "assets/identity/farha/pose-cook.webp",
+        "name": {
+         "en": "Cook",
+         "ar": "بتطبخ"
+        }
+       },
+       {
+        "image": "assets/identity/farha/pose-host.webp",
+        "name": {
+         "en": "Host",
+         "ar": "بتستقبل"
+        }
+       },
+       {
+        "image": "assets/identity/farha/pose-delivery.webp",
+        "name": {
+         "en": "Delivery",
+         "ar": "بتوصّل"
+        }
+       }
+      ]
+     },
+     {
+      "type": "film",
+      "bg": "cream",
+      "title": {
+       "en": "The logo cooks itself",
+       "ar": "اللوجو بيطبخ نفسه"
+      },
+      "text": {
+       "en": "Two noodles spin into the disc, the letters drop in one by one, and the chef arrives with a wink. The last frame is always the still logo.",
+       "ar": "خيطين نودلز بيلفّوا لحد ما يبقوا الدايرة، الحروف بتنزل واحد ورا التاني، والشيف بتوصل بغمزة. وآخر كادر دايماً هو اللوجو الثابت."
+      },
+      "films": [
+       {
+        "src": "assets/identity/farha/logo-teal.mp4",
+        "poster": "assets/identity/farha/logo-teal.webp",
+        "shape": "wide",
+        "en": "Logo animation on teal, 16:9",
+        "ar": "أنيميشن اللوجو على التركواز، 16:9"
+       },
+       {
+        "src": "assets/identity/farha/logo-light.mp4",
+        "poster": "assets/identity/farha/logo-light.webp",
+        "shape": "half",
+        "en": "Logo animation on cream, 16:9",
+        "ar": "أنيميشن اللوجو على الكريمي، 16:9"
+       },
+       {
+        "src": "assets/identity/farha/logo-square.mp4",
+        "poster": "assets/identity/farha/logo-square.webp",
+        "shape": "square",
+        "en": "Logo animation, square",
+        "ar": "أنيميشن اللوجو، مربع"
+       },
+       {
+        "src": "assets/identity/farha/logo-story.mp4",
+        "poster": "assets/identity/farha/logo-story.webp",
+        "shape": "story",
+        "en": "Logo animation, story",
+        "ar": "أنيميشن اللوجو، ستوري"
+       }
+      ]
+     },
+     {
+      "type": "wink",
+      "bg": "orange",
+      "title": {
+       "en": "The wink",
+       "ar": "الغمزة"
+      },
+      "text": {
+       "en": "The sign-off for stories, loading screens and the end of every video. It plays once, never in a loop beside text.",
+       "ar": "الختام بتاع الستوري وشاشات التحميل وآخر كل فيديو. بتحصل مرة واحدة، عمرها ما تتكرر جنب كلام."
+      },
+      "frames": [
+       "assets/identity/farha/wink-1.webp",
+       "assets/identity/farha/wink-2.webp",
+       "assets/identity/farha/wink-3.webp",
+       "assets/identity/farha/wink-4.webp",
+       "assets/identity/farha/wink-5.webp"
+      ]
+     },
+     {
+      "type": "patterns",
+      "title": {
+       "en": "Small pieces, same kitchen",
+       "ar": "حاجات صغيرة، من نفس المطبخ"
+      },
+      "text": {
+       "en": "Four pasta shapes make the pattern: in colour on menu pages, tone on tone on the cover, bold on box linings.",
+       "ar": "أربع أشكال باستا هما الباترن: بالألوان على صفحات المنيو، ولون على لون على الغلاف، وواضحة جوه العلب."
+      },
+      "icons": [
+       "assets/identity/farha/icon-spaghetti.svg",
+       "assets/identity/farha/icon-macaroni.svg",
+       "assets/identity/farha/icon-fork.svg",
+       "assets/identity/farha/icon-gobetti.svg"
+      ]
+     },
+     {
+      "type": "wide",
+      "image": "assets/identity/farha/flatlay.webp",
+      "alt": {
+       "en": "Bag, noodle pail, meal tray, cup and menu",
+       "ar": "شنطة وعلبة نودلز وعلبة وجبة وكوباية ومنيو"
+      }
+     },
+     {
+      "type": "trio",
+      "title": {
+       "en": "In people's hands",
+       "ar": "في إيد الناس"
+      },
+      "images": [
+       [
+        "assets/identity/farha/bag.webp",
+        "Teal bag with black rope handles",
+        "شنطة تركواز بإيد سودة"
+       ],
+       [
+        "assets/identity/farha/cup.webp",
+        "Clear cup with the full logo",
+        "كوباية شفافة عليها اللوجو"
+       ],
+       [
+        "assets/identity/farha/apron.webp",
+        "Teal apron with the primary lockup",
+        "مريلة تركواز عليها اللوجو"
+       ]
+      ]
+     },
+     {
+      "type": "wide",
+      "image": "assets/identity/farha/boxes.webp",
+      "alt": {
+       "en": "Noodle pail and meal tray with food",
+       "ar": "علبة النودلز وعلبة الوجبة بالأكل"
+      }
+     },
+     {
+      "type": "menu",
+      "bg": "yellow",
+      "title": {
+       "en": "A menu in four panels",
+       "ar": "منيو في أربع صفحات"
+      },
+      "text": {
+       "en": "Arabic reads from the right, so pasta opens on the right. Desserts, drinks and combos sit on the left, contact details in the middle.",
+       "ar": "العربي بيتقرا من اليمين، فالباستا بتفتح على اليمين. الحلويات والمشروبات والعروض على الشمال، وبيانات التواصل في النص."
+      },
+      "panels": [
+       "assets/identity/farha/menu-1.webp",
+       "assets/identity/farha/menu-2.webp",
+       "assets/identity/farha/menu-3.webp",
+       "assets/identity/farha/menu-4.webp"
+      ]
+     },
+     {
+      "type": "posts",
+      "title": {
+       "en": "Four posts, one message each",
+       "ar": "أربع بوستات، ورسالة واحدة في كل واحد"
+      },
+      "text": {
+       "en": "Headlines stay whole, no letters stretched or hidden behind the chef, and text is always Ink.",
+       "ar": "العناوين كاملة، مفيش حرف ممطوط ولا مستخبي ورا الشيف، والكتابة دايماً بالحبر الغامق."
+      },
+      "images": [
+       "assets/identity/farha/post-1.webp",
+       "assets/identity/farha/post-2.webp",
+       "assets/identity/farha/post-3.webp",
+       "assets/identity/farha/post-4.webp"
+      ]
+     },
+     {
+      "type": "wide",
+      "image": "assets/identity/farha/shopfront.webp",
+      "alt": {
+       "en": "Shopfront with a teal fascia",
+       "ar": "واجهة المحل باللون التركواز"
+      },
+      "title": {
+       "en": "On the street",
+       "ar": "في الشارع"
+      },
+      "text": {
+       "en": "Orange wordmark with its cream keyline on a teal fascia. Portrait badge on the blade sign.",
+       "ar": "الاسم بالبرتقالي وإطاره الكريمي على واجهة تركواز، ووش الشيف على اليافطة الجانبية."
+      }
+     },
+     {
+      "type": "deck",
+      "bg": "mint",
+      "title": {
+       "en": "The full guideline",
+       "ar": "الدليل كامل"
+      },
+      "text": {
+       "en": "31 boards. Use the arrows, the keyboard or a swipe.",
+       "ar": "31 لوحة. استخدم الأسهم أو الكيبورد أو اسحب بصوابعك."
+      },
+      "dir": "assets/identity/farha/boards/",
+      "boards": [
+       [
+        "01",
+        "Cover"
+       ],
+       [
+        "02",
+        "Brand overview"
+       ],
+       [
+        "03",
+        "Strategy"
+       ],
+       [
+        "04",
+        "Personality and voice"
+       ],
+       [
+        "06",
+        "Before and after"
+       ],
+       [
+        "07",
+        "Logo construction"
+       ],
+       [
+        "08",
+        "Clear space and minimum size"
+       ],
+       [
+        "09",
+        "Logo system"
+       ],
+       [
+        "10",
+        "Backgrounds and single colour"
+       ],
+       [
+        "12",
+        "Colour palette"
+       ],
+       [
+        "13",
+        "Colour in use"
+       ],
+       [
+        "14",
+        "Typefaces"
+       ],
+       [
+        "15",
+        "Type hierarchy"
+       ],
+       [
+        "16",
+        "The chef"
+       ],
+       [
+        "17",
+        "Icons and badges"
+       ],
+       [
+        "18",
+        "Patterns"
+       ],
+       [
+        "19",
+        "Takeaway set"
+       ],
+       [
+        "20",
+        "Packaging layouts"
+       ],
+       [
+        "21",
+        "Bag, cup and uniform"
+       ],
+       [
+        "22",
+        "Approved boxes"
+       ],
+       [
+        "23",
+        "Boxes with food"
+       ],
+       [
+        "24",
+        "Street presence"
+       ],
+       [
+        "25",
+        "Business card"
+       ],
+       [
+        "26",
+        "Menu system"
+       ],
+       [
+        "27",
+        "Menu hierarchy"
+       ],
+       [
+        "28",
+        "Menu mockup"
+       ],
+       [
+        "29",
+        "Menu on the table"
+       ],
+       [
+        "30",
+        "Social templates"
+       ],
+       [
+        "31",
+        "Carousel grid"
+       ],
+       [
+        "32",
+        "Photography"
+       ],
+       [
+        "34",
+        "Chef wink"
+       ]
+      ]
+     },
+     {
+      "type": "thanks",
+      "title": {
+       "en": "Thank you",
+       "ar": "شكراً"
+      },
+      "text": {
+       "en": "A pasta and noodles restaurant with a name that means joy.",
+       "ar": "مطعم باستا ونودلز، اسمه هو فكرته."
+      }
+     }
+    ]
+   }
   }
  ],
  "circle": [
