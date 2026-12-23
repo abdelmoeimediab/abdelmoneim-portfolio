@@ -56,3 +56,16 @@
 ## Do instead
 - Test transitions while they run: click the logo for real and count the logos on every frame, light and dark, desktop and phone.
 - Reel covers the owner sends are design work to show on their own, not posters for the videos; videos autoplay with no cover.
+
+## Mistakes
+- 2026-12-23: The hologram went through a mannequin, a flat cut-out (a blob with ugly edges) and a 3D copy of his photo. Final decision: an empty hologram with the exact outline of his body, dimensional, nothing of his face until the pointer reveals it.
+- 2026-12-23: The first robot morph turned into a generic box that had nothing to do with the 3D rig, stood still, then vanished. The owner: "مش مظبوط".
+- 2026-12-23: A phone audit that checked words passed while the name was cut in half ("ABDELM / ONEIM"): GSAP wraps each letter, so check letter positions, and look at the screenshots.
+
+## Do instead
+- A morph ends exactly on the real thing (position, size, parts), with no dead beat; review it in slow motion, both ways, interrupted, on phone and desktop.
+- Test in a headless browser: the Playwright window is visible on the owner's screen and his mouse changes the result.
+- The service worker keeps old CSS / JS on localhost: give the preview a new `?v=` after every change.
+- Top and bottom bars are one control: one shown at a time, swapped in the same frame from one spring value (owner, 2026-12-23). The old version had two thresholds (140 / 260px), so both could show or both be gone.
+- A measuring script can lie: check it once on a case that must fail (sharp `.extract().stats()` measures the whole picture; synthetic pinch gestures do nothing in headless, use two real touch points).
+- A fixed canvas with a set width must not use `inset: 0`: in Arabic, desktop scrollbars pushed it 15px to the left, so the brush missed the cursor. Pin `left: 0` and check with a real scrollbar (headless hides it).
