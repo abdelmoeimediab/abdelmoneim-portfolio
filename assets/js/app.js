@@ -1695,6 +1695,34 @@
       }
       if (ST) ST.refresh();
     };
+    // phones: the tabs are one row that swipes; the open one glides to the middle, and a side fades while more wait there
+    var pills = $('.wpills', view), pillEdges = function () {
+      var room = pills.scrollWidth - pills.clientWidth, at = Math.abs(pills.scrollLeft), start = at > 4, end = room - at > 4;
+      pills.classList.toggle('has-left', rtl ? end : start);
+      pills.classList.toggle('has-right', rtl ? start : end);
+    };
+    var pillShow = function (smooth) {
+      var b = $('.wpill[aria-pressed="true"]', pills); if (!b) return;
+      var p = pills.getBoundingClientRect(), r = b.getBoundingClientRect();
+      var to = pills.scrollLeft + r.left + r.width / 2 - p.left - p.width / 2;
+      if (smooth && motion) G.to(pills, { scrollLeft: to, duration: .42, ease: 'drawer', overwrite: true }); else pills.scrollLeft = to;
+    };
+    pills.addEventListener('pointerdown', function () { if (G) G.killTweensOf(pills); }, { passive: true });   // a finger always wins
+    pills.addEventListener('scroll', pillEdges, { passive: true });
+    window.addEventListener('resize', pillEdges);
+    pillShow(false); pillEdges();
+    // phones: the robot steps aside while the reel is behind its corner, so it never stands on a film or its caption
+    var corner = null, stepAside = function () {
+      if (corner) corner.disconnect(); corner = null;
+      if (buddy) buddy.el.classList.remove('is-aside');
+      if (!buddy || !DOCK_MQ.matches || !('IntersectionObserver' in window)) return;
+      corner = new IntersectionObserver(function (en) { buddy.el.classList.toggle('is-aside', en[en.length - 1].isIntersecting); },
+        { rootMargin: '-' + Math.max(0, window.innerHeight - 156) + 'px 0px -72px 0px' });
+      corner.observe(reel);
+    };
+    stepAside();
+    window.addEventListener('resize', stepAside);
+    if (document.fonts) document.fonts.ready.then(pillEdges);
     var select = function (k, auto) {
       if (k === indPick) return;
       var keys = indKeys();
@@ -1703,6 +1731,7 @@
       indPick = k;
       box.setAttribute('aria-live', auto ? 'off' : 'polite');   // a screen reader hears a picked tab, not the timed ones
       $$('.wpill', view).forEach(function (q) { q.setAttribute('aria-pressed', String(q.getAttribute('data-ind') === k)); });
+      pillShow(true);
       if (!motion) { arrive(); return; }
       if (phase === 'out') return;   // already leaving: arrive() reads the new pick
       if (tw) tw.kill();
@@ -1778,6 +1807,9 @@
     cleanups.push(function () {
       if (G) G.ticker.remove(tick);
       io.disconnect(); if (tw) tw.kill();
+      window.removeEventListener('resize', pillEdges); window.removeEventListener('resize', stepAside);
+      if (corner) corner.disconnect();
+      if (buddy) buddy.el.classList.remove('is-aside');
       window.removeEventListener('wheel', pageWheel, { capture: true });
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
     });
