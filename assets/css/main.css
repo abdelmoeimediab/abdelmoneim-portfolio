@@ -2574,7 +2574,18 @@ html[lang="ar"] .wmode { font-weight: 600; letter-spacing: 0; font-size: clamp(2
 .wpill, .wpill[aria-pressed="true"] { font-size: clamp(16px, 1.25vw, 20px); letter-spacing: -.01em; padding: 10px 0 14px; }
 html[lang="ar"] .wpill { font-size: clamp(15px, 1.15vw, 18px); }
 @media (min-width: 1600px) { .wpill, .wpill[aria-pressed="true"], html[lang="ar"] .wpill { font-size: calc(1.2 * var(--u)); } }
-@media (max-width: 900px) { .wbar { gap: 4px 12px; } .wpills { gap: 0 18px; } }
+/* phones: one row that swipes sideways, the pause button always at its end; a side fades only while more tabs wait there */
+@media (max-width: 900px) {
+  .wbar { gap: 6px; padding-inline: 0 calc(var(--pad) - 12px); }
+  .wpills {
+    --fs: 0px; --fe: 0px; flex: 1 1 0; min-width: 0; flex-wrap: nowrap; justify-content: safe center; gap: 0 22px; padding-inline: var(--pad) 14px;
+    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fs), #000 calc(100% - var(--fe)), transparent); mask-image: linear-gradient(to right, transparent, #000 var(--fs), #000 calc(100% - var(--fe)), transparent);
+  }
+  .wpills::-webkit-scrollbar { display: none; }
+  .wpills.has-left { --fs: 30px; } .wpills.has-right { --fe: 30px; }
+  .wpill { flex: none; white-space: nowrap; }
+}
 
 /* ---------- the reel: films side by side, out of a fade and into one ---------- */
 .wreel {
@@ -2637,10 +2648,12 @@ html[lang="ar"] .case__title { font-weight: 700; letter-spacing: 0; line-height:
 html[dir="rtl"] .buddy__say { border-radius: 16px 16px 16px 4px; transform-origin: 0 100%; transform: translateX(-6px) scale(.92); }
 .buddy.is-saying .buddy__say, html[dir="rtl"] .buddy.is-saying .buddy__say { opacity: 1; transform: none; transition: opacity .2s ease, transform .32s cubic-bezier(.34, 1.4, .64, 1); }
 @media (max-width: 991px) {
-  .buddy { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 66px); inset-inline-end: 8px; }
-  .buddy__bot { width: 52px; } .buddy__say { font-size: 13px; padding: 7px 11px; }
+  .buddy { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 74px); inset-inline-end: 12px; }   /* the bar is 56px tall: 18px of air above it */
+  .buddy__bot { width: 46px; } .buddy__say { font-size: 13px; padding: 7px 11px; }
   .buddy.is-tucked:not(.is-host) { translate: 34px 0; } html[dir="rtl"] .buddy.is-tucked:not(.is-host) { translate: -34px 0; }
   .buddy.is-tucked:not(.is-host) .buddy__say { opacity: 0; }
+  .buddy.is-aside:not(.is-host), html[dir="rtl"] .buddy.is-aside:not(.is-host) { opacity: 0; visibility: hidden; pointer-events: none; translate: 72px 0; transition: opacity .25s ease, translate .42s cubic-bezier(.32, .72, 0, 1), visibility 0s linear .42s; }
+  html[dir="rtl"] .buddy.is-aside:not(.is-host) { translate: -72px 0; }
 }
 .buddy.is-quiet .buddy__say, html[dir="rtl"] .buddy.is-quiet .buddy__say { opacity: 0; transition: none; }
 .menu-open .buddy, body:has(.viewer:not([hidden])) .buddy, body:has(input:focus, textarea:focus, select:focus) .buddy { opacity: 0; visibility: hidden; pointer-events: none; }
