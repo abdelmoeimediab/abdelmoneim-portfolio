@@ -11,6 +11,8 @@
      real photo on arrival
    - mist: the lower torso always dissolves into the page (no bottom or side cut); api.fadeHero = [start, end] is moved by
      fitName so the hero copy stands on clear canvas; while it travels the mist climbs and the figure thins out
+     behind the name and the hero copy it stays on at a share of its strength (topHero, fadeHero[2]), so text and
+     hologram read as one projection
    - load: the hologram is scanned in bottom-up
    - depth: a slight perspective tilt that follows the pointer (a few degrees, no scaling)
    - it runs for as long as the hologram is on screen (owner: no idle cut-offs); once it is the photo in About it draws
@@ -51,7 +53,7 @@
     'uniform float uCell;',     // dot pitch in device px
     'uniform float uMist;',     // 0 at rest .. 1 mid-travel
     'uniform vec3 uTop;',       // behind the name: from, to, how much is left there
-    'uniform vec2 uFade;',      // bottom fade at rest: starts / ends (follows the hero copy)
+    'uniform vec4 uFade;',      // bottom fade at rest: starts, ends, how much is left behind the hero copy, where that is gone too
     'varying vec2 vUv;',
     'float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
     'float noise(vec2 p) {',
@@ -64,7 +66,8 @@
     'float mist(vec2 p) {',
     '  float wob = (fbm(p * vec2(3.0, 2.0)) - 0.5) * 0.10;',
     '  float lo = mix(uFade.x, 0.28, uMist), hi = mix(uFade.y, 0.82, uMist);',
-    '  float v = 1.0 - smoothstep(lo, hi, p.y + wob * smoothstep(lo - 0.1, lo + 0.1, p.y) * (1.0 - smoothstep(hi - 0.1, hi, p.y)));',
+    '  float left = uFade.z * (1.0 - uMist), v = 1.0 - (1.0 - left) * smoothstep(lo, hi, p.y + wob * smoothstep(lo - 0.1, lo + 0.1, p.y) * (1.0 - smoothstep(hi - 0.1, hi, p.y)));',
+    '  v *= 1.0 - smoothstep(hi, max(uFade.w, hi + 0.02), p.y) * step(0.001, left);',
     '  if (uTop.y > uTop.x) v *= mix(uTop.z, 1.0, smoothstep(uTop.x, uTop.y, p.y));',
     '  float side = smoothstep(0.0, 0.10, min(p.x, 1.0 - p.x));',
     '  return v * mix(1.0, side, smoothstep(0.45, 0.72, p.y));',
@@ -93,7 +96,7 @@
   var PVERT = [
     'attribute vec3 aP;',      // x, y as shares of the picture, z in picture widths (0 on the outline)
     'attribute vec4 aK;',      // kind, a random number, way along its line (picture widths), how deep inside (0 edge .. 1)
-    'uniform vec4 uRect; uniform vec2 uRes, uTilt, uTurn, uFade; uniform vec3 uTop; uniform sampler2D uMask;',
+    'uniform vec4 uRect, uFade; uniform vec2 uRes, uTilt, uTurn; uniform vec3 uTop; uniform sampler2D uMask;',
     'uniform float uTime, uReveal, uHolo, uMist, uDot, uDark; uniform vec3 uA, uB, uC;',
     'varying vec4 vC; varying float vSoft;',
     'float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
@@ -122,7 +125,9 @@
     '  float m = texture2D(uMask, clamp(aP.xy, 0.0, 1.0)).r;',
     '  a *= 1.0 - smoothstep(0.16, 0.50, m + (seed - 0.5) * 0.25 * step(0.02, m));',
     '  float lo = mix(uFade.x, 0.28, uMist), hi = mix(uFade.y, 0.82, uMist);',
-    '  a *= 1.0 - smoothstep(lo - 0.03, hi - 0.02, aP.y + (seed - 0.5) * 0.07 * (1.0 - edge));',
+    '  float left = uFade.z * (1.0 - uMist);',
+    '  a *= 1.0 - (1.0 - left) * smoothstep(lo - 0.03, hi - 0.02, aP.y + (seed - 0.5) * 0.07 * (1.0 - edge));',
+    '  a *= 1.0 - smoothstep(hi, max(uFade.w, hi + 0.02), aP.y) * step(0.001, left);',
     '  a *= mix(1.0, mix(uTop.z, 1.0, smoothstep(uTop.x, uTop.y, aP.y)), step(uTop.x, uTop.y));',   // quieter behind the name's letters
     '  a *= mix(1.0, smoothstep(0.0, 0.12, min(aP.x, 1.0 - aP.x)), smoothstep(0.36, 0.52, aP.y));',
     '  a *= smoothstep(0.0, 0.12, uReveal * 1.25 - (1.0 - aP.y) - (seed - 0.5) * 0.12) * uHolo * uHolo * (1.0 - 0.5 * uMist);',
@@ -293,8 +298,9 @@
     var api = {
       canvas: canvas,
       state: {},
-      fadeHero: [0.54, 0.96],    // bottom fade in the hero (fitName moves it so the copy stands on clear canvas)
-      fadeRest: [opts.fade || 0.54, 0.96],
+      fadeHero: [0.54, 0.96, 0, 1],    // [starts, ends, share left behind the copy, end of that]
+                                 // bottom fade in the hero (fitName moves it so the copy stands on clear canvas)
+      fadeRest: [opts.fade || 0.54, 0.96, 0, 1],
       topHero: null,             // [from, to] of the part that stands behind the name (fitName)
       onWake: null,
       onReady: null,
@@ -486,8 +492,8 @@
       gl.clear(gl.COLOR_BUFFER_BIT);
       blank = false;
       var travel = Math.sin(Math.PI * pr), fh = api.fadeHero, fr = api.fadeRest;
-      var th = api.topHero, top = th && pr < .35 ? [th[0], th[1], lerp(opts.dark ? .30 : .16, 1, smooth(0, .35, pr))] : [1, 0, 1];
-      var secs = ((clock - t0) / 1000) % 3600, f0 = lerp(fh[0], fr[0], e), f1 = lerp(fh[1], fr[1], e);
+      var th = api.topHero, top = th && pr < .35 ? [th[0], th[1], lerp(opts.dark ? .46 : .30, 1, smooth(0, .35, pr))] : [1, 0, 1];
+      var secs = ((clock - t0) / 1000) % 3600, f0 = lerp(fh[0], fr[0], e), f1 = lerp(fh[1], fr[1], e), f2 = lerp(fh[2] || 0, 0, smooth(0, .4, pr)), f3 = lerp(fh[3] || 1, 1, e);
       if (holo > .01 && count) {   // the outline moves with the photo; the volume inside sways and leans to the pointer
         gl.useProgram(dots);
         gl.bindBuffer(gl.ARRAY_BUFFER, cloud);
@@ -498,7 +504,7 @@
         gl.uniform2f(dU.uTilt, s.tiltX, s.tiltY);
         gl.uniform2f(dU.uTurn, .30 + .04 * Math.sin(secs * .37) - s.tiltX, .16 * Math.sin(secs * .46) - s.tiltY * 1.6);
         gl.uniform3f(dU.uTop, top[0], top[1], top[2]);
-        gl.uniform2f(dU.uFade, f0, f1);
+        gl.uniform4f(dU.uFade, f0, f1, f2, f3);
         gl.uniform1f(dU.uTime, secs); gl.uniform1f(dU.uReveal, s.reveal); gl.uniform1f(dU.uHolo, holo); gl.uniform1f(dU.uMist, smooth(0, 1, travel));
         gl.uniform1f(dU.uDot, Math.max(1.75, r.w * .0064) * dpr); gl.uniform1f(dU.uDark, opts.dark ? 1 : 0);
         gl.uniform3f(dU.uA, colA[0], colA[1], colA[2]); gl.uniform3f(dU.uB, colB[0], colB[1], colB[2]); gl.uniform3f(dU.uC, colC[0], colC[1], colC[2]);
@@ -516,7 +522,7 @@
       gl.uniform1f(U.uReveal, s.reveal);
       gl.uniform1f(U.uHolo, holo);
       gl.uniform1f(U.uMist, smooth(0, 1, travel));
-      gl.uniform2f(U.uFade, f0, f1);
+      gl.uniform4f(U.uFade, f0, f1, f2, f3);
       gl.uniform3f(U.uTop, top[0], top[1], top[2]);
       gl.uniform2f(U.uSize, r.w * dpr, r.h * dpr);
       gl.uniform1f(U.uCell, Math.max(3.3, r.w / 118) * dpr);

@@ -69,3 +69,6 @@
 - Top and bottom bars are one control: one shown at a time, swapped in the same frame from one spring value (owner, 2026-12-23). The old version had two thresholds (140 / 260px), so both could show or both be gone.
 - A measuring script can lie: check it once on a case that must fail (sharp `.extract().stats()` measures the whole picture; synthetic pinch gestures do nothing in headless, use two real touch points).
 - A fixed canvas with a set width must not use `inset: 0`: in Arabic, desktop scrollbars pushed it 15px to the left, so the brush missed the cursor. Pin `left: 0` and check with a real scrollbar (headless hides it).
+- Full-page screenshots lie here: fixed layers (curtain, bars) land mid-page and pictures over 16384px repeat. Check long pages one screen at a time.
+- `multiply` only sees what is inside its own layer: a parent with a transform needs its own background, or the photo keeps its white box.
+- In flow layouts reset `inset-inline-*` too, not only `inset`: a desktop side inset pushed the Arabic name 20px off centre on phones.

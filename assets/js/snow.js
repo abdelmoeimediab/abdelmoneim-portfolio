@@ -64,6 +64,28 @@
       }
       px = x; py = y; pt = now;
     }
+    /* The robot in the snow (buddy.js). kick: throws what lies around x ahead of it; toss: a handful thrown up from its hands;
+       step: a footprint. heap: on phones the bar covers the bank, so a small drift gathers where it is going to play
+       (y = the line it lies on) and melts when it leaves. */
+    var heap = null;
+    function heapTop(x) { if (!heap || heap.h < .5) return 0; var q = (x - heap.x) / heap.w; return Math.abs(q) >= 1 ? 0 : heap.h * Math.pow(Math.cos(q * Math.PI / 2), .8); }
+    function throwBits(n, x, y, vx, vy, spread) {
+      for (var b = 0; b < n && bits.length < 620; b++) { var an = rnd(0, 6.28), ra = spread * Math.sqrt(Math.random()); bits.push({ x: x + Math.cos(an) * ra, y: y + Math.sin(an) * ra * .5, r: rnd(1, 3), m: .7, vx: vx * rnd(.35, 1.15) + rnd(-34, 34), vy: vy * rnd(.45, 1.1) + rnd(-26, 26), ph: rnd(0, 6.28) }); }
+    }
+    function kickAt(x, dir, power) {
+      var y;
+      if (heap) { y = heap.y - heap.h * .5; heap.h *= 1 - .34 * power; }
+      else {
+        var i0 = Math.round(x / COL), R = Math.round(9 * power) + 2;
+        for (var d = -R; d <= R; d++) { var j = i0 + d; if (j < 0 || j >= bank.length) continue; bank[j] -= Math.max(0, bank[j] - 1) * (1 - Math.abs(d) / (R + 1)) * .82 * power; }
+        y = H - rest(Math.max(0, i0)) * .6;
+      }
+      var k = W < 700 ? .72 : 1;
+      throwBits(Math.round(74 * power * k), x, y, dir * 250 * k, -235 * k * (.6 + .4 * power), 9);
+    }
+    function tossAt(x, y) { var k = W < 700 ? .74 : 1; throwBits(Math.round(96 * k), x, y, 0, -250 * k, 12); bits.slice(-Math.round(96 * k)).forEach(function (b) { b.vx = (rnd(-1, 1) + rnd(-1, 1)) * 74 * k; }); }
+    function stepAt(x) { if (heap) return; drop(x, -2.2); throwBits(5, x, top(Math.max(0, Math.min(W, x))) - 2, 0, -46, 5); }
+
     function onMove(e) { if (e.pointerType !== 'touch') kick(e.clientX, e.clientY); }
     function onTouch(e) { var p = e.touches && e.touches[0]; if (p) kick(p.clientX, p.clientY); }
 
@@ -84,6 +106,7 @@
         f = flakes[i];
         f.y += f.vy * dt; f.x += (wind * f.z + Math.cos(t * f.sw + f.ph) * f.am * .6) * dt;
         if (f.x < -44) f.x = W + 40; else if (f.x > W + 44) f.x = -40;
+        if (heap && heap.want && f.y > heap.y - heapTop(f.x) && f.y < heap.y && Math.abs(f.x - heap.x) < heap.w) { heap.h = Math.min(heap.max, heap.h + .25); flakes[i] = flake(false); continue; }
         if (f.y > top(Math.max(0, Math.min(W, f.x)))) { drop(f.x, f.r * .85); flakes[i] = flake(false); continue; }
         g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283);
         g.fillStyle = (f.z > .6 ? near : far) + (dark ? .22 + f.z * .5 : .30 + f.z * .5) + ')';
@@ -104,7 +127,8 @@
         b.vy += 430 * dt; if (b.vy > 105) b.vy += (105 - b.vy) * Math.min(1, dt * 7);   // light snow falls slowly
         b.vx *= 1 - Math.min(1, dt * 1.7);
         b.x += (b.vx + Math.sin(t * 5 + b.ph) * 11) * dt; b.y += b.vy * dt;
-        if (b.vy > 0 && b.y >= top(Math.max(0, Math.min(W, b.x)))) { drop(b.x, b.m * .5); bits.splice(i, 1); }
+        if (heap && b.vy > 0 && b.y >= heap.y - heapTop(b.x) && b.y < heap.y + 6 && Math.abs(b.x - heap.x) < heap.w) { heap.h = Math.min(heap.max, heap.h + .10); bits.splice(i, 1); }
+        else if (b.vy > 0 && b.y >= top(Math.max(0, Math.min(W, b.x)))) { drop(b.x, b.m * .5); bits.splice(i, 1); }
         else if (b.x < -30 || b.x > W + 30) bits.splice(i, 1);
       }
 
@@ -119,6 +143,17 @@
       var gr = g.createLinearGradient(0, H - cap * 1.3, 0, H);
       if (dark) { gr.addColorStop(0, '#EEF5F2'); gr.addColorStop(1, '#A9C2B8'); } else { gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(1, '#DCE6E1'); }
       g.fillStyle = gr; g.fill();
+      if (heap) {
+        heap.h += (heap.want * heap.max * .8 > heap.h ? dt * 9 : 0) - (heap.want ? 0 : dt * 12);
+        if (heap.h <= 0 && !heap.want) heap = null;
+        else if (heap.h > .5) {
+          g.beginPath(); g.moveTo(heap.x - heap.w, heap.y);
+          for (var hx = -heap.w; hx <= heap.w; hx += 4) g.lineTo(heap.x + hx, heap.y - heapTop(heap.x + hx) * (1 + .10 * Math.sin(hx * .19)));
+          g.lineTo(heap.x + heap.w, heap.y); g.closePath();
+          var hg = g.createLinearGradient(0, heap.y - heap.max, 0, heap.y); hg.addColorStop(0, dark ? '#F6FAF8' : '#FFFFFF'); hg.addColorStop(1, dark ? '#BCD0C7' : '#DCE6E1');
+          g.fillStyle = hg; g.fill(); if (!dark) { g.strokeStyle = 'rgba(134,158,149,.6)'; g.lineWidth = 1; g.stroke(); }
+        }
+      }
       g.fillStyle = dark ? 'rgba(246,250,248,.95)' : '#FFFFFF';
       g.strokeStyle = 'rgba(134,158,149,.7)'; g.lineWidth = .8;
       for (i = 0; i < bits.length; i++) { g.beginPath(); g.arc(bits[i].x, bits[i].y, bits[i].r, 0, 6.283); g.fill(); if (!dark) g.stroke(); }
@@ -142,9 +177,11 @@
     return {
       stop: stop,
       theme: function (d) { dark = !!d; },
+      kick: kickAt, toss: tossAt, step: stepAt,
+      heap: function (o) { if (o) heap = { x: o.x, y: o.y, w: o.w, max: o.h, h: 0, want: 1 }; else if (heap) heap.want = 0; },
       show: function (v) { if (dead) return; on = v; c.style.display = v ? '' : 'none'; if (v && !raf) raf = requestAnimationFrame(frame); },
       // for checks: how much snow lies on the ground, and how much is in the air after a kick
-      stats: function () { return { ground: bank.reduce(function (a, b) { return a + b; }, 0), airborne: bits.length, flakes: flakes.length, bank: bank.slice() }; }
+      stats: function () { return { ground: bank.reduce(function (a, b) { return a + b; }, 0), airborne: bits.length, heap: heap && heap.h, flakes: flakes.length, bank: bank.slice() }; }
     };
   }
 

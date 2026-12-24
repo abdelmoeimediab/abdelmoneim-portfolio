@@ -85,6 +85,22 @@
   function sig(s) { return esc(s).replace(/\{([^}]+)\}/g, '<em class="sig">$1</em>'); }
   var STAR = '<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z"/></svg>';
   function brand(name) { return lang === 'ar' ? '<bdi dir="ltr">' + esc(name) + '</bdi>' : esc(name); }
+  /* Accounts as one set of icons (owner, 2026-12-24). Brand glyphs from Simple Icons (CC0), all on the same 24px box; an account
+     without a glyph here keeps its name. The word stays as the link's label and tooltip. */
+  var SOCIAL_ICO = {
+    behance: 'M16.969 16.927a2.561 2.561 0 0 0 1.901.677 2.501 2.501 0 0 0 1.531-.475c.362-.235.636-.584.779-.99h2.585a5.091 5.091 0 0 1-1.9 2.896 5.292 5.292 0 0 1-3.091.88 5.839 5.839 0 0 1-2.284-.433 4.871 4.871 0 0 1-1.723-1.211 5.657 5.657 0 0 1-1.08-1.874 7.057 7.057 0 0 1-.383-2.393c-.005-.8.129-1.595.396-2.349a5.313 5.313 0 0 1 5.088-3.604 4.87 4.87 0 0 1 2.376.563c.661.362 1.231.87 1.668 1.485a6.2 6.2 0 0 1 .943 2.133c.194.821.263 1.666.205 2.508h-7.699c-.063.79.184 1.574.688 2.187ZM6.947 4.084a8.065 8.065 0 0 1 1.928.198 4.29 4.29 0 0 1 1.49.638c.418.303.748.711.958 1.182.241.579.357 1.203.341 1.83a3.506 3.506 0 0 1-.506 1.961 3.726 3.726 0 0 1-1.503 1.287 3.588 3.588 0 0 1 2.027 1.437c.464.747.697 1.615.67 2.494a4.593 4.593 0 0 1-.423 2.032 3.945 3.945 0 0 1-1.163 1.413 5.114 5.114 0 0 1-1.683.807 7.135 7.135 0 0 1-1.928.259H0V4.084h6.947Zm-.235 12.9c.308.004.616-.029.916-.099a2.18 2.18 0 0 0 .766-.332c.228-.158.411-.371.534-.619.142-.317.208-.663.191-1.009a2.08 2.08 0 0 0-.642-1.715 2.618 2.618 0 0 0-1.696-.505h-3.54v4.279h3.471Zm13.635-5.967a2.13 2.13 0 0 0-1.654-.619 2.336 2.336 0 0 0-1.163.259 2.474 2.474 0 0 0-.738.62 2.359 2.359 0 0 0-.396.792c-.074.239-.12.485-.137.734h4.769a3.239 3.239 0 0 0-.679-1.785l-.002-.001Zm-13.813-.648a2.254 2.254 0 0 0 1.423-.433c.399-.355.607-.88.56-1.413a1.916 1.916 0 0 0-.178-.891 1.298 1.298 0 0 0-.495-.533 1.851 1.851 0 0 0-.711-.274 3.966 3.966 0 0 0-.835-.073H3.241v3.631h3.293v-.014ZM21.62 5.122h-5.976v1.527h5.976V5.122Z',
+    linkedin: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
+    instagram: 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077',
+    youtube: 'M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z',
+    tiktok: 'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z'
+  };
+  function socialLinks(list) {
+    return '<span class="soc" role="list">' + list.map(function (s) {
+      var d = SOCIAL_ICO[String(s.name).toLowerCase().replace(/[^a-z]/g, '')];
+      return '<a class="soc__a' + (d ? '' : ' soc__a--word') + '" role="listitem" href="' + esc(s.url) + '" target="_blank" rel="noopener me" aria-label="' + esc(s.name) + '" title="' + esc(s.name) + '">' +
+        (d ? '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>' : brand(s.name)) + '</a>';
+    }).join('') + '</span>';
+  }
   // A project's client is one of `companies` (by id); projects without one are independent work.
   function clientById(id) { return id ? companyById(id) : null; }
   function clientName(c) { if (!c) return esc(ui().independent); return lang === 'ar' ? esc(coName(c)) : esc(c.nameEn); }
@@ -859,12 +875,17 @@
      the logo chapter can draw them and the versions chapter can recolour them with the brand's exact codes. */
   function idT(o) { return !o ? '' : lang === 'ar' ? (o.ar || '') : esc(o.en || ''); }       // owner copy, AR may hold <bdi>
   function idBrand(s) { return '<span lang="en" dir="ltr">' + esc(s) + '</span>'; }        // brand copy stays in its language
-  function idLabel(ch, n) {
-    return '<p class="idn-label" data-ir><span class="idn-label__n">' + String(n).padStart(2, '0') + '</span>' + idT(ch.label) + '</p>';
-  }
+  // What a brand's page needs beyond its chapters. DÉA (2026-12-24): its two studio product photos (white ground, laid on the
+  // brand's own grounds with multiply, as its guide says) and which product each product colour belongs to.
+  var IDN_LOOK = {
+    'dea-identity': { hero: 'assets/identity/dea/pack-creme.webp', divider: 'assets/identity/dea/pack-serum.webp',
+      products: { '#FAACCD': ['assets/identity/dea/pack-creme.webp', 'soft'], '#6EA99E': ['assets/identity/dea/pack-serum.webp', 'calm'] } }
+  };
+  // the accent of the É as a flat shape (the polygon of mark_charcoal.svg)
+  function idAccent(cls) { return '<i class="idn-accent ' + cls + '" aria-hidden="true"></i>'; }
   function idImg(src, cls, alt) { return '<img class="' + (cls || '') + '" src="' + esc(src) + '" alt="' + esc(alt || '') + '" loading="lazy" decoding="async">'; }
   function identityView(p) {
-    var I = p.identity, th = I.theme, t = ui(), n = 0;
+    var I = p.identity, th = I.theme, t = ui(), look = IDN_LOOK[p.id] || {};
     // the brand: a client, or (a collection's project) the name written in the project itself
     var c = companyById(p.client) || { id: '', nameEn: I.brand.en, nameAr: I.brand.ar }, home = brandHome(p);
     var homeName = p.client ? coName(c) : collOf(p.collection)[lang][0];
@@ -873,9 +894,10 @@
       ';--i-head:\'' + th.head + '\', Georgia, serif;--i-text:\'' + th.text + '\', \'Schibsted Grotesk\', sans-serif;' +
       (th.headAr ? '--i-head-ar:\'' + th.headAr + '\', \'Alexandria\', sans-serif;--i-text-ar:\'' + th.textAr + '\', \'Alexandria\', sans-serif;' : '') +
       Object.keys(th.extra || {}).map(function (k) { return '--i-' + k + ':' + th.extra[k] + ';'; }).join('');
-    var html = '<article class="idn' + (I.cover ? ' idn--x' : '') + '" style="' + esc(vars) + '" data-idn>' + (I.cover ? IDN_X.cover(I.cover, p, I) :
-      '<header class="idn-hero">' +
+    var html = '<article class="idn' + (I.cover ? ' idn--x' : ' idn--s') + '" style="' + esc(vars) + '" data-idn>' + (I.cover ? IDN_X.cover(I.cover, p, I) :
+      '<header class="idn-hero' + (look.hero ? ' has-pack' : '') + '">' +
         '<h1 class="sr-only">' + esc(p[lang].title) + '</h1>' +
+        (look.hero ? '<div class="idn-hero__stage" aria-hidden="true">' + idAccent('idn-accent--hero') + '<img class="idn-pack" src="' + esc(look.hero) + '" alt="" decoding="async"></div>' : '') +
         '<div class="idn-hero__top" data-ir><span>' + esc(p[lang].title) + '</span>' +
           '<span>' + esc(t.idnKind) + ' · ' + esc(I.year) + '</span></div>' +
         '<div class="idn-hero__logo" data-svg="' + esc(I.logo) + '" role="img" aria-label="' + esc(c.nameEn) + '"></div>' +
@@ -886,18 +908,18 @@
       '</header>');
     I.chapters.forEach(function (ch) {
       if (IDN_X[ch.type]) { html += IDN_X[ch.type](ch, p, I); return; }
-      if (ch.type !== 'close' && ch.label) n++;
-      var head = function () { return (ch.label ? idLabel(ch, n) : '') + (ch.title ? '<h2 class="idn-title" data-ir>' + idT(ch.title) + '</h2>' : ''); };
+      // chapter labels (01 The name) stay in the content but are not drawn: the title says it
+      var head = function () { return (ch.title ? '<h2 class="idn-title" data-ir>' + idT(ch.title) + '</h2>' : ''); };
       var text = ch.text ? '<p class="idn-text" data-ir>' + idT(ch.text) + '</p>' : '';
       if (ch.type === 'story') {
         var side = ch.images
           ? '<div class="idn-photos idn-photos--' + ch.images.length + '">' + ch.images.map(function (s) { return '<figure class="idn-fig" data-iclip>' + idImg(s) + '</figure>'; }).join('') +
             (ch.note ? '<p class="idn-note">' + idT(ch.note) + '</p>' : '') + '</div>'
           : '<div class="idn-field" style="background:' + tone(ch.accent) + '" data-iclip><span class="idn-mark" data-svg="' + esc(I.mark) + '" data-mark></span></div>';
-        html += '<section class="idn-sec idn-story"><div class="idn-story__copy">' + head() + text +
+        html += '<section class="idn-sec idn-story idn-story--' + (ch.images ? ch.images.length : 'mark') + '"><div class="idn-story__copy">' + head() + text +
           (ch.quote ? '<p class="idn-quote" data-ir>' + idBrand(ch.quote) + '</p>' : '') + '</div>' + side + '</section>';
       } else if (ch.type === 'statement') {
-        html += '<section class="idn-sec idn-statement">' + idLabel(ch, n) +
+        html += '<section class="idn-sec idn-statement">' +
           '<blockquote class="idn-statement__q" data-ir>' + idBrand(ch.quote) + '</blockquote>' +
           '<span class="idn-mark idn-mark--soft" data-svg="' + esc(I.mark) + '" data-mark></span>' + text + '</section>';
       } else if (ch.type === 'traits') {
@@ -905,12 +927,12 @@
           '<div class="idn-table" role="table"><div class="idn-row idn-row--head" role="row"><span role="columnheader">' + idT(ch.is) + '</span><span role="columnheader">' + idT(ch.isnt) + '</span></div>' +
           ch.rows.map(function (r) { return '<div class="idn-row" role="row" data-ir><span role="cell">' + idBrand(r[0]) + '</span><span role="cell"><s>' + idBrand(r[1]) + '</s></span></div>'; }).join('') + '</div></section>';
       } else if (ch.type === 'logo') {
-        html += '<section class="idn-sec idn-logo"><div class="idn-logo__copy">' + head() + text +
-          '<ol class="idn-rules">' + ch.rules.map(function (r) { var v = r[lang] || r.en; return '<li data-ir><b>' + esc(v[0]) + '</b><span>' + esc(v[1]) + '</span></li>'; }).join('') + '</ol></div>' +
-          '<div class="idn-logo__stage"><div class="idn-build" data-svg="' + esc(I.wordmark) + '" data-build role="img" aria-label="' + esc(c.nameEn) + '"></div></div></section>';
+        html += '<section class="idn-sec idn-logo"><div class="idn-logo__copy">' + head() + text + '</div>' +
+          '<div class="idn-logo__stage"><div class="idn-build" data-svg="' + esc(I.wordmark) + '" data-build role="img" aria-label="' + esc(c.nameEn) + '"></div></div>' +
+          '<ul class="idn-rules">' + ch.rules.map(function (r) { var v = r[lang] || r.en; return '<li data-ir><b>' + esc(v[0]) + '</b><span>' + esc(v[1]).replace(/[X½] ÷ [\d.]+/g, '<bdi dir="ltr">$&</bdi>') + '</span></li>'; }).join('') + '</ul></section>';
       } else if (ch.type === 'versions') {
         html += '<section class="idn-sec idn-versions">' + head() + '<div class="idn-tiles">' + ch.items.map(function (v) {
-          return '<figure class="idn-tile" style="background:' + tone(v.bg) + ';color:' + tone(v.ink) + '" data-iclip><span class="idn-tile__logo" data-svg="' + esc(I.logo) + '"></span>' +
+          return '<figure class="idn-tile" data-iclip><div style="background:' + tone(v.bg) + ';color:' + tone(v.ink) + '"><span class="idn-tile__logo" data-svg="' + esc(I.logo) + '"></span></div>' +
             '<figcaption>' + esc(lang === 'ar' ? v.ar : v.en) + '</figcaption></figure>';
         }).join('') + '</div>' + text + '</section>';
       } else if (ch.type === 'colours') {
@@ -924,7 +946,8 @@
               '<span class="idn-chip__role">' + esc(lang === 'ar' ? k.ar : k.en) + '</span></button>';
           }).join('') + '</div>' +
           (!ch.product ? '' : '<p class="idn-sub" data-ir>' + idT(ch.productLabel) + '</p><div class="idn-prod">' + ch.product.map(function (k) {
-            return '<button type="button" class="idn-swatch" data-hex="' + k.hex + '" data-chip><i style="background:' + k.hex + '"></i><span>' + esc(k.name) +
+            var pk = (look.products || {})[k.hex];
+            return '<button type="button" class="idn-swatch' + (pk ? ' has-pack' : '') + '" data-hex="' + k.hex + '" data-chip>' + (pk ? '<span class="idn-swatch__pic" style="background:' + tone(pk[1]) + '">' + idImg(pk[0], 'idn-pack', k.en) + '</span>' : '') + '<i style="background:' + k.hex + '"></i><span class="idn-swatch__t">' + esc(k.name) +
               '<small dir="ltr" data-hexout>' + k.hex + '</small><small>' + idBrand(k.en) + '</small></span></button>';
           }).join('') + '</div>') + '</section>';
       } else if (ch.type === 'type') {
@@ -950,8 +973,8 @@
           '<div class="idn-avoid"><p class="idn-tag idn-tag--x"><b>' + idT(ch.avoidLabel) + '</b>' + idT(ch.avoidText) + '</p><div class="idn-avoid__grid">' +
             ch.avoid.map(function (s) { return '<figure class="idn-fig" data-iclip>' + idImg(s) + '</figure>'; }).join('') + '</div></div></section>';
       } else if (ch.type === 'divider') {
-        html += '<section class="idn-sec idn-divider">' + idLabel(ch, n) + '<h2 class="idn-divider__t" data-ir>' + idT(ch.title) + '</h2>' +
-          '<span class="idn-mark" data-svg="' + esc(I.mark) + '" data-mark></span></section>';
+        html += '<section class="idn-sec idn-divider"><h2 class="idn-divider__t" data-ir>' + idT(ch.title) + '</h2>' +
+          (look.divider ? '<img class="idn-pack idn-divider__pack" src="' + esc(look.divider) + '" alt="" loading="lazy" decoding="async" data-iclip>' : '<span class="idn-mark" data-svg="' + esc(I.mark) + '" data-mark></span>') + '</section>';
       } else if (ch.type === 'instagram') {
         html += '<section class="idn-sec idn-insta"><div>' + head() + text + '</div>' +
           '<div class="idn-profile" data-iclip lang="en" dir="ltr"><div class="idn-profile__top">' + idImg(ch.avatar, 'idn-profile__avatar') +
@@ -964,7 +987,7 @@
         }).join('') + '</div></section>';
       } else if (ch.type === 'gallery') {
         html += '<section class="idn-sec idn-gallery">' + head() + text + '<div class="idn-gallery__row">' +
-          ch.images.map(function (s) { return '<figure class="idn-fig" data-iclip>' + idImg(s) + '</figure>'; }).join('') + '</div></section>';
+          ch.images.map(function (s) { return '<figure class="idn-fig' + (/1080x1920/.test(s) ? ' is-tall' : '') + '" data-iclip>' + idImg(s) + '</figure>'; }).join('') + '</div></section>';
       } else if (ch.type === 'close') {
         html += '<footer class="idn-sec idn-close"><div class="idn-close__logo" data-svg="' + esc(I.logo) + '" data-ir></div>' +
           '<p class="idn-quote" data-ir>' + idBrand(ch.quote) + '</p><p class="idn-credit" data-ir>' + idT(ch.credit) + '</p>' +
@@ -978,10 +1001,13 @@
      Up to 900px a brand guideline is not reflowed: it is laid out once at BOARD px, like a presentation, and the whole
      thing is scaled to the screen, so every phone shows the same boards in the same proportions. Pinch-zoom is the
      browser's own (the viewport tag never limits it). The scale is one number, --bz, used by .idn in main.css. */
-  var BOARD = 960, BOARD_MQ = window.matchMedia('(max-width: 900px)');
+  // A guideline built from the base chapters (.idn--s, DÉA) is composed as upright boards 720px wide, so its running text
+  // reads at 14 to 16px on a phone; the fuller set (.idn--x, Farha) keeps its 960px landscape boards.
+  var BOARD = 960, BOARD_S = 720, BOARD_MQ = window.matchMedia('(max-width: 900px)');
   function fitBoards(art) {
+    var base = art.classList.contains('idn--s') ? BOARD_S : BOARD;
     var fit = function () {
-      if (BOARD_MQ.matches) art.style.setProperty('--bz', (document.documentElement.clientWidth / BOARD).toFixed(5)); else art.style.removeProperty('--bz');
+      if (BOARD_MQ.matches) art.style.setProperty('--bz', (document.documentElement.clientWidth / base).toFixed(5)); else art.style.removeProperty('--bz');
       if (ST) ST.refresh();
     };
     fit();
@@ -1233,8 +1259,10 @@
       r.addEventListener('input', function () { cmp.style.setProperty('--x', r.value + '%'); });
     });
     if (!motion) return;
+    var first = $$('.idn-hero [data-ir]', art);   // the cover is on screen from the start: it never waits for a scroll
+    if (first.length) { var ftl = G.timeline({ delay: .25 }); wwIn(first, 'parent', 0, ftl); cleanups.push(function () { ftl.kill(); }); }
     $$('[data-ir]', art).forEach(function (el) {
-      wwIn(el, 'parent', el);
+      if (first.indexOf(el) === -1) wwIn(el, 'parent', el);
     });
     $$('[data-iclip]', art).forEach(function (el) {
       wwIn(el, 'media', el);
@@ -1244,6 +1272,14 @@
     $$('.idn-row s', art).forEach(function (s) {
       ST.create({ trigger: s, start: 'top 85%', once: true, onEnter: function () { s.classList.add('is-struck'); } });
     });
+    // DÉA's hero: the accent slides in along its own slant and the product settles on it; both drift apart a little on scroll
+    var stg = $('.idn-hero__stage', art);
+    if (stg) {
+      var acc = $('.idn-accent', stg), pk = $('.idn-pack', stg);
+      var htl = G.timeline({ delay: .1 }).from(acc, { xPercent: -26, yPercent: 26, autoAlpha: 0, duration: 1.1, ease: 'expo.out' }, 0).from(pk, { y: 46, autoAlpha: 0, duration: 1.1, ease: 'expo.out' }, .18);
+      G.to(stg, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.idn-hero', start: 'top top', end: 'bottom top', scrub: true } });
+      cleanups.push(function () { htl.kill(); });
+    }
     // the hero logo drifts up a little as the page scrolls
     if ($('.idn-hero', art)) G.to('.idn-hero__logo', { yPercent: -12, ease: 'none', scrollTrigger: { trigger: '.idn-hero', start: 'top top', end: 'bottom top', scrub: true } });
   }
@@ -2202,9 +2238,7 @@
           (good ? '<p class="fit__sound" style="--i:' + list.length + '"><b>' + esc(k.soundLike) + '</b> ' + esc(k.soundLine) + '</p>' : '') +
         '</div></div></div>';
     };
-    var socials = c.socials.map(function (s) {
-      return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>';
-    }).join('') + cvLink('u');
+    var socials = socialLinks(c.socials) + cvLink('u');
     // moving rows: client logos (one colour) one way, their industries the other
     var seenCo = {}, logos = (S.companies || []).filter(function (co) {
       var g = groupOf(co.id), id = g ? g.id : co.id;
@@ -2233,7 +2267,7 @@
             '<a class="chat__way" href="' + esc(c.tel) + '"><span>' + esc(t.phone) + '</span><bdi dir="ltr" data-fit>' + esc(c.phone) + '</bdi></a>' +
             '<a class="chat__way" href="mailto:' + esc(c.email) + '"><span>' + esc(t.email) + '</span><bdi dir="ltr" data-fit>' + esc(c.email) + '</bdi></a>' +
           '</div>' +
-          '<p class="chat__socials">' + socials + '</p>' +
+          '<div class="chat__socials">' + socials + '</div>' +
         '</div>' +
       '</section>' +
       '<section class="lrows" aria-label="' + esc(k.built.join('')) + '">' +
@@ -2252,48 +2286,95 @@
   var CV_T = { en: 'View my CV', ar: 'السيرة الذاتية <bdi dir="ltr">(CV)</bdi>' };
   // CV in the full-screen menu (same {signature} letters as the other items) and in the page title
   var CV_NAV = { en: { bar: 'CV', menu: 'C{V}' }, ar: { bar: 'السيرة الذاتية', menu: 'السيرة الذاتية' } };
-  var CV_PAGE = {
-    en: { title: 'CV', intro: 'My one-page CV, right here and as a PDF.', download: 'Download PDF', note1: 'A4 · One page', note2: 'ATS-friendly PDF · All links work' },
-    ar: { title: 'السيرة الذاتية', intro: 'السيرة الذاتية في صفحة واحدة، هنا وكملف <bdi dir="ltr">PDF</bdi>.', download: 'حمّل الـ <bdi dir="ltr">PDF</bdi>', note1: 'مقاس A4 · صفحة واحدة', note2: 'ملف <bdi dir="ltr">PDF</bdi> مناسب لأنظمة التوظيف <bdi dir="ltr">(ATS)</bdi> · كل اللينكات شغالة' }
-  };
-
-  // The CV page: the one-page A4 CV inside the site. Its sheet is loaded from assets/cv/sheet.htm (same text as the PDF)
-  // and scaled with a transform so it keeps its exact line breaks: full width on phones, at most 760px wide on desktop.
+  /* The CV page (owner, 2026-12-24): a page of the site, not a sheet of paper on it. Same type, same rail, real text at
+     reading size on every phone; the words come from assets/js/cv.js. The timeline draws itself as you read down it. The
+     exact A4 sheet is still here for Ctrl + P only (.cv-print), and as the PDF. */
+  // stressed words, and in Arabic every Latin or number run kept in its own direction
+  function cvTxt(str) {
+    var iso = function (x) {
+      if (lang !== 'ar') return esc(x);
+      return x.split(/([A-Za-z0-9](?:[A-Za-z0-9 .,&+\/'’%–-]*[A-Za-z0-9%+])?)/).map(function (q, i) { return i % 2 ? '<bdi dir="ltr">' + esc(q) + '</bdi>' : esc(q); }).join('');
+    };
+    return String(str).split('**').map(function (q, i) { return i % 2 ? '<strong>' + iso(q) + '</strong>' : iso(q); }).join('');
+  }
+  function cvButton(c, D) {
+    return '<a class="btn cv-dl" href="' + D.file + '" download="' + D.save + '" type="application/pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="cv-dl__a" d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg>' + cvTxt(c.download) + '</a>';
+  }
   function cvView() {
-    var c = CV_PAGE[lang === 'ar' ? 'ar' : 'en'];
+    var D = window.CV_DATA, c = D[lang] || D.en, k = S.contact, out = function (u, x, cls) { return '<a class="u ' + (cls || '') + '" href="' + esc(u) + '"' + (/^http/.test(u) ? ' target="_blank" rel="noopener"' : '') + '>' + x + '</a>'; };
+    var ltr = function (x) { return '<bdi dir="ltr">' + esc(x) + '</bdi>'; };
+    var sec = function (id, title, body) { return '<section class="cv-sec cv-' + id + '" aria-labelledby="cv-' + id + '"><h2 class="cv-h" id="cv-' + id + '" data-cvr>' + cvTxt(title) + '</h2><div class="cv-body">' + body + '</div></section>'; };
+    var place = function (j) { return '<p class="cv-job__when"><b>' + cvTxt(j.when) + '</b><span>' + cvTxt(j.place) + '</span></p>'; };
+    var title = function (j) { return '<h3 class="cv-job__role">' + cvTxt(j.role) + '</h3><p class="cv-job__org">' + cvTxt(j.org) + '</p>'; };
     return '' +
-      '<section class="page cvp">' +
-        '<h1 class="page-title"><span class="line-mask"><span data-split>' + esc(c.title) + '</span></span></h1>' +
-        '<div class="cvp__head">' +
-          '<p class="page-intro" data-rise>' + c.intro + '</p>' +   // owner copy, may hold <bdi>
-          '<a class="btn btn--ink" href="/Abdelmoneim_Ashraf_Diab_CV.pdf" download="Abdelmoneim_Ashraf_Diab_CV.pdf" type="application/pdf" data-rise>' +
-            '<span class="btn__glyph" aria-hidden="true"></span>' + c.download + '</a>' +
-        '</div>' +
-        '<div class="cvp__plate"><div class="cvp__fit" id="cvFit"></div></div>' +
-        '<p class="cvp__note"><span>' + esc(c.note1) + '</span><span>' + c.note2 + '</span></p>' +
-      '</section>';
+      '<article class="cv" id="cvPage">' +
+        '<header class="cv-top">' +
+          '<h1 class="cv-name" aria-label="' + esc(c.name) + '"><span data-split>' + esc(c.name) + '</span></h1>' +
+          '<p class="cv-role" data-rise>' + cvTxt(c.role) + '</p>' +
+          '<ul class="cv-fields" data-rise>' + c.fields.map(function (f) { return '<li>' + cvTxt(f) + '</li>'; }).join('') + '</ul>' +
+          '<div class="cv-act" data-rise>' + cvButton(c, D) + '<span class="cv-act__n">' + cvTxt(c.note) + '</span></div>' +
+          '<dl class="cv-facts" data-rise>' +
+            '<div><dt>' + esc(c.facts.phone[0]) + '</dt><dd>' + out(k.tel, ltr(k.phone)) + '</dd></div>' +
+            '<div><dt>' + esc(c.facts.email[0]) + '</dt><dd>' + out('mailto:' + k.email, ltr(k.email)) + '</dd></div>' +
+            '<div><dt>LinkedIn</dt><dd>' + out(D.linkedin, ltr('/in/abdelmoneimdiab')) + '</dd></div>' +
+            '<div><dt>' + esc(c.facts.address[0]) + '</dt><dd>' + cvTxt(c.facts.address[1]) + '</dd></div>' +
+            '<div><dt>' + esc(c.facts.born[0]) + '</dt><dd>' + ltr(c.facts.born[1]) + '</dd></div>' +
+          '</dl>' +
+        '</header>' +
+        sec('profile', c.h.profile, '<p class="cv-lead" data-cvw>' + cvTxt(c.profile) + '</p>' + c.more.map(function (m) { return '<p class="cv-more" data-cvr>' + cvTxt(m) + '</p>'; }).join('') +
+          '<ul class="cv-nums">' + c.nums.map(function (n) { return '<li data-cvr><b dir="ltr"><span data-cvn="' + n[0] + '">' + n[0] + '</span>' + n[1] + '</b><span>' + esc(n[2]) + '</span></li>'; }).join('') + '</ul>') +
+        sec('work', c.h.work, '<ol class="cv-jobs"><li class="cv-rail" aria-hidden="true"><i></i></li>' + c.jobs.map(function (j) {
+          return '<li class="cv-job' + (j.now ? ' is-now' : '') + '"><i class="cv-job__dot" aria-hidden="true"></i><div data-cvr>' + place(j) + title(j) + (j.also ? '<div class="cv-job__also">' + place(j.also) + title(j.also) + '</div>' : '') + '</div>' +
+            '<ul class="cv-job__pts">' + j.points.map(function (x) { return '<li data-cvr>' + cvTxt(x) + '</li>'; }).join('') + '</ul></li>';
+        }).join('') + '</ol>') +
+        sec('skills', c.h.skills, c.skills.map(function (g) {
+          return '<div class="cv-skill"><h3 data-cvr>' + cvTxt(g[0]) + '</h3><ul>' + g[1].map(function (x) { return '<li data-cvr>' + cvTxt(x) + '</li>'; }).join('') + '</ul></div>';
+        }).join('')) +
+        sec('edu', c.h.edu, '<div class="cv-line" data-cvr><b>' + esc(c.edu[0]) + '</b><span>' + esc(c.edu[1]) + '</span><time>' + ltr(c.edu[2]) + '</time></div>') +
+        sec('langs', c.h.langs, c.langs.map(function (l) { return '<div class="cv-line" data-cvr><b>' + esc(l[0]) + '</b><span>' + cvTxt(l[1]) + '</span></div>'; }).join('')) +
+        sec('certs', c.h.certs, D.certs.map(function (t) {
+          var inner = '<b lang="en" dir="ltr">' + esc(t[0]) + '</b><span><bdi dir="ltr" lang="en">' + esc(t[1]) + '</bdi>' + (t[4] ? ' · ' + esc(c.id) + ' <bdi dir="ltr">' + esc(t[4]) + '</bdi>' : '') + '</span>' + (t[2] ? '<time>' + cvTxt(t[2][lang] || t[2].en) + '</time>' : '');
+          return t[3] ? '<a class="cv-line cv-line--a" href="' + esc(t[3]) + '" target="_blank" rel="noopener" data-cvr>' + inner + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8.5 7H17v8.5"/></svg><span class="sr-only">' + esc(c.see) + '</span></a>' : '<div class="cv-line" data-cvr>' + inner + '</div>';
+        }).join('')) +
+        '<footer class="cv-end"><h2 class="cv-end__t" data-cvr>' + cvTxt(c.h.end) + '</h2>' +
+          '<div class="cv-end__l" data-cvr>' + out(D.site, ltr('www.abdelmoneimdiab.com')) + out(D.behance, ltr('behance.net/bodadiab')) + out('mailto:' + k.email, ltr(k.email)) + out(k.tel, ltr(k.phone)) + '</div>' +
+          '<div data-cvr>' + cvButton(c, D) + '</div></footer>' +
+      '</article><div class="cv-print" aria-hidden="true" hidden></div>';
   }
   function bindCv() {
-    var box = $('#cvFit', view), dead = false;
-    if (!box) return;
+    var page = $('#cvPage', view), dead = false;
+    if (!page) return;
     cleanups.push(function () { dead = true; });
-    fetch('/assets/cv/sheet.htm').then(function (res) { if (!res.ok) throw new Error(res.status); return res.text(); }).then(function (html) {
-      if (dead) return;
-      box.innerHTML = html;
-      var sheet = $('#cvSheet', box);
-      var fit = function () {
-        var W = sheet.offsetWidth, H = sheet.offsetHeight, k = Math.min(1, box.clientWidth / W);
-        sheet.style.transform = k < 1 ? 'scale(' + k.toFixed(4) + ')' : '';
-        box.style.height = Math.round(H * k) + 'px';
-        if (lenis) lenis.resize();
-        if (window.ScrollTrigger) ScrollTrigger.refresh();
-      };
-      fit();
-      window.addEventListener('resize', fit);
-      if (document.fonts) document.fonts.ready.then(function () { if (!dead) fit(); });
-      cleanups.push(function () { window.removeEventListener('resize', fit); });
-    }).catch(function () {
-      if (!dead) box.innerHTML = '<p class="empty-note"><a class="u" href="/Abdelmoneim_Ashraf_Diab_CV.pdf">Abdelmoneim_Ashraf_Diab_CV.pdf</a></p>';
+    // printing: the A4 sheet, fetched once the page itself is up
+    var idle = setTimeout(function () {
+      fetch('/assets/cv/sheet.htm').then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
+        var box = $('.cv-print', view); if (dead || !box || !html) return;
+        box.innerHTML = html; box.hidden = false;
+        if (document.fonts && document.fonts.load) { document.fonts.load("9pt 'CV Sans'"); document.fonts.load("700 9pt 'CV Sans'"); }
+      }, function () {});
+    }, 1500);
+    cleanups.push(function () { clearTimeout(idle); });
+    if (!motion) return;
+    // the first paragraph arrives word by word, the rest in small steps as each part comes up the screen
+    var lead = $('[data-cvw]', page);
+    if (lead) {
+      var sp = Split && lang === 'en' ? new Split(lead, { type: 'words' }) : null;
+      if (sp) cleanups.push(function () { sp.revert(); });
+      wwIn(sp ? sp.words : [lead], 'copy', lead);
+    }
+    var items = $$('[data-cvr]', page);
+    G.set(items, { autoAlpha: 0, y: 18 });
+    var made = ST.batch(items, { start: 'top 90%', once: true, onEnter: function (b) { G.to(b, { autoAlpha: 1, y: 0, duration: .8, ease: M.ui, stagger: .055, clearProps: 'transform,opacity,visibility' }); } });
+    cleanups.push(function () { made.forEach(function (t) { t.kill(); }); });
+    // the timeline: its line follows the reading, each role lights its dot as the line gets there
+    var jobs = $('.cv-jobs', page), line = $('.cv-rail i', page);
+    var draw = G.fromTo(line, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: jobs, start: 'top 62%', end: 'bottom 62%', scrub: .4 } });
+    cleanups.push(function () { draw.kill(); });
+    $$('.cv-job', jobs).forEach(function (j) { var t = ST.create({ trigger: j, start: 'top 62%', onToggle: function (s) { if (s.isActive || s.progress === 1) j.classList.add('is-read'); }, onLeaveBack: function () { j.classList.remove('is-read'); } }); cleanups.push(function () { t.kill(); }); });
+    $$('[data-cvn]', page).forEach(function (n) {
+      var end = +n.getAttribute('data-cvn'); if (end < 5) return;
+      var o = { v: 0 }, t = ST.create({ trigger: n, start: 'top 90%', once: true, onEnter: function () { G.to(o, { v: end, duration: 1.4, ease: M.ui, onUpdate: function () { n.textContent = Math.round(o.v); } }); } });
+      cleanups.push(function () { t.kill(); G.killTweensOf(o); });
     });
   }
   function cvLink(cls) { return '<a class="' + cls + '" href="#/cv">' + CV_T[lang === 'ar' ? 'ar' : 'en'] + '</a>'; }
@@ -2914,7 +2995,7 @@
     if (document.fonts) document.fonts.ready.then(fitName);
   }
 
-  var glNow = null, heroTop = null, heroFade = [.54, .96];   // the hologram on screen, and where its bottom fade runs in the hero
+  var glNow = null, heroTop = null, heroFade = [.54, .96, 0, 1];   // the hologram on screen, and where its bottom fade runs in the hero
   // Desktop: the giant name is sized to fill the hero width on one line.
   function fitName() {
     var el = $('#heroName');
@@ -2925,9 +3006,6 @@
       el.style.fontSize = '';
       var widest = Math.max.apply(null, $$('.hero__word', el).map(function (w) { return w.getBoundingClientRect().width; })), line = el.clientWidth;
       if (widest > line) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * line / widest * .985).toFixed(2) + 'px';
-      heroFade = [.6, .96];
-      heroTop = null;
-      if (glNow) { glNow.fadeHero = heroFade; glNow.topHero = null; }
       $('#hero').style.removeProperty('--fig-top'); $('#hero').style.removeProperty('--fig-h');
       $('#hero').style.removeProperty('--fade-a'); $('#hero').style.removeProperty('--fade-b');
       // phones: the portrait starts below the buttons, never under them (owner, 2026-12-12)
@@ -2937,8 +3015,16 @@
         var need = copy.offsetTop + copy.offsetHeight + 14 + (parseFloat(getComputedStyle(hero).getPropertyValue('--fig-lift')) || 0), room = hero.offsetHeight - need;
         // short phones: the hero grows a little past the screen so the portrait keeps a real size below the buttons
         if (room < 300) { hero.style.minHeight = (need + 300) + 'px'; room = 300; }
-        hero.style.setProperty('--fig-max', room + 'px');
+        // the hologram is half as tall again as that room (owner, 2026-12-24): its head stands behind the buttons and the
+        // tagline, quieter there, and the full figure below them
+        var lift = parseFloat(getComputedStyle(hero).getPropertyValue('--fig-lift')) || 0;
+        var tall = Math.min(room * 1.52, hero.clientWidth * 1.46), at = hero.offsetHeight - lift - tall;
+        hero.style.setProperty('--fig-max', Math.round(tall) + 'px');
+        heroFade = [.62, .97, 0, 1];
+        heroTop = [(copy.offsetTop + copy.offsetHeight - at) / tall - .02, (copy.offsetTop + copy.offsetHeight - at) / tall + .09];
+        if (glNow) { glNow.fadeHero = heroFade; glNow.topHero = heroTop; }
       }
+      holoInk();
       return;
     }
     el.style.fontSize = '';
@@ -2960,8 +3046,11 @@
     var base = el.offsetTop + pt + (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
     var ink = base + Math.max(0, m.actualBoundingBoxDescent) + Math.max(8, window.innerHeight * .008);
     // it reaches up behind the name (owner, 2026-12-23): the letters stay in front and the figure is quieter behind them
-    var cap = base - m.actualBoundingBoxAscent, top = ink - (ink - cap) * .62, H = Math.min((copy.offsetTop - top) / .585, h.clientWidth * .82);
-    heroFade = [(copy.offsetTop - top) / H - .14, (copy.offsetTop - top) / H + .045];
+    // A third bigger than the room between name and copy (owner, 2026-12-24): the head fills the height of the letters and
+    // the body goes on behind the tagline at a share of its strength, so the words sit inside the projection.
+    var cap = base - m.actualBoundingBoxAscent, top = cap + (ink - cap) * .14, H = Math.min((copy.offsetTop - top) / .585 * 1.3, h.clientWidth * .98);
+    var tag = $('.hero__title', copy), low = copy.offsetTop + (tag ? tag.offsetTop + tag.offsetHeight : 60);
+    heroFade = [(copy.offsetTop - top) / H - .10, (copy.offsetTop - top) / H + .05, theme() === 'dark' ? .40 : .30, (low - top) / H + .06];
     heroTop = [(ink - top) / H - .035, (ink - top) / H + .03];
     if (glNow) glNow.topHero = heroTop;
     if (glNow) glNow.fadeHero = heroFade;
@@ -2969,6 +3058,81 @@
     h.style.setProperty('--fig-h', Math.round(H) + 'px');
     h.style.setProperty('--fade-a', (heroFade[0] * 100).toFixed(1) + '%');
     h.style.setProperty('--fade-b', (heroFade[1] * 100).toFixed(1) + '%');
+    holoInk();
+  }
+
+  /* The hero's words where the hologram passes behind them (owner, 2026-12-24): a slow emerald and gold interference in
+     their own ink, strongest over the middle of the figure and gone at its sides. Every stop of it keeps the contrast of
+     plain text on both canvases. The name is one gradient seen through its letters: each letter only holds its own
+     offset, so the letters can move (entrance, stretch) and the light stays whole. */
+  function holoInk() {
+    var name = $('#heroName'), fig = $('#heroSlot'), hero = $('#hero');
+    if (!name || !fig || !hero) return;
+    var f = fig.getBoundingClientRect(), mid = f.left + f.width * .47, half = f.width * .56;
+    var parts = $$('[data-split]', name).reduce(function (a, el) { var c = $$('div', el).filter(function (d) { return !d.firstElementChild; }); return a.concat(c.length ? c : [el]); }, []);
+    // whole words before the split, single letters after it: never both at once
+    $$('.holo-ink', name).forEach(function (el) { if (parts.indexOf(el) === -1) el.classList.toggle('holo-ink', false); });
+    parts.forEach(function (el) {
+      var b = el.offsetWidth, x = 0, n = el;
+      while (n && n !== hero) { x += n.offsetLeft; n = n.offsetParent; }   // where it rests, whatever is moving it now
+      el.classList.add('holo-ink');
+      el.style.setProperty('--hx', (mid - hero.getBoundingClientRect().left - x).toFixed(1) + 'px');
+      el.style.setProperty('--hw', half.toFixed(1) + 'px');
+      el.style.setProperty('--hs', (x * -1).toFixed(1) + 'px');
+      if (!b) el.classList.remove('holo-ink');
+    });
+  }
+
+  /* The name under the mouse (owner, 2026-12-24): letters near the pointer grow tall and push their neighbours aside, each
+     on its own soft spring, so the word gives like rubber and swings back when the mouse leaves. Arabic is joined writing:
+     whole words stretch there, never letters. */
+  function nameStretch() {
+    var name = $('#heroName'), hero = $('#hero');
+    if (!fine || !name || !hero) return;
+    var L = null, on = false, mx = 0, run = false, live = false;
+    var read = function () {
+      var list = $$('.holo-ink', name); if (!list.length) return null;
+      var r0 = name.getBoundingClientRect().left - (+G.getProperty(name, 'x') || 0);
+      return list.map(function (el) { var x = 0, n = el; while (n && n !== name) { x += n.offsetLeft; n = n.offsetParent; } return { el: el, x: x + r0, w: el.offsetWidth, s: 0, v: 0 }; });
+    };
+    var step = function (time, ms) {
+      var dt = Math.min(.032, ms / 1000), rest = true, ar = lang === 'ar', nx = +G.getProperty(name, 'x') || 0;
+      var reach = ar ? L[0].w * .9 : name.clientWidth * .085;
+      L.forEach(function (c) {
+        var d = (mx - nx - c.x - c.w / 2) / (ar ? Math.max(c.w * .75, 1) : reach), to = on ? Math.exp(-d * d) : 0;
+        for (var i = 0; i < 2; i++) { c.v += ((to - c.s) * 210 - c.v * 10.5) * dt / 2; c.s += c.v * dt / 2; }
+        if (Math.abs(to - c.s) > .0015 || Math.abs(c.v) > .01) rest = false;
+      });
+      var wide = ar ? .07 : .17, tall = ar ? .16 : .34, grow = L.map(function (c) { return c.w * wide * c.s; });
+      var all = grow.reduce(function (a, b) { return a + b; }, 0), run_ = 0;
+      // the extra width opens around the pointer: what is left of it moves left, what is right of it moves right
+      var before = 0; L.forEach(function (c, i) { var k = Math.max(0, Math.min(1, (mx - nx - c.x) / c.w)); before += grow[i] * k; });
+      L.forEach(function (c, i) {
+        var x = run_ + grow[i] / 2 - before; run_ += grow[i];
+        if (ar) x = 0;
+        c.el.style.transform = 'translateX(' + x.toFixed(2) + 'px) scale(' + (1 + wide * c.s).toFixed(4) + ',' + (1 + tall * c.s).toFixed(4) + ')';
+      });
+      if (rest && !on) { L.forEach(function (c) { c.el.style.transform = ''; }); live = false; }
+      if (rest) { run = false; G.ticker.remove(step); }
+    };
+    var go = function () { if (!run) { run = true; G.ticker.add(step); } };
+    var move = function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var b = name.getBoundingClientRect(), was = on, pad = b.height * .06;
+      on = e.clientX > b.left - 8 && e.clientX < b.right + 8 && e.clientY > b.top + pad && e.clientY < b.bottom - pad;
+      if (on && !live) {
+        if (G.isTweening($$('.holo-ink', name))) { on = false; return; }   // still arriving
+        L = read(); if (!L) { on = false; return; } live = true;
+      }
+      mx = e.clientX;
+      if (on || was) go();
+    };
+    var out = function () { if (on) { on = false; go(); } };
+    hero.addEventListener('pointermove', move);
+    hero.addEventListener('pointerleave', out);
+    var stale = function () { if (live) { L.forEach(function (c) { c.el.style.transform = ''; }); live = on = false; run = false; G.ticker.remove(step); } };
+    window.addEventListener('resize', stale);
+    cleanups.push(function () { window.removeEventListener('resize', stale); G.ticker.remove(step); });
   }
 
   function setHeaderTone(y) {
@@ -3029,6 +3193,8 @@
     circleMotion();
     sectionSnap();
 
+    holoInk();   // the name is in letters by now
+    nameStretch();
     // Cursor depth: the portrait tilts a few degrees and drifts slightly; the name drifts the other way.
     if (fine && hero) {
       var target = glp ? glp.state : $('#heroImg');
@@ -3853,9 +4019,7 @@
     }).join('');
     $('#menuFoot').innerHTML =
       '<a class="u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a>' +
-      '<span class="menu__socials">' + c.socials.slice(0, 3).map(function (s) {
-        return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>';
-      }).join('') + '</span>';
+      socialLinks(c.socials);
     $('#menuBtnLabel').textContent = menuOpen ? t.menuClose : t.menu;
     renderTopNav();
     $$('.menu__link').forEach(function (a) {
@@ -3926,7 +4090,7 @@
       // owner (2026-12-12): one small row across the site's width: the email and the accounts, no phone numbers
       '<nav class="foot__links" aria-label="' + esc(t.elsewhere) + '">' +
         '<a class="u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a>' +
-        c.socials.map(function (s) { return '<a class="u" href="' + esc(s.url) + '" target="_blank" rel="noopener">' + brand(s.name) + '</a>'; }).join('') +
+        socialLinks(c.socials) +
         cvLink('u') +
       '</nav>' +
       '<div class="foot__marquee" aria-hidden="true"><div class="foot__track">' + run + '</div><div class="foot__track">' + run + '</div></div>' +
@@ -3954,6 +4118,7 @@
     $('[data-t="markName"]').textContent = p.name.join(' ');
     $('[data-t="markLab"]').textContent = p.lab;
     $('.mark').setAttribute('aria-label', t.nav.home);
+    if (sound) sound.relabel();
     $('.skip').textContent = lang === 'ar' ? 'انتقل للمحتوى' : 'Skip to content';
     $('#lang').setAttribute('aria-label', t.langLabel);
     $$('#lang button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
@@ -4043,59 +4208,9 @@
   // the page may have been restored from the back/forward cache while the device setting changed
   window.addEventListener('pageshow', function () { setTheme(mqDark.matches ? 'dark' : 'light'); themeChrome(); });
 
-  /* ---------- background music (assets/audio/ambient.mp3, optional) ----------
-     Quiet and looping. Browsers allow sound only after the visitor interacts, so it fades in on the first click,
-     tap or key press. The file is fetched only then (preload none). The header button mutes it (remembered), and
-     it steps aside while the tab is hidden or a video with sound is open in the viewer. */
-  (function () {
-    var btn = document.getElementById('soundBtn'), SRC = 'assets/audio/ambient.mp3', VOL = .18;
-    if (!btn || !window.fetch) return;
-    fetch(SRC, { method: 'HEAD' }).then(function (r) { if (r.ok && /audio|mpeg|octet/.test(r.headers.get('content-type') || 'audio')) init(); }, function () {});
-    function init() {
-      var audio = new Audio(); audio.loop = true; audio.preload = 'none'; audio.volume = 0;
-      var want = true, unlocked = false, fade = null;
-      try { want = localStorage.getItem('sound') !== 'off'; } catch (e) {}
-      var blocked = function () { return document.hidden || (viewer && !viewer.hidden); };
-      var to = function (v, done) {
-        if (fade) cancelAnimationFrame(fade);
-        var from = audio.volume, t0 = performance.now(), dur = 1400;
-        var step = function (now) {
-          var k = Math.min(1, (now - t0) / dur); audio.volume = from + (v - from) * (k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
-          if (k < 1) fade = requestAnimationFrame(step); else { fade = null; if (done) done(); }
-        };
-        fade = requestAnimationFrame(step);
-      };
-      var sync = function () {
-        if (!unlocked) return;
-        if (want && !blocked()) { if (!audio.src) audio.src = SRC; var p = audio.play(); if (p && p.catch) p.catch(function () {}); to(VOL); }
-        else to(0, function () { audio.pause(); });
-      };
-      var chrome = function () {
-        var on = want;
-        btn.classList.toggle('is-on', on && unlocked && !audio.paused);
-        var label = lang === 'ar' ? (on ? 'اقفل الموسيقى' : 'شغّل الموسيقى') : (on ? 'Mute music' : 'Play music');
-        btn.setAttribute('aria-label', label); btn.setAttribute('title', label); btn.setAttribute('aria-pressed', String(on));
-      };
-      audio.addEventListener('playing', chrome); audio.addEventListener('pause', chrome);
-      var unlock = function (e) {
-        if (unlocked) return;
-        if (e && e.target && e.target.closest && e.target.closest('#soundBtn')) return;   // the button handles itself
-        unlocked = true; sync(); chrome();
-        ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { document.removeEventListener(ev, unlock, true); });
-      };
-      ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
-      btn.addEventListener('click', function () {
-        want = !(want && unlocked && !audio.paused) ;
-        try { localStorage.setItem('sound', want ? 'on' : 'off'); } catch (e) {}
-        unlocked = true; sync(); chrome();
-      });
-      document.addEventListener('visibilitychange', sync);
-      if (viewer && window.MutationObserver) new MutationObserver(sync).observe(viewer, { attributes: true, attributeFilter: ['hidden'] });
-      btn.hidden = false; chrome();
-      var langBtns = document.querySelectorAll('#lang button');
-      for (var i = 0; i < langBtns.length; i++) langBtns[i].addEventListener('click', function () { setTimeout(chrome, 0); });
-    }
-  })();
+  /* ---------- sound (assets/js/sound.js): the tick on every control, and the optional background music ---------- */
+  var sound = window.SiteSound ? window.SiteSound.mount({ button: document.getElementById('soundBtn'), viewer: viewer, lang: function () { return lang; } }) : null;
+  window.__sound = sound;
 
   /* ---------- the two bars (owner, 2026-12-23) ----------
      Desktop: one of them at a time. The bottom bar leaves in the same frame the top bar starts to come back, and the
@@ -4167,9 +4282,28 @@
   if (window.Buddy) buddy = window.Buddy.mount({ onClick: function (el) {
     if (busy) return;
     if (current.name === 'rig') { rigExit = true; goBack('#/'); return; }
-    rigFrom = el.querySelector('.bot').getBoundingClientRect();
+    rigFrom = el.querySelector('.bot').getBoundingClientRect();   // wherever it is: in its corner, or out in the snow
     location.hash = '#/rig';
-  } });
+  },
+  /* where it goes when it is left alone for 15 seconds. Desktop: along the snow bank, stopping short of the bottom bar.
+     Phones: down onto the top edge of the bar, where a small drift gathers for it (the bar covers the bank itself). */
+  away: function () {
+    var W = window.innerWidth, H = window.innerHeight, b = buddy.bot.getBoundingClientRect(), dir = lang === 'ar' ? 1 : -1, d = $('#dock').getBoundingClientRect();
+    var foot = b.bottom - b.height * .021;   // the soles, in the robot's box
+    if (DOCK_MQ.matches) return { dir: dir, x: dir * Math.min(150, W * .34), y: Math.max(0, d.top - foot + 1), line: d.top + 1, phone: true };
+    var far = Math.min(300, W * .2), mid = b.left + b.width / 2, room = (dir < 0 ? mid - (W / 2 + d.width / 2) : W / 2 - d.width / 2 - mid) - 90;
+    return { dir: dir, x: dir * Math.max(120, Math.min(far, room)), y: H - 9 - foot };
+  },
+  onScene: function (on, way) {
+    if (!snow) return;
+    if (!on) snow.heap(null);
+    else if (way.phone) { var b = buddy.bot.getBoundingClientRect(); snow.heap({ x: b.left + b.width / 2 + way.x + way.dir * 26, y: way.line, w: 42, h: 17 }); }
+  },
+  onKick: function (x, dir, power) { if (snow) snow.kick(x, dir, power); },
+  onToss: function (x, y) { if (snow) snow.toss(x, y); },
+  onStep: function (x) { if (snow) snow.step(x); },
+  onLand: function (x) { if (snow) snow.kick(x, 0, .3); } });
+  window.__buddy = buddy;
   // the 3D scene's files start loading when the visitor reaches for the robot, so the real case is there when it lands
   if (buddy) ['pointerenter', 'focus', 'touchstart'].forEach(function (ev) {
     buddy.el.addEventListener(ev, function () {
@@ -4187,7 +4321,8 @@
     if (r.name === 'identity') return;
     buddy.say(host ? T.host : T.say, host ? T.hostLabel : T.label, host ? 9000 : 6500);
     // phones: outside Home and the rig the bubble keeps folded, so it never sits on a page's text
-    if (DOCK_MQ.matches && !host && r.name !== 'home') buddy.hush();
+    var hc = !host && r.name === 'home' ? $('.hero__copy', view) : null, bb = buddy.el.getBoundingClientRect();
+    if (DOCK_MQ.matches && !host && (r.name !== 'home' || (hc && hc.getBoundingClientRect().bottom > bb.top - 6))) buddy.hush();   // short phones: it would cover the hero's links
   }
   // where the 3D case stands inside its view when the page opens (measured from rig-3d.js's opening camera), as the box
   // the robot's drawing uses: the drawn workstation and the real one cover each other
@@ -4207,18 +4342,40 @@
   function rigOverlay(t) {
     var o = document.createElement('div');
     o.className = 'rigm'; o.setAttribute('aria-hidden', 'true');
-    o.innerHTML = '<div class="rigm__bg"></div><div class="rigm__bot"><div class="rigm__in">' + window.Buddy.svg() + '</div></div>';
+    var cv = buddy.is3d() ? document.createElement('canvas') : null, b3 = cv && window.Bot3D.create(cv);
+    o.innerHTML = '<div class="rigm__bg"></div><div class="rigm__bot"><div class="rigm__in">' + (b3 ? '' : window.Buddy.svg()) + '</div></div>';
+    if (b3) { cv.className = 'rigm__gl'; o.appendChild(cv); }
     document.body.appendChild(o);
     var bot = $('.rigm__bot', o), inner = $('.rigm__in', o), svg = $('svg', o), bg = $('.rigm__bg', o), light = theme() !== 'dark';
-    $('[data-g="extra"]', svg).innerHTML = $('[data-g="extra"]', buddy.bot).innerHTML;   // it leaves with its cap on
+    if (svg) $('[data-g="extra"]', svg).innerHTML = $('[data-g="extra"]', buddy.bot).innerHTML;   // it leaves with its cap on
     var W = window.innerWidth, H = window.innerHeight, big = Math.min(H * .46, W * .72, 420), bw = big * 120 / 140;
     bot.style.width = bw + 'px'; bot.style.height = big + 'px';
-    var st = { t: t, r: 0 };
+    var st = { t: t, r: 0, spin: t ? 1 : 0 };
     var me = { el: o, bot: bot, inner: inner, bg: bg, st: st,
       at: function (r) { return { x: r.left, y: r.top, scale: r.width / bw }; },
-      draw: function () { window.Buddy.pose(svg, st.t, light); },
+      draw: function () { if (svg) window.Buddy.pose(svg, st.t, light); },
+      land: function (r) { rel = window.Bot3D ? window.Bot3D.landing($('#rigView', view).getBoundingClientRect(), r) : null; },
       clip: function (r) { var cx = r.left + r.width / 2, cy = r.top + r.height * .8; return function () { bg.style.clipPath = 'circle(' + Math.max(0, st.r).toFixed(1) + 'px at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px)'; }; },
       centre: { left: (W - bw) / 2, top: (H - big) / 2, width: bw, height: big }, full: Math.hypot(W, H) + 60 };
+    /* 3D: one canvas over the whole screen, drawn every frame from the same tweens that move the drawing. The robot starts
+       in the pose it was caught in (mid step, snow in its hands), runs into a neutral one, turns once on itself in the
+       air, and its parts slide into the case under the camera of the 3D rig. */
+    var rel = null, P0 = b3 ? buddy.pose() : null, N = b3 ? window.Bot3D.pose() : null, t0 = performance.now(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (b3) {
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      var paint = function () {
+        if (!o.isConnected) { G.ticker.remove(paint); b3.free(); return; }
+        var k = t ? 1 : Math.min(1, (performance.now() - t0) / 260), p = window.Bot3D.pose(), x = +G.getProperty(bot, 'x'), y = +G.getProperty(bot, 'y'), sc = +G.getProperty(bot, 'scale');
+        k = k * k * (3 - 2 * k);
+        Object.keys(p).forEach(function (n) { p[n] = Array.isArray(p[n]) ? p[n].map(function (v, i) { return P0[n][i] + (v - P0[n][i]) * k; }) : P0[n] + (N[n] - P0[n]) * k; });
+        var sq = 1 - (+G.getProperty(inner, 'scaleY') || 1), up = Math.max(0, Math.sin(Math.PI * st.spin));
+        p.crouch += Math.max(0, sq) * 4.2; p.air = 0; p.t = st.t; p.light = light ? 1 : 0; p.shadow = 0; p.cap = snow ? 1 : 0;
+        p.yaw = P0.yaw * (1 - st.spin) + st.spin * Math.PI * 2 * (P0.yaw < 0 ? -1 : 1);
+        p.armL[1] += 1.5 * up; p.armR[1] += 1.5 * up; p.footL[0] += .3 * up; p.footR[0] -= .34 * up; p.footL[1] += .2 * up; p.footR[1] += .3 * up; p.happy = up; p.fan = performance.now() / 160;
+        b3.draw(p, window.Bot3D.flight({ left: x, top: y, width: bw * sc, height: big * sc }, rel, st.t, dpr));
+      };
+      G.ticker.add(paint); me.paint = paint;
+    }
     me.draw();
     rigFly = o;
     return me;
@@ -4253,6 +4410,7 @@
       .to(o.inner, { scaleY: 1.1, scaleX: .94, duration: .12, ease: 'power2.out' }, .11)
       .to(o.inner, { scaleY: 1, scaleX: 1, duration: .3, ease: 'power2.out' }, .24)
       .to(o.st, { r: o.full, duration: .5, ease: 'power2.in', onUpdate: clip }, .08)
+      .to(o.st, { spin: 1, duration: .62, ease: 'power2.inOut' }, .12)
       .to(o.bot, { x: mid.x, scale: mid.scale, duration: .46, ease: 'power2.inOut' }, .11)
       .to(o.bot, { y: mid.y - 24, duration: .46, ease: 'power3.out' }, .11)
       .add(function () {
@@ -4261,7 +4419,7 @@
         if (navTarget.name !== 'rig') { G.to(o.el, { autoAlpha: 0, duration: .25, ease: 'power2.out', onComplete: function () { gone(); placeBuddy(current); } }); enter(navTarget); return; }
         root.classList.add('rig-lands');
         cleanups.push(gone);
-        var land = o.at(rigCaseRect());
+        var land = o.at(rigCaseRect()); o.land(rigCaseRect());
         G.to(o.bot, { x: land.x, scale: land.scale, duration: .62, ease: 'power3.inOut' });
         G.to(o.bot, { y: land.y, duration: .62, ease: 'power3.inOut' });
         G.to(o.st, { t: 1, duration: .62, ease: 'power3.inOut', onUpdate: o.draw });
@@ -4274,7 +4432,7 @@
           wait = rigReadyThen(function () {
             if (dead) return;
             root.classList.add('rig-shows');
-            G.to(o.bot, { autoAlpha: 0, duration: .34, ease: 'power1.inOut', delay: .06 });
+            G.to([o.bot].concat($$('.rigm__gl', o.el)), { autoAlpha: 0, duration: .34, ease: 'power1.inOut', delay: .06 });
             placeBuddy(navTarget);
             rigHop(caseTop(rigCaseRect()), buddy.bot.getBoundingClientRect(), false).eventCallback('onComplete', function () {
               root.classList.remove('rig-shows'); gone();
@@ -4289,18 +4447,19 @@
   function rigMorphOut(r) {
     var o = rigOverlay(1), at = rigCaseRect(), clip = o.clip(at), mid = o.at(o.centre), gl = $('.rig__gl', view);
     busy = true; navTarget = r; navShown = false;
-    buddy.quiet(true);
-    G.set(o.bot, Object.assign(o.at(at), { autoAlpha: 0 })); clip();
+    buddy.quiet(true); o.land(at);
+    G.set(o.bot, Object.assign(o.at(at), { autoAlpha: 0 })); G.set($$('.rigm__gl', o.el), { autoAlpha: 0 }); clip();
     var here = buddy.bot.getBoundingClientRect(), hop = rigHop(here, caseTop(at), true);
     var tl = G.timeline({ onComplete: function () { busy = false; navTl = null; if (rigFly === o.el) rigFly = null; o.el.remove(); } });
     tl.add(hop, 0)
-      .to(o.bot, { autoAlpha: 1, duration: .2, ease: 'power1.inOut' }, .26);
+      .to([o.bot].concat($$('.rigm__gl', o.el)), { autoAlpha: 1, duration: .2, ease: 'power1.inOut' }, .26);
     if (gl) tl.to(gl, { opacity: 0, duration: .22, ease: 'power1.inOut' }, .34);
     tl.to(o.inner, { scaleY: .95, scaleX: 1.02, duration: .08, ease: 'power2.out' }, .48)
       .to(o.inner, { scaleY: 1, scaleX: 1, duration: .2, ease: 'power2.out' }, .56)
       .to(o.st, { r: o.full, duration: .42, ease: 'power2.in', onUpdate: clip }, .5)
       .to(o.bot, Object.assign(mid, { duration: .5, ease: 'power3.inOut' }), .56)
       .to(o.st, { t: 0, duration: .5, ease: 'power3.inOut', onUpdate: o.draw }, .56)
+      .to(o.st, { spin: 0, duration: .56, ease: 'power2.inOut' }, 1.02)
       .add(function () {
         navShown = true;
         G.set(buddy.bot, { clearProps: 'all' });
@@ -4315,7 +4474,7 @@
       }, 1.08)
       .add(function () {
         buddy.quiet(false); placeBuddy(navTarget);
-        G.set(o.bot, { autoAlpha: 0 });
+        G.set([o.bot].concat($$('.rigm__gl', o.el)), { autoAlpha: 0 });
         G.fromTo(buddy.bot, { scaleY: .82, scaleX: 1.12, transformOrigin: '50% 100%' }, { scaleY: 1, scaleX: 1, duration: .4, ease: 'back.out(3)', clearProps: 'all' });
       }, 1.59);
     navTl = tl;
