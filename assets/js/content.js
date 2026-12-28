@@ -154,179 +154,260 @@ window.SITE = {
  ],
  "fresh": [
   {
+   "id": "alahmady-reel-01",
+   "date": {
+    "en": "Dec 2026",
+    "ar": "ديسمبر 2026"
+   },
+   "added": "2026-12-28"
+  },
+  {
+   "id": "triora-reel-04",
+   "date": {
+    "en": "Dec 2026",
+    "ar": "ديسمبر 2026"
+   },
+   "added": "2026-12-28"
+  },
+  {
+   "id": "gurlie-softness",
+   "date": {
+    "en": "Dec 2026",
+    "ar": "ديسمبر 2026"
+   },
+   "added": "2026-12-28"
+  },
+  {
+   "id": "kaaka-reel-01",
+   "date": {
+    "en": "Dec 2026",
+    "ar": "ديسمبر 2026"
+   },
+   "added": "2026-12-28"
+  },
+  {
+   "id": "alahmady-reel-02",
+   "date": {
+    "en": "Dec 2026",
+    "ar": "ديسمبر 2026"
+   },
+   "added": "2026-12-28"
+  },
+  {
+   "id": "kaaka-reel-02",
+   "date": {
+    "en": "Dec 2026",
+    "ar": "ديسمبر 2026"
+   },
+   "added": "2026-12-28"
+  },
+  {
+   "id": "alahmady-reel-03",
+   "date": {
+    "en": "Dec 2026",
+    "ar": "ديسمبر 2026"
+   },
+   "added": "2026-12-28"
+  },
+  {
    "id": "overthinking-phineas-gage",
    "date": {
     "en": "Dec 2026",
     "ar": "ديسمبر 2026"
-   }
+   },
+   "added": "2026-12-20"
   },
   {
    "id": "overthinking-flu",
    "date": {
     "en": "Dec 2026",
     "ar": "ديسمبر 2026"
-   }
+   },
+   "added": "2026-12-20"
   },
   {
    "id": "overthinking-kitchen",
    "date": {
     "en": "Dec 2026",
     "ar": "ديسمبر 2026"
-   }
+   },
+   "added": "2026-12-20"
   },
   {
    "id": "overthinking-hangry",
    "date": {
     "en": "Dec 2026",
     "ar": "ديسمبر 2026"
-   }
+   },
+   "added": "2026-12-20"
   },
   {
    "id": "overthinking-side-stitch",
    "date": {
     "en": "Dec 2026",
     "ar": "ديسمبر 2026"
-   }
+   },
+   "added": "2026-12-20"
   },
   {
    "id": "triora-logo-01",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "triora-reel-02",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "triora-logo-02",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "triora-reel-01",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "dea-identity",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "refit-reel-16",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "refit-reel-17",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "refit-reel-18",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "refit-reel-19",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "refit-reel-20",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "mw-reel-01",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-08"
   },
   {
    "id": "whwm-video-07",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "whwm-video-17",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "mw-reel-02",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-08"
   },
   {
    "id": "mw-reel-03",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-08"
   },
   {
    "id": "whwm-video-21",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "mw-reel-04",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-08"
   },
   {
    "id": "an-reel-04",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "ag-reel-02",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   },
   {
    "id": "ag-reel-04",
    "date": {
     "ar": "ديسمبر 2026",
     "en": "Dec 2026"
-   }
+   },
+   "added": "2026-12-10"
   }
  ],
  "tools": {
@@ -579,6 +660,30 @@ window.SITE = {
    },
    "id": "social",
    "ratio": "4:5"
+  },
+  {
+   "ar": {
+    "desc": "بوستات متحركة وكاروسيل متحرك معمولين للفيد.",
+    "name": "GIF"
+   },
+   "en": {
+    "desc": "Moving posts and animated carousels made for the feed.",
+    "name": "GIFs"
+   },
+   "id": "gif",
+   "ratio": "4:5"
+  },
+  {
+   "ar": {
+    "desc": "كفرات متصممة للريلز، كل واحد بعنوانه.",
+    "name": "ريل كفر"
+   },
+   "en": {
+    "desc": "Covers designed for reels, each with its own headline.",
+    "name": "Reel Covers"
+   },
+   "id": "cover",
+   "ratio": "9:16"
   },
   {
    "ar": {
@@ -1012,9 +1117,93 @@ window.SITE = {
   "mb-electrical",
   "beta-electric",
   "hd-hyundai-electric",
-  "matador"
+  "matador",
+  "the-gurlie-club",
+  "kaaka"
  ],
  "companies": [
+  {
+   "id": "alahmady-motors",
+   "logo": "assets/logos/alahmady-motors.webp",
+   "short": "Alahmady Motors",
+   "nameAr": "الأحمدي موتورز (<bdi dir=\"ltr\">Alahmady Motors</bdi>)",
+   "nameEn": "Alahmady Motors",
+   "roleAr": "مونتاج وموشن جرافيك لريلز المعرض، عن طريق <bdi dir=\"ltr\">Triora Agency</bdi>.",
+   "roleEn": "Editing and motion graphics for the showroom’s reels, through Triora Agency.",
+   "aboutAr": "معرض سيارات متعدد الماركات في القاهرة.",
+   "aboutEn": "A multi-brand car dealership in Cairo.",
+   "logoMono": "assets/logos/alahmady-motors-mono.webp",
+   "categories": [
+    {
+     "key": "videos",
+     "items": [
+      "alahmady-reel-01",
+      "alahmady-reel-02",
+      "alahmady-reel-03"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "ريلز",
+     "labelEn": "Reels"
+    }
+   ],
+   "industryAr": "معرض سيارات",
+   "industryEn": "Car Dealership",
+   "tall": true
+  },
+  {
+   "id": "the-gurlie-club",
+   "logo": "assets/logos/the-gurlie-club.webp",
+   "short": "The Gurlie.club",
+   "nameAr": "ذا جيرلي كلوب (<bdi dir=\"ltr\">The Gurlie.club</bdi>)",
+   "nameEn": "The Gurlie.club",
+   "roleAr": "إخراج فني للحملة وتصميم البوسترات، عن طريق <bdi dir=\"ltr\">Triora Agency</bdi>.",
+   "roleEn": "Campaign art direction and poster design, through Triora Agency.",
+   "aboutAr": "براند مجوهرات مبني على جملة واحدة: النعومة شكل من أشكال القوة.",
+   "aboutEn": "A jewellery brand built on one line: softness is a form of strength.",
+   "logoMono": "assets/logos/the-gurlie-club-mono.webp",
+   "categories": [
+    {
+     "key": "campaign",
+     "items": [
+      "gurlie-softness"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "الحملات",
+     "labelEn": "Campaigns"
+    }
+   ],
+   "industryAr": "مجوهرات وإكسسوارات",
+   "industryEn": "Jewellery"
+  },
+  {
+   "id": "kaaka",
+   "logo": "assets/logos/kaaka.webp",
+   "short": "KAAKA",
+   "nameAr": "كعكة (<bdi dir=\"ltr\">KAAKA</bdi>)",
+   "nameEn": "KAAKA",
+   "roleAr": "مونتاج وموشن جرافيك لريلز البراند، عن طريق <bdi dir=\"ltr\">Triora Agency</bdi>.",
+   "roleEn": "Editing and motion graphics for the brand’s reels, through Triora Agency.",
+   "aboutAr": "مخبوزات في المنيل بتقدّم الكعكة محشية وسخنة من الفرن.",
+   "aboutEn": "A bakery in El Manial, Cairo, that fills its kaak and serves it hot from the oven.",
+   "logoMono": "assets/logos/kaaka-mono.webp",
+   "categories": [
+    {
+     "key": "videos",
+     "items": [
+      "kaaka-reel-01",
+      "kaaka-reel-02"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "ريلز",
+     "labelEn": "Reels"
+    }
+   ],
+   "industryAr": "مخبوزات",
+   "industryEn": "Bakery"
+  },
   {
    "id": "maher-waleed",
    "logo": "assets/logos/maher-waleed.webp",
@@ -1150,18 +1339,18 @@ window.SITE = {
      ]
     },
     {
-     "key": "social",
-     "labelEn": "Reel covers",
-     "labelAr": "ريل كفر",
-     "introEn": "",
-     "introAr": "",
+     "key": "covers",
      "items": [
       "overthinking-cover-phineas-gage",
       "overthinking-cover-flu",
       "overthinking-cover-kitchen",
       "overthinking-cover-hangry",
       "overthinking-cover-side-stitch"
-     ]
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "ريل كفر",
+     "labelEn": "Reel covers"
     }
    ]
   },
@@ -1219,7 +1408,18 @@ window.SITE = {
    "aboutAr": "مجموعة هندسية وصناعية مصرية رائدة تأسست عام 1981 ومدرجة في البورصة المصرية، تعمل في تصنيع وتوزيع الأنظمة الكهربائية واللوجستيات وشحن السيارات الكهربائية، وتخدم السوق المصري وأكثر من 20 سوقاً تصديرياً.",
    "aboutEn": "Founded in 1981 and listed on the Egyptian Exchange, MB Engineering Group is a leading Egyptian industrial and engineering group operating across electrical manufacturing, distribution, logistics, and EV charging, serving Egypt and over 20 export markets.",
    "logoMono": "assets/logos/mb-engineering-mono.webp",
-   "categories": [],
+   "categories": [
+    {
+     "key": "campaign",
+     "items": [
+      "mb-engineering-campaign"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "الحملات",
+     "labelEn": "Campaigns"
+    }
+   ],
    "industryAr": "مجموعة هندسية وصناعية وكهربائية",
    "industryEn": "Engineering, Industrial & Electrical Holding Group"
   },
@@ -1233,7 +1433,59 @@ window.SITE = {
    "aboutAr": "ذراع التنقل الكهربائي لمجموعة <bdi dir=\"ltr\">MB</bdi> للهندسة، وتدير واحدة من أكبر شبكات شحن السيارات الكهربائية في مصر بأكثر من 270 نقطة شحن في 14 محافظة، بجانب توريد وتركيب الشواحن وإعلانات الشاشات الرقمية.",
    "aboutEn": "The electric mobility arm of MB Engineering Group, operating one of Egypt’s largest EV charging networks with 270+ charging points across 14 governorates, alongside charger supply, installation, and digital out-of-home (DOOH) advertising.",
    "logoMono": "assets/logos/sha7en-mono.webp",
-   "categories": [],
+   "categories": [
+    {
+     "key": "campaign",
+     "items": [
+      "sha7en-campaign"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "الحملات",
+     "labelEn": "Campaigns"
+    },
+    {
+     "key": "ai",
+     "items": [
+      "sha7en-ai-01"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "فيلم AI",
+     "labelEn": "AI film"
+    },
+    {
+     "key": "screens",
+     "items": [
+      "sha7en-screen-01",
+      "sha7en-screen-02"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "شاشات الشارع",
+     "labelEn": "Street screens"
+    },
+    {
+     "key": "commercials",
+     "items": [
+      "sha7en-motion-01"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "إعلانات موشن",
+     "labelEn": "Motion ads"
+    },
+    {
+     "key": "covers",
+     "items": [
+      "sha7en-cover-network"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "ريل كفر",
+     "labelEn": "Reel covers"
+    }
+   ],
    "industryAr": "البنية التحتية لشحن السيارات الكهربائية",
    "industryEn": "EV Charging Infrastructure & E-Mobility"
   },
@@ -1247,7 +1499,18 @@ window.SITE = {
    "aboutAr": "تأسست عام 2017 وتقدم حلولاً متكاملة للتخزين وتجهيز الطلبات والتوزيع على مستوى الجمهورية عبر 3 مراكز توزيع وأسطول يزيد عن 50 مركبة لخدمة التجارة الإلكترونية والشركات.",
    "aboutEn": "Established in 2017, MB Logistics delivers end-to-end warehousing, order fulfillment, and nationwide distribution across Cairo, the Delta, and Upper Egypt through 3 distribution centers and a 50+ vehicle fleet.",
    "logoMono": "assets/logos/mb-logistics-mono.webp",
-   "categories": [],
+   "categories": [
+    {
+     "key": "campaign",
+     "items": [
+      "mb-logistics-campaign"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "الحملات",
+     "labelEn": "Campaigns"
+    }
+   ],
    "industryAr": "الخدمات اللوجستية وسلاسل الإمداد",
    "industryEn": "Third-Party Logistics (3PL) & Supply Chain"
   },
@@ -1261,7 +1524,18 @@ window.SITE = {
    "aboutAr": "الذراع الصناعي لمجموعة <bdi dir=\"ltr\">MB</bdi> للهندسة، وتتخصص في تصنيع لوحات الجهد المنخفض والمفاتيح الكهربائية وشواحن السيارات الكهربائية، وتُعد المصنّع الحصري المعتمد لشركة <bdi dir=\"ltr\">Hager</bdi> الفرنسية في مصر.",
    "aboutEn": "The manufacturing arm of MB Engineering Group, producing low-voltage switchgear, distribution boards, enclosures, and EV charging hardware, and serving as Egypt’s exclusive licensed panel builder for France’s Hager.",
    "logoMono": "assets/logos/mb-industrial-mono.webp",
-   "categories": [],
+   "categories": [
+    {
+     "key": "social",
+     "items": [
+      "mb-industrial-01"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "سوشيال ميديا",
+     "labelEn": "Social media"
+    }
+   ],
    "industryAr": "تصنيع المعدات واللوحات الكهربائية",
    "industryEn": "Electrical Equipment & Switchgear Manufacturing"
   },
@@ -1275,7 +1549,18 @@ window.SITE = {
    "aboutAr": "ذراع التجارة والتوزيع بالمجموعة، وتمثل كبرى العلامات الكهربائية العالمية في السوق المصري بكتالوج يتجاوز 1,000 منتج معتمد لخدمة المقاولين والمشروعات التجارية.",
    "aboutEn": "The commercial trading and distribution arm of MB Engineering Group, representing global electrical brands in Egypt with over 1,000 certified SKUs serving contractors and commercial projects nationwide.",
    "logoMono": "assets/logos/mb-electrical-mono.webp",
-   "categories": [],
+   "categories": [
+    {
+     "key": "campaign",
+     "items": [
+      "mb-electrical-campaign"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "الحملات",
+     "labelEn": "Campaigns"
+    }
+   ],
    "industryAr": "تجارة وتوزيع الأنظمة الكهربائية",
    "industryEn": "Electrical Trading & Commercial Distribution"
   },
@@ -1289,7 +1574,18 @@ window.SITE = {
    "aboutAr": "العلامة التجارية للمنتجات الكهربائية منخفضة الجهد ومصنع كابلات <bdi dir=\"ltr\">BETA</bdi> التابع للمجموعة، المتخصص في إنتاج أسلاك المباني وكابلات القوى والتحكم بطاقة إنتاجية 5,000 طن سنوياً وفق المعايير الدولية.",
    "aboutEn": "MB Engineering Group’s dedicated low-voltage product brand and cable-manufacturing subsidiary producing building wires, power cables, and control cables with a 5,000-ton annual capacity compliant with international IEC and BS standards.",
    "logoMono": "assets/logos/beta-electric-mono.webp",
-   "categories": [],
+   "categories": [
+    {
+     "key": "campaign",
+     "items": [
+      "beta-electric-campaign"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "الحملات",
+     "labelEn": "Campaigns"
+    }
+   ],
    "industryAr": "تصنيع الكابلات والمنتجات الكهربائية",
    "industryEn": "Electrical Cables & Low-Voltage Products"
   },
@@ -1438,15 +1734,15 @@ window.SITE = {
      "labelEn": "Reels"
     },
     {
-     "key": "social",
+     "key": "gif",
      "items": [
       "skyhub-post-01",
       "skyhub-mpost-01"
      ],
      "introAr": "",
      "introEn": "",
-     "labelAr": "سوشيال ميديا",
-     "labelEn": "Social media"
+     "labelAr": "GIF",
+     "labelEn": "GIFs"
     }
    ],
    "industryAr": "وجهة سياحية وترفيهية",
@@ -1574,14 +1870,14 @@ window.SITE = {
      "labelEn": "Reels"
     },
     {
-     "key": "social",
+     "key": "gif",
      "items": [
       "essec-gif-01"
      ],
      "introAr": "",
      "introEn": "",
-     "labelAr": "سوشيال ميديا",
-     "labelEn": "Social media"
+     "labelAr": "GIF",
+     "labelEn": "GIFs"
     },
     {
      "key": "commercials",
@@ -1638,16 +1934,25 @@ window.SITE = {
     {
      "key": "social",
      "items": [
-      "rentex-post-01",
-      "rentex-post-02",
-      "rentex-gif-01",
-      "rentex-square-01",
       "rentex-design-01"
      ],
      "introAr": "",
      "introEn": "",
      "labelAr": "سوشيال ميديا",
      "labelEn": "Social media"
+    },
+    {
+     "key": "gif",
+     "items": [
+      "rentex-post-01",
+      "rentex-post-02",
+      "rentex-gif-01",
+      "rentex-square-01"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "GIF",
+     "labelEn": "GIFs"
     },
     {
      "key": "commercials",
@@ -1717,17 +2022,26 @@ window.SITE = {
     {
      "key": "social",
      "items": [
-      "an-carousel-01",
-      "an-carousel-02",
-      "an-post-01",
-      "an-post-02",
-      "an-post-03",
       "an-design-01"
      ],
      "introAr": "",
      "introEn": "",
      "labelAr": "سوشيال ميديا",
      "labelEn": "Social media"
+    },
+    {
+     "key": "gif",
+     "items": [
+      "an-carousel-01",
+      "an-carousel-02",
+      "an-post-01",
+      "an-post-02",
+      "an-post-03"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "GIF",
+     "labelEn": "GIFs"
     },
     {
      "key": "commercials",
@@ -1761,6 +2075,7 @@ window.SITE = {
     {
      "key": "videos",
      "items": [
+      "triora-reel-04",
       "triora-reel-01",
       "triora-reel-02",
       "triora-reel-03"
@@ -1811,7 +2126,7 @@ window.SITE = {
      "labelEn": "Reels"
     },
     {
-     "key": "social",
+     "key": "gif",
      "items": [
       "kosh-post-01",
       "kosh-square-01",
@@ -1820,8 +2135,8 @@ window.SITE = {
      ],
      "introAr": "",
      "introEn": "",
-     "labelAr": "سوشيال ميديا",
-     "labelEn": "Social media"
+     "labelAr": "GIF",
+     "labelEn": "GIFs"
     }
    ],
    "industryAr": "مطاعم ومأكولات مصرية",
@@ -1855,17 +2170,26 @@ window.SITE = {
     {
      "key": "social",
      "items": [
-      "lafah-post-01",
-      "lafah-post-02",
-      "lafah-gif-01",
-      "lafah-square-01",
-      "lafah-square-02",
       "lafah-design-01"
      ],
      "introAr": "",
      "introEn": "",
      "labelAr": "سوشيال ميديا",
      "labelEn": "Social media"
+    },
+    {
+     "key": "gif",
+     "items": [
+      "lafah-post-01",
+      "lafah-post-02",
+      "lafah-gif-01",
+      "lafah-square-01",
+      "lafah-square-02"
+     ],
+     "introAr": "",
+     "introEn": "",
+     "labelAr": "GIF",
+     "labelEn": "GIFs"
     }
    ],
    "industryAr": "مطاعم ومأكولات سريعة",
@@ -1899,14 +2223,14 @@ window.SITE = {
      "labelEn": "Reels"
     },
     {
-     "key": "social",
+     "key": "gif",
      "items": [
       "psa-gif-01"
      ],
      "introAr": "",
      "introEn": "",
-     "labelAr": "سوشيال ميديا",
-     "labelEn": "Social media"
+     "labelAr": "GIF",
+     "labelEn": "GIFs"
     }
    ],
    "industryAr": "التدريب وتنمية المهارات",
@@ -1942,16 +2266,14 @@ window.SITE = {
      "labelEn": "Reels"
     },
     {
-     "key": "social",
+     "key": "campaign",
      "items": [
-      "bany-design-01",
-      "bany-square-01",
-      "bany-square-02"
+      "bany-campaign"
      ],
      "introAr": "",
      "introEn": "",
-     "labelAr": "سوشيال ميديا",
-     "labelEn": "Social media"
+     "labelAr": "الحملات",
+     "labelEn": "Campaigns"
     },
     {
      "key": "commercials",
@@ -2041,14 +2363,14 @@ window.SITE = {
      "labelEn": "Reels"
     },
     {
-     "key": "social",
+     "key": "gif",
      "items": [
       "yora-post-01"
      ],
      "introAr": "",
      "introEn": "",
-     "labelAr": "سوشيال ميديا",
-     "labelEn": "Social media"
+     "labelAr": "GIF",
+     "labelEn": "GIFs"
     }
    ],
    "industryAr": "منتجات تجميل وعناية طبيعية",
@@ -2107,14 +2429,14 @@ window.SITE = {
      "labelEn": "Reels"
     },
     {
-     "key": "social",
+     "key": "gif",
      "items": [
       "omouma-post-01"
      ],
      "introAr": "",
      "introEn": "",
-     "labelAr": "سوشيال ميديا",
-     "labelEn": "Social media"
+     "labelAr": "GIF",
+     "labelEn": "GIFs"
     }
    ],
    "industryAr": "محتوى توعوي للأمومة وصحة الأسرة",
@@ -2176,6 +2498,1038 @@ window.SITE = {
   }
  ],
  "projects": [
+  {
+   "ar": {
+    "role": "مونتاج وموشن جرافيك",
+    "title": "ريلز 04",
+    "decision": null
+   },
+   "en": {
+    "role": "Editing and motion graphics",
+    "title": "Reel 04",
+    "decision": null
+   },
+   "id": "triora-reel-04",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "triora",
+   "youtube": "aAy8Iv6oNi4",
+   "category": "reels"
+  },
+  {
+   "ar": {
+    "role": "مونتاج وموشن جرافيك",
+    "title": "ريلز 01",
+    "decision": null
+   },
+   "en": {
+    "role": "Editing and motion graphics",
+    "title": "Reel 01",
+    "decision": null
+   },
+   "id": "alahmady-reel-01",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "alahmady-motors",
+   "youtube": "2wMGdqBdaH4",
+   "category": "reels"
+  },
+  {
+   "ar": {
+    "role": "مونتاج وموشن جرافيك",
+    "title": "ريلز 02",
+    "decision": null
+   },
+   "en": {
+    "role": "Editing and motion graphics",
+    "title": "Reel 02",
+    "decision": null
+   },
+   "id": "alahmady-reel-02",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "alahmady-motors",
+   "youtube": "sRv_7tXmHtI",
+   "category": "reels"
+  },
+  {
+   "ar": {
+    "role": "مونتاج وموشن جرافيك",
+    "title": "ريلز 03",
+    "decision": null
+   },
+   "en": {
+    "role": "Editing and motion graphics",
+    "title": "Reel 03",
+    "decision": null
+   },
+   "id": "alahmady-reel-03",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "alahmady-motors",
+   "youtube": "XR1nHW36MKU",
+   "category": "reels"
+  },
+  {
+   "id": "gurlie-softness",
+   "type": "campaign",
+   "category": "social",
+   "ratio": "4:5",
+   "client": "the-gurlie-club",
+   "poster": "assets/social/the-gurlie-club/19-s.webp",
+   "en": {
+    "title": "Softness is a form of strength",
+    "role": "Campaign design: art direction, retouching and layout",
+    "decision": null
+   },
+   "ar": {
+    "title": "النعومة شكل من أشكال القوة",
+    "role": "تصميم الحملة: إخراج فني وريتاتش وتصميم البوسترات",
+    "decision": null
+   },
+   "campaign": {
+    "base": "assets/social/the-gurlie-club/",
+    "lead": [
+     "04",
+     "22",
+     "19"
+    ],
+    "names": {
+     "10": "Curated Shine",
+     "11": "Pure Brilliance",
+     "12": "Poised Atelier",
+     "13": "Opulent Romance",
+     "14": "Aura Crafted",
+     "15": "Iconic Lineage",
+     "16": "Fleur Lover",
+     "17": "Minimal Serene",
+     "18": "Spark Modern",
+     "19": "Etoile Dreamer",
+     "20": "Fluid Sculpture",
+     "21": "Dusk Nuance",
+     "22": "Velvet Couture",
+     "23": "Allure Soirée",
+     "01": "Silver Whisper",
+     "02": "Golden Poise",
+     "03": "Delicate Glow",
+     "04": "Heirloom Details",
+     "05": "Timeless Charm",
+     "06": "Lustre Edition",
+     "07": "Moonlit Jewelry",
+     "08": "Signature Radiance",
+     "09": "Grace Essence"
+    },
+    "sum": {
+     "en": "A jewellery campaign of 23 posters, shot on camera and built in layers. No generated images.",
+     "ar": "حملة مجوهرات من 23 بوستر، متصورة بالكاميرا ومبنية لاير لاير. من غير ولا صورة مولّدة."
+    },
+    "story": {
+     "head": {
+      "en": "Why we picked up the camera",
+      "ar": "ليه مسكنا الكاميرا"
+     },
+     "lead": {
+      "en": "The first idea was to make it with AI. We held out for a real photo session, because the pieces were good enough to be looked at closely.",
+      "ar": "الفكرة الأولى كانت نعملها بالذكاء الاصطناعي. إحنا أصرينا على فوتو سيشن حقيقي، لأن القطع نفسها تستاهل تتشاف من قريب."
+     },
+     "rows": [
+      {
+       "k": {
+        "en": "The shoot",
+        "ar": "التصوير"
+       },
+       "v": {
+        "en": "Every piece was photographed on camera, on black forms against deep red, so the metal and the stones carry the light.",
+        "ar": "كل قطعة اتصورت بالكاميرا، على مجسمات سودا وخلفية حمرا غامقة، عشان المعدن والأحجار هما اللي ياخدوا النور."
+       }
+      },
+      {
+       "k": {
+        "en": "The build",
+        "ar": "التنفيذ"
+       },
+       "v": {
+        "en": "Then each poster was built layer by layer in Photoshop and Illustrator, around the real photograph.",
+        "ar": "بعدها كل بوستر اتبنى لاير لاير على <bdi dir=\"ltr\">Photoshop</bdi> و <bdi dir=\"ltr\">Illustrator</bdi>، حوالين الصورة الحقيقية."
+       }
+      },
+      {
+       "k": {
+        "en": "The identity",
+        "ar": "الهوية"
+       },
+       "v": {
+        "en": "Colour, type and tone follow the brand’s own guideline, so 23 posters read as one voice.",
+        "ar": "الألوان والخطوط والنبرة ماشيين على هوية البراند نفسها، فالـ 23 بوستر طالعين بصوت واحد."
+       }
+      }
+     ]
+    },
+    "sets": [
+     {
+      "en": {
+       "name": "Editorial",
+       "text": "One piece, one word, plenty of air. The headline sits behind the light the way it would on a magazine cover."
+      },
+      "ar": {
+       "name": "إيديتوريال",
+       "text": "قطعة واحدة وكلمة واحدة ومساحة تتنفس. العنوان واخد مكانه زي غلاف مجلة."
+      },
+      "items": [
+       "04",
+       "06",
+       "08",
+       "09",
+       "12",
+       "17",
+       "20",
+       "21"
+      ]
+     },
+     {
+      "en": {
+       "name": "Fluted glass",
+       "text": "The photograph runs behind ribbed glass, and a single clear window shows the piece exactly as it is."
+      },
+      "ar": {
+       "name": "الزجاج المضلّع",
+       "text": "الصورة ماشية ورا زجاج مضلّع، وشباك واحد صافي بيوري القطعة زي ما هي بالظبط."
+      },
+      "items": [
+       "01",
+       "02",
+       "07",
+       "11",
+       "14",
+       "15",
+       "18",
+       "22"
+      ]
+     },
+     {
+      "en": {
+       "name": "Depth echo",
+       "text": "The word repeats and fades behind the hand, so the jewellery steps forward."
+      },
+      "ar": {
+       "name": "صدى العنوان",
+       "text": "الكلمة بتتكرر وتخفت ورا الإيد، فالقطعة تطلع لقدام."
+      },
+      "items": [
+       "19",
+       "13",
+       "23",
+       "03",
+       "05",
+       "10",
+       "16"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "mb-engineering-campaign",
+   "type": "campaign",
+   "category": "social",
+   "ratio": "4:5",
+   "client": "mb-engineering",
+   "poster": "assets/social/mb-engineering/01-s.webp",
+   "en": {
+    "title": "MB Engineering Group campaign",
+    "role": "Graphic design",
+    "decision": null
+   },
+   "ar": {
+    "title": "حملة مجموعة إم بي",
+    "role": "تصميم جرافيك",
+    "decision": null
+   },
+   "campaign": {
+    "base": "assets/social/mb-engineering/",
+    "lead": [
+     "01",
+     "02",
+     "03"
+    ],
+    "names": {
+     "01": {
+      "en": "Integrity",
+      "ar": "Integrity"
+     },
+     "02": {
+      "en": "One Group, Every Project",
+      "ar": "One Group, Every Project"
+     },
+     "03": {
+      "en": "6 October, English",
+      "ar": "6 أكتوبر، إنجليزي"
+     },
+     "04": {
+      "en": "Building Talent",
+      "ar": "Building Talent"
+     },
+     "05": {
+      "en": "6 October, Arabic",
+      "ar": "نصر أكتوبر، عربي"
+     }
+    },
+    "sets": [
+     {
+      "en": {
+       "name": "October 2026"
+      },
+      "ar": {
+       "name": "أكتوبر 2026"
+      },
+      "items": [
+       "01",
+       "02",
+       "03",
+       "04",
+       "05"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sha7en-campaign",
+   "type": "campaign",
+   "category": "social",
+   "ratio": "4:5",
+   "client": "sha7en",
+   "poster": "assets/social/sha7en/07-s.webp",
+   "en": {
+    "title": "Sha7en campaign",
+    "role": "Graphic design",
+    "decision": null
+   },
+   "ar": {
+    "title": "حملة شاحن",
+    "role": "تصميم جرافيك",
+    "decision": null
+   },
+   "campaign": {
+    "base": "assets/social/sha7en/",
+    "lead": [
+     "01",
+     "02",
+     "03"
+    ],
+    "names": {
+     "10": {
+      "en": "Turn Screens Into Showrooms",
+      "ar": "Turn Screens Into Showrooms"
+     },
+     "11": {
+      "en": "Your Route Always Mapped Out",
+      "ar": "Your Route Always Mapped Out"
+     },
+     "12": {
+      "en": "Coming Soon to Mountain View",
+      "ar": "Coming Soon to Mountain View"
+     },
+     "13": {
+      "en": "Reach Drivers Where They Stop",
+      "ar": "Reach Drivers Where They Stop"
+     },
+     "14": {
+      "en": "Your Network In Your Pocket",
+      "ar": "Your Network In Your Pocket"
+     },
+     "15": {
+      "en": "Power Up at Home",
+      "ar": "Power Up at Home"
+     },
+     "16": {
+      "en": "6 October, English",
+      "ar": "6 أكتوبر، إنجليزي"
+     },
+     "17": {
+      "en": "6 October, Arabic",
+      "ar": "نصر أكتوبر، عربي"
+     },
+     "18": {
+      "en": "Plan your trip before it starts",
+      "ar": "خطط رحلتك قبل ما تبدأها"
+     },
+     "19": {
+      "en": "A presence worthy of your brand",
+      "ar": "ظهور يليق بعلامتك التجارية"
+     },
+     "20": {
+      "en": "With you in Sahel, at Cairo prices",
+      "ar": "معاك في الساحل بنفس أسعار القاهرة"
+     },
+     "21": {
+      "en": "The nearest station, in your pocket",
+      "ar": "المحطة الأقرب ليك في جيبك"
+     },
+     "22": {
+      "en": "Your ad, in front of the right crowd",
+      "ar": "إعلانك وسط الجمهور المناسب"
+     },
+     "23": {
+      "en": "23 July",
+      "ar": "ثورة 23 يوليو"
+     },
+     "01": {
+      "en": "Peace of Mind Starts at Home",
+      "ar": "Peace of Mind Starts at Home"
+     },
+     "02": {
+      "en": "Charge Overnight. Wake Up Ready.",
+      "ar": "Charge Overnight. Wake Up Ready."
+     },
+     "03": {
+      "en": "Ready For Tomorrow",
+      "ar": "Ready For Tomorrow"
+     },
+     "04": {
+      "en": "Peace of Mind Starts at Home, night",
+      "ar": "Peace of Mind Starts at Home, night"
+     },
+     "05": {
+      "en": "Charge Overnight, night",
+      "ar": "Charge Overnight, night"
+     },
+     "06": {
+      "en": "Ready For Tomorrow, night",
+      "ar": "Ready For Tomorrow, night"
+     },
+     "07": {
+      "en": "Wherever You’re Headed, We’re There",
+      "ar": "Wherever You’re Headed, We’re There"
+     },
+     "08": {
+      "en": "French Engineering, Zero Compromise",
+      "ar": "French Engineering, Zero Compromise"
+     },
+     "09": {
+      "en": "Get Seen By Ready-to-Buy Drivers",
+      "ar": "Get Seen By Ready-to-Buy Drivers"
+     }
+    },
+    "sets": [
+     {
+      "en": {
+       "name": "Home charging"
+      },
+      "ar": {
+       "name": "الشحن في البيت"
+      },
+      "items": [
+       "01",
+       "02",
+       "03",
+       "04",
+       "05",
+       "06"
+      ]
+     },
+     {
+      "en": {
+       "name": "The network"
+      },
+      "ar": {
+       "name": "الشبكة"
+      },
+      "items": [
+       "07",
+       "08",
+       "09",
+       "10",
+       "11",
+       "12"
+      ]
+     },
+     {
+      "en": {
+       "name": "October 2026"
+      },
+      "ar": {
+       "name": "أكتوبر 2026"
+      },
+      "items": [
+       "13",
+       "14",
+       "15",
+       "16",
+       "17"
+      ]
+     },
+     {
+      "en": {
+       "name": "July 2026"
+      },
+      "ar": {
+       "name": "يوليو 2026"
+      },
+      "items": [
+       "18",
+       "19",
+       "20",
+       "21",
+       "22",
+       "23"
+      ]
+     }
+    ],
+    "ratios": {
+     "01": "2480:3508",
+     "02": "2480:3508",
+     "03": "2480:3508",
+     "04": "2480:3508",
+     "05": "2480:3508",
+     "06": "2480:3508"
+    },
+    "screens": [
+     "sha7en-screen-01",
+     "sha7en-screen-02"
+    ]
+   }
+  },
+  {
+   "id": "sha7en-ai-01",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "sha7en",
+   "youtube": "s9QnTyTqDoY",
+   "category": "ai",
+   "en": {
+    "title": "One Network",
+    "role": "AI video, motion graphics and edit",
+    "decision": null
+   },
+   "ar": {
+    "title": "شبكة واحدة",
+    "role": "فيديو بالذكاء الاصطناعي وموشن ومونتاج",
+    "decision": null
+   }
+  },
+  {
+   "id": "sha7en-cover-network",
+   "category": "cover",
+   "type": "image",
+   "ratio": "9:16",
+   "client": "sha7en",
+   "src": "assets/social/sha7en/cover-network.jpg",
+   "poster": "assets/posters/sha7en-cover-network.jpg",
+   "en": {
+    "title": "Reel cover: the network map",
+    "role": "Reel cover design",
+    "decision": null
+   },
+   "ar": {
+    "title": "ريل كفر: خريطة الشبكة",
+    "role": "تصميم ريل كفر",
+    "decision": null
+   }
+  },
+  {
+   "id": "mb-industrial-01",
+   "category": "social",
+   "type": "image",
+   "ratio": "4:5",
+   "client": "mb-industrial",
+   "src": "assets/social/mb-industrial/01.webp",
+   "poster": "assets/social/mb-industrial/01-s.webp",
+   "en": {
+    "title": "6 October",
+    "role": "Graphic design",
+    "decision": null
+   },
+   "ar": {
+    "title": "نصر أكتوبر",
+    "role": "تصميم جرافيك",
+    "decision": null
+   }
+  },
+  {
+   "id": "sha7en-motion-01",
+   "type": "video",
+   "ratio": "16:9",
+   "client": "sha7en",
+   "youtube": "mDYnMkE8Fso",
+   "category": "cinematics",
+   "en": {
+    "title": "Sha7en motion ad",
+    "role": "Motion design",
+    "decision": null
+   },
+   "ar": {
+    "title": "إعلان موشن لشاحن",
+    "role": "موشن جرافيك",
+    "decision": null
+   }
+  },
+  {
+   "id": "sha7en-screen-01",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "sha7en",
+   "youtube": "av6YTzBD1Ug",
+   "category": "cinematics",
+   "en": {
+    "title": "Street screen ad 01",
+    "role": "Motion design for the charger’s ad screen",
+    "decision": null
+   },
+   "ar": {
+    "title": "إعلان شاشة الشارع 01",
+    "role": "موشن جرافيك لشاشة إعلانات الشاحن",
+    "decision": null
+   },
+   "loop": "assets/screens/sha7en-screen-01.mp4",
+   "poster": "assets/screens/sha7en-screen-01.jpg"
+  },
+  {
+   "id": "sha7en-screen-02",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "sha7en",
+   "youtube": "SLj7iYTh5Q8",
+   "category": "cinematics",
+   "en": {
+    "title": "Street screen ad 02",
+    "role": "Motion design for the charger’s ad screen",
+    "decision": null
+   },
+   "ar": {
+    "title": "إعلان شاشة الشارع 02",
+    "role": "موشن جرافيك لشاشة إعلانات الشاحن",
+    "decision": null
+   },
+   "loop": "assets/screens/sha7en-screen-02.mp4",
+   "poster": "assets/screens/sha7en-screen-02.jpg"
+  },
+  {
+   "id": "mb-electrical-campaign",
+   "type": "campaign",
+   "category": "social",
+   "ratio": "4:5",
+   "client": "mb-electrical",
+   "poster": "assets/social/mb-electrical/02-s.webp",
+   "en": {
+    "title": "MB Electrical campaign",
+    "role": "Graphic design",
+    "decision": null
+   },
+   "ar": {
+    "title": "حملة إم بي إلكتريكال",
+    "role": "تصميم جرافيك",
+    "decision": null
+   },
+   "campaign": {
+    "base": "assets/social/mb-electrical/",
+    "lead": [
+     "01",
+     "02",
+     "05"
+    ],
+    "names": {
+     "10": {
+      "en": "6 October",
+      "ar": "تحية لذكرى 6 أكتوبر"
+     },
+     "11": {
+      "en": "Control and protection",
+      "ar": "تحكم وحماية بثقة أكبر"
+     },
+     "12": {
+      "en": "JK board",
+      "ar": "لوحة انفيكتا JK"
+     },
+     "13": {
+      "en": "The difference shows from the first metre",
+      "ar": "من أول متر الفرق بيبان"
+     },
+     "14": {
+      "en": "23 July",
+      "ar": "ثورة 23 يوليو"
+     },
+     "15": {
+      "en": "Hyundai residual current breaker",
+      "ar": "قاطع حماية من التسريب الأرضي"
+     },
+     "01": {
+      "en": "Hager 6 kA breaker",
+      "ar": "حماية أقوى تبدأ من 6KA"
+     },
+     "02": {
+      "en": "Hager silent contactor",
+      "ar": "كونتاكتور هاجر الصامت"
+     },
+     "03": {
+      "en": "Hager board: world-class quality",
+      "ar": "جودة عالمية ثقة أكيدة"
+     },
+     "04": {
+      "en": "Hager board: more room",
+      "ar": "مساحة أكبر كفاءة أكثر"
+     },
+     "05": {
+      "en": "Staircase timer",
+      "ar": "تيمر السلم"
+     },
+     "06": {
+      "en": "Distribution board",
+      "ar": "دقة في التصنيع وتنظيم يعتمد عليه"
+     },
+     "07": {
+      "en": "The new Beta boards",
+      "ar": "مجموعة لوحات بيتا الجديدة"
+     },
+     "08": {
+      "en": "Hager board with copper busbars",
+      "ar": "لوحة توزيع هاجر بالباسبار النحاس"
+     },
+     "09": {
+      "en": "Earn with every job",
+      "ar": "اكسب مع كل شغلانة"
+     }
+    },
+    "sets": [
+     {
+      "items": [
+       "01",
+       "02",
+       "03",
+       "04",
+       "05",
+       "06"
+      ],
+      "en": {
+       "name": "Products"
+      },
+      "ar": {
+       "name": "المنتجات"
+      }
+     },
+     {
+      "en": {
+       "name": "October 2026"
+      },
+      "ar": {
+       "name": "أكتوبر 2026"
+      },
+      "items": [
+       "07",
+       "08",
+       "09",
+       "10",
+       "15"
+      ]
+     },
+     {
+      "en": {
+       "name": "July 2026"
+      },
+      "ar": {
+       "name": "يوليو 2026"
+      },
+      "items": [
+       "11",
+       "12",
+       "13",
+       "14"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "mb-logistics-campaign",
+   "type": "campaign",
+   "category": "social",
+   "ratio": "4:5",
+   "client": "mb-logistics",
+   "poster": "assets/social/mb-logistics/01-s.webp",
+   "en": {
+    "title": "MB Logistics campaign",
+    "role": "Graphic design",
+    "decision": null
+   },
+   "ar": {
+    "title": "حملة إم بي لوجيستيكس",
+    "role": "تصميم جرافيك",
+    "decision": null
+   },
+   "campaign": {
+    "base": "assets/social/mb-logistics/",
+    "lead": [
+     "01",
+     "02",
+     "04"
+    ],
+    "names": {
+     "10": {
+      "en": "Last Mile Bundles, slide 2",
+      "ar": "باقات الشحن، 2"
+     },
+     "11": {
+      "en": "Last Mile Bundles, slide 3",
+      "ar": "باقات الشحن، 3"
+     },
+     "12": {
+      "en": "Last Mile Bundles, slide 4",
+      "ar": "باقات الشحن، 4"
+     },
+     "13": {
+      "en": "Every delivery builds trust",
+      "ar": "كل عملية تسليم فرصة لبناء الثقة"
+     },
+     "14": {
+      "en": "Track your shipments live",
+      "ar": "تتبع لحظي لشحناتك"
+     },
+     "15": {
+      "en": "Faster collection, faster growth",
+      "ar": "تحصيل أسرع نمو أسرع"
+     },
+     "16": {
+      "en": "Client quote: Raneen",
+      "ar": "رأي عميل: رنين"
+     },
+     "17": {
+      "en": "Testimonial",
+      "ar": "ماذا يقول عملاؤنا"
+     },
+     "18": {
+      "en": "23 July",
+      "ar": "ثورة 23 يوليو"
+     },
+     "01": {
+      "en": "A Delivery Experience Worthy of Your Brand",
+      "ar": "A Delivery Experience Worthy of Your Brand"
+     },
+     "02": {
+      "en": "Predictable Payouts, No Surprises",
+      "ar": "Predictable Payouts, No Surprises"
+     },
+     "03": {
+      "en": "Clear Pricing. Reliable Delivery",
+      "ar": "Clear Pricing. Reliable Delivery"
+     },
+     "04": {
+      "en": "Full Visibility, Total Control",
+      "ar": "Full Visibility, Total Control"
+     },
+     "05": {
+      "en": "Delivered within 48 hours",
+      "ar": "توصيل خلال 48 ساعة"
+     },
+     "06": {
+      "en": "The Right Vehicle for Every Delivery",
+      "ar": "The Right Vehicle for Every Delivery"
+     },
+     "07": {
+      "en": "Fulfillment That Connects",
+      "ar": "Fulfillment That Connects"
+     },
+     "08": {
+      "en": "Returns confirmed in advance",
+      "ar": "تأكيد المرتجعات مسبقًا"
+     },
+     "09": {
+      "en": "Last Mile Bundles, slide 1",
+      "ar": "باقات الشحن، 1"
+     }
+    },
+    "sets": [
+     {
+      "items": [
+       "01",
+       "02",
+       "03",
+       "04"
+      ],
+      "en": {
+       "name": "The service"
+      },
+      "ar": {
+       "name": "الخدمة"
+      }
+     },
+     {
+      "en": {
+       "name": "October 2026"
+      },
+      "ar": {
+       "name": "أكتوبر 2026"
+      },
+      "items": [
+       "05",
+       "06",
+       "07",
+       "08"
+      ]
+     },
+     {
+      "en": {
+       "name": "July 2026, one carousel"
+      },
+      "ar": {
+       "name": "يوليو 2026، كاروسيل واحد"
+      },
+      "items": [
+       "09",
+       "10",
+       "11",
+       "12"
+      ]
+     },
+     {
+      "en": {
+       "name": "July 2026"
+      },
+      "ar": {
+       "name": "يوليو 2026"
+      },
+      "items": [
+       "13",
+       "14",
+       "15",
+       "16",
+       "17",
+       "18"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "beta-electric-campaign",
+   "type": "campaign",
+   "category": "social",
+   "ratio": "4:5",
+   "client": "beta-electric",
+   "poster": "assets/social/beta-electric/03-s.webp",
+   "en": {
+    "title": "Beta Electric campaign",
+    "role": "Graphic design",
+    "decision": null
+   },
+   "ar": {
+    "title": "حملة بيتا إلكتريك",
+    "role": "تصميم جرافيك",
+    "decision": null
+   },
+   "campaign": {
+    "base": "assets/social/beta-electric/",
+    "lead": [
+     "01",
+     "03",
+     "02"
+    ],
+    "names": {
+     "01": {
+      "en": "Flexible cable",
+      "ar": "مرونة تسهّل التوصيل"
+     },
+     "02": {
+      "en": "A cable behind every steady connection",
+      "ar": "وراء كل توصيلة ثابتة كابل يعتمد عليه"
+     },
+     "03": {
+      "en": "Staircase timer",
+      "ar": "تيمر السلم"
+     },
+     "04": {
+      "en": "Distribution board",
+      "ar": "دقة في التصنيع وتنظيم يعتمد عليه"
+     },
+     "05": {
+      "en": "Trend boards",
+      "ar": "لوحات التريند"
+     },
+     "06": {
+      "en": "Professional boards",
+      "ar": "لوحات بروفيشنال"
+     },
+     "07": {
+      "en": "The new vertical design",
+      "ar": "تصميم رأسي جديد"
+     },
+     "08": {
+      "en": "Earn with every job",
+      "ar": "اكسب مع كل شغلانة"
+     },
+     "09": {
+      "en": "6 October",
+      "ar": "نصر أكتوبر المجيد"
+     }
+    },
+    "sets": [
+     {
+      "items": [
+       "01",
+       "02",
+       "03",
+       "04"
+      ],
+      "en": {
+       "name": "Products"
+      },
+      "ar": {
+       "name": "المنتجات"
+      }
+     },
+     {
+      "en": {
+       "name": "October 2026"
+      },
+      "ar": {
+       "name": "أكتوبر 2026"
+      },
+      "items": [
+       "05",
+       "06",
+       "07",
+       "08",
+       "09"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "ar": {
+    "role": "مونتاج وموشن جرافيك",
+    "title": "ريلز 01",
+    "decision": null
+   },
+   "en": {
+    "role": "Editing and motion graphics",
+    "title": "Reel 01",
+    "decision": null
+   },
+   "id": "kaaka-reel-01",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "kaaka",
+   "youtube": "sYeTSj7I3Lw",
+   "category": "reels"
+  },
+  {
+   "ar": {
+    "role": "مونتاج وموشن جرافيك",
+    "title": "ريلز 02",
+    "decision": null
+   },
+   "en": {
+    "role": "Editing and motion graphics",
+    "title": "Reel 02",
+    "decision": null
+   },
+   "id": "kaaka-reel-02",
+   "type": "video",
+   "ratio": "9:16",
+   "client": "kaaka",
+   "youtube": "jEMr-5CaFk0",
+   "category": "reels"
+  },
   {
    "ar": {
     "role": "مونتاج وموشن جرافيك",
@@ -2894,7 +4248,9 @@ window.SITE = {
    "drive": "1jLiFZx4IhBGEFQEGl3BpH9dW4ZQ93GiV",
    "ratio": "4:5",
    "client": "an-marketing",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/an-post-01.jpg",
+   "loop": "assets/gif/an-post-01.mp4"
   },
   {
    "ar": {
@@ -2912,7 +4268,9 @@ window.SITE = {
    "drive": "1ku0yM3jqgAVwZrAZ6v8QgfOXZxr5l-i1",
    "ratio": "4:5",
    "client": "an-marketing",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/an-post-02.jpg",
+   "loop": "assets/gif/an-post-02.mp4"
   },
   {
    "ar": {
@@ -2930,7 +4288,9 @@ window.SITE = {
    "drive": "1oTtGt-S_b5dCLzZ6Tnikxu6_50NWJ4xd",
    "ratio": "4:5",
    "client": "an-marketing",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/an-post-03.jpg",
+   "loop": "assets/gif/an-post-03.mp4"
   },
   {
    "ar": {
@@ -3062,7 +4422,9 @@ window.SITE = {
     "1qh7TYU_UU_Als2rhgrHfsAZDPseHpast",
     "1pzNd_w-aT062VwRKGeDky-4kA4yCbmb4"
    ],
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/an-carousel-01.jpg",
+   "loop": "assets/gif/an-carousel-01.mp4"
   },
   {
    "ar": {
@@ -3085,7 +4447,9 @@ window.SITE = {
     "14o_-DCygGDmMi3-lkWQPFVLzD1USWCs9",
     "1BkbhyOZZtiBPo_etRJvOB4qZ6ahiZZDw"
    ],
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/an-carousel-02.jpg",
+   "loop": "assets/gif/an-carousel-02.mp4"
   },
   {
    "ar": {
@@ -4273,7 +5637,9 @@ window.SITE = {
    "drive": "1SVQhhyN85WBz9kbm5Z8FSd77NPd0afgg",
    "ratio": "1:1",
    "client": "essec-solar",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/essec-gif-01.jpg",
+   "loop": "assets/gif/essec-gif-01.mp4"
   },
   {
    "ar": {
@@ -4363,7 +5729,9 @@ window.SITE = {
    "drive": "1E_lB2KQTytT02qAzVgnZZhyPIGwYwiXo",
    "ratio": "1:1",
    "client": "omouma",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/omouma-post-01.jpg",
+   "loop": "assets/gif/omouma-post-01.mp4"
   },
   {
    "ar": {
@@ -4507,7 +5875,9 @@ window.SITE = {
    "drive": "1DS9sioVDHGnx1Q9Rmy8gPOPvxwzZPC3W",
    "ratio": "4:5",
    "client": "sky-hub",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/skyhub-post-01.jpg",
+   "loop": "assets/gif/skyhub-post-01.mp4"
   },
   {
    "ar": {
@@ -4525,7 +5895,9 @@ window.SITE = {
    "drive": "1pJs3eZsbbqbvYhLwPr05VSdQXkXXNdt7",
    "ratio": "9:16",
    "client": "sky-hub",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/skyhub-mpost-01.jpg",
+   "loop": "assets/gif/skyhub-mpost-01.mp4"
   },
   {
    "ar": {
@@ -4669,7 +6041,9 @@ window.SITE = {
    "drive": "115pwzjFn_4goZzFhfQIa02gGLrYQHVpo",
    "ratio": "4:5",
    "client": "yora",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/yora-post-01.jpg",
+   "loop": "assets/gif/yora-post-01.mp4"
   },
   {
    "ar": {
@@ -4834,58 +6208,48 @@ window.SITE = {
    "category": "reels"
   },
   {
-   "ar": {
-    "role": "تصميم جرافيك",
-    "title": "بوست سوشيال",
-    "decision": null
-   },
-   "en": {
-    "role": "Graphic design",
-    "title": "Social post",
-    "decision": null
-   },
-   "id": "bany-design-01",
-   "type": "image",
-   "drive": "18bUiNBlm59grXHRo03zPP6Rc5t-BCNih",
+   "id": "bany-campaign",
+   "type": "campaign",
+   "category": "social",
    "ratio": "4:5",
    "client": "bany",
-   "category": "social"
-  },
-  {
-   "ar": {
-    "role": "تصميم جرافيك",
-    "title": "بوست سوشيال 01",
-    "decision": null
-   },
+   "poster": "assets/social/bany/01-s.webp",
    "en": {
+    "title": "Bany campaign",
     "role": "Graphic design",
-    "title": "Social post 01",
     "decision": null
    },
-   "id": "bany-square-01",
-   "type": "image",
-   "drive": "15thWShUiA9GFa3E00n-1T1Ac2OB6sqSg",
-   "ratio": "1:1",
-   "client": "bany",
-   "category": "social"
-  },
-  {
    "ar": {
+    "title": "حملة باني",
     "role": "تصميم جرافيك",
-    "title": "بوست سوشيال 02",
     "decision": null
    },
-   "en": {
-    "role": "Graphic design",
-    "title": "Social post 02",
-    "decision": null
-   },
-   "id": "bany-square-02",
-   "type": "image",
-   "drive": "1R7W3OSx0x8fOnHEOPJCi9ZCDJrC5ahAG",
-   "ratio": "1:1",
-   "client": "bany",
-   "category": "social"
+   "campaign": {
+    "base": "assets/social/bany/",
+    "lead": [
+     "01",
+     "02",
+     "03"
+    ],
+    "names": {
+     "01": "Bany 01",
+     "02": "Bany 02",
+     "03": "Bany 03"
+    },
+    "ratios": {
+     "02": "1:1",
+     "03": "1:1"
+    },
+    "sets": [
+     {
+      "items": [
+       "01",
+       "02",
+       "03"
+      ]
+     }
+    ]
+   }
   },
   {
    "ar": {
@@ -5047,7 +6411,9 @@ window.SITE = {
    "drive": "1zcLIWsZkkR4s2PN28jKo80o-2-ffQY46",
    "ratio": "4:5",
    "client": "lafah-w-lazah",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/lafah-post-01.jpg",
+   "loop": "assets/gif/lafah-post-01.mp4"
   },
   {
    "ar": {
@@ -5065,7 +6431,9 @@ window.SITE = {
    "drive": "1q5O31tgBAxREyyCjU_RfeTzHeOMsmnBb",
    "ratio": "4:5",
    "client": "lafah-w-lazah",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/lafah-post-02.jpg",
+   "loop": "assets/gif/lafah-post-02.mp4"
   },
   {
    "ar": {
@@ -5083,7 +6451,9 @@ window.SITE = {
    "drive": "1xarXB1Qt1wpF6FFJaGqnVqlPZ3LJBA0e",
    "ratio": "1:1",
    "client": "lafah-w-lazah",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/lafah-gif-01.jpg",
+   "loop": "assets/gif/lafah-gif-01.mp4"
   },
   {
    "ar": {
@@ -5101,7 +6471,9 @@ window.SITE = {
    "drive": "1ceNfcC0l85o1hrJ8oD83VTQsOQ5_YFUI",
    "ratio": "1:1",
    "client": "lafah-w-lazah",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/lafah-square-01.jpg",
+   "loop": "assets/gif/lafah-square-01.mp4"
   },
   {
    "ar": {
@@ -5119,7 +6491,9 @@ window.SITE = {
    "drive": "1SH4-tBVmwZpLAPy6eEYeXc61SxOzrCSM",
    "ratio": "1:1",
    "client": "lafah-w-lazah",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/lafah-square-02.jpg",
+   "loop": "assets/gif/lafah-square-02.mp4"
   },
   {
    "ar": {
@@ -5407,7 +6781,9 @@ window.SITE = {
    "drive": "1UytMlrPrSqUQ8N1wSWv-Ds2UeE_lS29q",
    "ratio": "4:5",
    "client": "kosharista",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/kosh-post-01.jpg",
+   "loop": "assets/gif/kosh-post-01.mp4"
   },
   {
    "ar": {
@@ -5425,7 +6801,9 @@ window.SITE = {
    "drive": "1MNzMLa77PAYbITyqeGpr368528l0Efgv",
    "ratio": "1:1",
    "client": "kosharista",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/kosh-square-01.jpg",
+   "loop": "assets/gif/kosh-square-01.mp4"
   },
   {
    "ar": {
@@ -5443,7 +6821,9 @@ window.SITE = {
    "drive": "1vwFm-L75F7C_l7_-7DUBKIlCQNrV_1Bx",
    "ratio": "1:1",
    "client": "kosharista",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/kosh-square-02.jpg",
+   "loop": "assets/gif/kosh-square-02.mp4"
   },
   {
    "ar": {
@@ -5461,7 +6841,9 @@ window.SITE = {
    "drive": "1pxybaQTKB9umdeakr1UxeKxXneCDH_je",
    "ratio": "1:1",
    "client": "kosharista",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/kosh-square-03.jpg",
+   "loop": "assets/gif/kosh-square-03.mp4"
   },
   {
    "ar": {
@@ -5803,7 +7185,9 @@ window.SITE = {
    "drive": "1udrt0iZwE0jkPj7wKE-WmuX9y1HVRCn7",
    "ratio": "4:5",
    "client": "rentex",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/rentex-post-01.jpg",
+   "loop": "assets/gif/rentex-post-01.mp4"
   },
   {
    "ar": {
@@ -5821,7 +7205,9 @@ window.SITE = {
    "drive": "1cIHOHCwTVIfZ0cubtE6FhGAacG-oDu3_",
    "ratio": "4:5",
    "client": "rentex",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/rentex-post-02.jpg",
+   "loop": "assets/gif/rentex-post-02.mp4"
   },
   {
    "ar": {
@@ -5839,7 +7225,9 @@ window.SITE = {
    "drive": "1PQml899dFFtuLp3i4hDFubJufgctT21W",
    "ratio": "4:5",
    "client": "rentex",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/rentex-gif-01.jpg",
+   "loop": "assets/gif/rentex-gif-01.mp4"
   },
   {
    "ar": {
@@ -5857,7 +7245,9 @@ window.SITE = {
    "drive": "1E_DzrNdrDJK5YjnHu4Pq_-fZE691X6_X",
    "ratio": "1:1",
    "client": "rentex",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/rentex-square-01.jpg",
+   "loop": "assets/gif/rentex-square-01.mp4"
   },
   {
    "ar": {
@@ -6037,7 +7427,9 @@ window.SITE = {
    "drive": "1p1znzl53W20mtU8XBRM0wGdBcTxbKFgB",
    "ratio": "9:16",
    "client": "planet-of-skills",
-   "category": "social"
+   "category": "gif",
+   "poster": "assets/gif/psa-gif-01.jpg",
+   "loop": "assets/gif/psa-gif-01.mp4"
   },
   {
    "ar": {
@@ -7810,7 +9202,7 @@ window.SITE = {
   },
   {
    "id": "overthinking-cover-phineas-gage",
-   "category": "social",
+   "category": "cover",
    "type": "image",
    "ratio": "9:16",
    "client": "overthinking",
@@ -7829,7 +9221,7 @@ window.SITE = {
   },
   {
    "id": "overthinking-cover-flu",
-   "category": "social",
+   "category": "cover",
    "type": "image",
    "ratio": "9:16",
    "client": "overthinking",
@@ -7848,7 +9240,7 @@ window.SITE = {
   },
   {
    "id": "overthinking-cover-kitchen",
-   "category": "social",
+   "category": "cover",
    "type": "image",
    "ratio": "9:16",
    "client": "overthinking",
@@ -7867,7 +9259,7 @@ window.SITE = {
   },
   {
    "id": "overthinking-cover-hangry",
-   "category": "social",
+   "category": "cover",
    "type": "image",
    "ratio": "9:16",
    "client": "overthinking",
@@ -7886,7 +9278,7 @@ window.SITE = {
   },
   {
    "id": "overthinking-cover-side-stitch",
-   "category": "social",
+   "category": "cover",
    "type": "image",
    "ratio": "9:16",
    "client": "overthinking",
@@ -9017,5 +10409,124 @@ window.SITE = {
    "experienceTitle": "Experience"
   }
  },
- "studio": []
+ "studio": [
+  {
+   "id": "sha7en-network",
+   "published": true,
+   "ratio": "9:16",
+   "project": "sha7en-ai-01",
+   "en": {
+    "title": "One Network, for Sha7en",
+    "summary": "A film about Sha7en’s charging network across Egypt: generated keyframes, then real shots of its chargers on the street.",
+    "comp": "Generated shots, an animated map and real charger footage, all under one dark green look.",
+    "edit": "Cairo, the coast and the road at night, then the map lights up, the counter climbs to 250+ and the three messages land."
+   },
+   "ar": {
+    "title": "شبكة واحدة، لشاحن",
+    "summary": "فيلم عن شبكة شواحن شاحن في مصر: كادرات متولّدة بالذكاء الاصطناعي، وبعدها لقطات حقيقية للشواحن في الشارع.",
+    "comp": "لقطات متولّدة وخريطة متحركة ولقطات حقيقية للشواحن، كلهم على نفس الجو الأخضر الغامق.",
+    "edit": "القاهرة والساحل والطريق بالليل، وبعدها الخريطة بتنوّر والعداد بيطلع لحد +250 وتنزل الرسايل التلاتة."
+   },
+   "storyboard": [
+    {
+     "src": "assets/studio/sha7en-network/board-1.webp",
+     "step": "storyboard",
+     "en": "Storyboard: across Egypt",
+     "ar": "الاستوريبورد: في كل مصر"
+    },
+    {
+     "src": "assets/studio/sha7en-network/board-2.webp",
+     "step": "storyboard",
+     "en": "Storyboard: the network grows",
+     "ar": "الاستوريبورد: الشبكة بتكبر"
+    },
+    {
+     "src": "assets/studio/sha7en-network/board-3.webp",
+     "step": "storyboard",
+     "en": "Storyboard: the number",
+     "ar": "الاستوريبورد: الرقم"
+    },
+    {
+     "src": "assets/studio/sha7en-network/board-4.webp",
+     "step": "storyboard",
+     "en": "Storyboard: one network",
+     "ar": "الاستوريبورد: شبكة واحدة"
+    },
+    {
+     "src": "assets/studio/sha7en-network/key-1.webp",
+     "step": "keyframes",
+     "en": "Keyframe: the plug",
+     "ar": "كادر: الفيشة"
+    },
+    {
+     "src": "assets/studio/sha7en-network/key-2.webp",
+     "step": "keyframes",
+     "en": "Keyframe: Cairo",
+     "ar": "كادر: القاهرة"
+    },
+    {
+     "src": "assets/studio/sha7en-network/key-3.webp",
+     "step": "keyframes",
+     "en": "Keyframe: the map wakes up",
+     "ar": "كادر: الخريطة بتصحى"
+    },
+    {
+     "src": "assets/studio/sha7en-network/key-4.webp",
+     "step": "keyframes",
+     "en": "Keyframe: the map, full",
+     "ar": "كادر: الخريطة كاملة"
+    },
+    {
+     "src": "assets/studio/sha7en-network/motion-1.webp",
+     "step": "motion",
+     "en": "AI motion: inside the map",
+     "ar": "حركة الـ AI: جوه الخريطة"
+    },
+    {
+     "src": "assets/studio/sha7en-network/cut-1.webp",
+     "step": "edit",
+     "en": "Final cut: the real charger",
+     "ar": "القطع النهائي: الشاحن الحقيقي"
+    },
+    {
+     "src": "assets/studio/sha7en-network/cut-2.webp",
+     "step": "edit",
+     "en": "Final cut: the counter",
+     "ar": "القطع النهائي: العداد"
+    },
+    {
+     "src": "assets/studio/sha7en-network/cut-3.webp",
+     "step": "edit",
+     "en": "Final cut: three messages",
+     "ar": "القطع النهائي: الرسايل التلاتة"
+    }
+   ],
+   "tools": [
+    "ChatGPT",
+    "Nano Banana",
+    "Google Flow"
+   ],
+   "after": {
+    "kind": "video",
+    "src": "assets/studio/sha7en-network/film.mp4",
+    "poster": "assets/studio/sha7en-network/poster.jpg"
+   }
+  }
+ ],
+ "workLead": [
+  "triora-reel-04",
+  "alahmady-reel-01",
+  "kaaka-reel-01",
+  "alahmady-reel-02",
+  "kaaka-reel-02",
+  "alahmady-reel-03",
+  "triora-reel-02",
+  "triora-reel-03",
+  "refit-reel-03",
+  "refit-reel-17",
+  "mw-reel-03",
+  "mw-reel-04",
+  "mw-reel-05",
+  "mw-reel-02"
+ ]
 };

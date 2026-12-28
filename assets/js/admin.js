@@ -492,6 +492,13 @@
   var MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
   function today() { var d = new Date(); return { en: MONTHS_EN[d.getMonth()] + ' ' + d.getFullYear(), ar: MONTHS_AR[d.getMonth()] + ' ' + d.getFullYear() }; }
+  // Fresh keeps a piece 30 days from this day (Cairo), see isFresh in app.js
+  function addedToday() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }); }
+  function freshLeft(f) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f.added || ''); if (!m) return '';
+    var n = Math.ceil((Date.UTC(+m[1], +m[2] - 1, +m[3] + 30) - 2 * 36e5 - Date.now()) / 864e5);
+    return n > 0 ? 'فاضل ' + n + ' يوم في الشريط' : 'عدّى 30 يوم: مش ظاهر في الموقع';
+  }
   function anyProject(id) { return projectById(id) || draft.newProjects.filter(function (p) { return p.id === id; })[0] || null; }
   function parseLink(u) {
     u = String(u || '').trim();
@@ -501,7 +508,7 @@
     if (m) return { drive: m[1] };
     return null;
   }
-  var CAT_TAB = { reels: 'videos', social: 'social', cinematics: 'commercials', motion: 'logo' };
+  var CAT_TAB = { reels: 'videos', social: 'social', gif: 'gif', cover: 'covers', cinematics: 'commercials', motion: 'logo' };
   function blankWork() { return { link: '', parsed: null, client: '', category: 'reels', ratio: '9:16', type: 'video', en: { title: '', role: '' }, ar: { title: '', role: '' }, poster: '' }; }
 
   RENDER.fresh = function () {
@@ -510,7 +517,7 @@
       var p = anyProject(f.id);
       return '<div class="card">' +
         '<span class="card__thumb" style="background-image:url(\'' + esc(posterOf(p)) + '\')"></span>' +
-        '<div class="card__body"><p class="card__title">' + esc(p ? p.ar.title : f.id) + '</p><p class="card__sub lat">' + esc(p ? coName(companyById(p.client)) : '') + '</p>' +
+        '<div class="card__body"><p class="card__title">' + esc(p ? p.ar.title : f.id) + '</p><p class="card__sub lat">' + esc(p ? coName(companyById(p.client)) : '') + '</p><p class="card__sub">' + freshLeft(f) + '</p>' +
           '<div class="pair" style="margin-top:8px">' +
             input('site.fresh.' + i + '.date.ar', { label: 'التاريخ<span class="lang">AR</span>' }) +
             input('site.fresh.' + i + '.date.en', { label: 'التاريخ<span class="lang">EN</span>', ltr: true }) +
@@ -583,7 +590,7 @@
     $$('[data-pick]', pane).forEach(function (b) {
       b.addEventListener('click', function () {
         draft.site.fresh = draft.site.fresh || [];
-        draft.site.fresh.unshift({ id: b.getAttribute('data-pick'), date: today() });
+        draft.site.fresh.unshift({ id: b.getAttribute('data-pick'), date: today(), added: addedToday() });
         markDirty(true); paint(); markDirty(true);
         toast('اتضاف لأول الشريط. متنساش تحفظ.');
       });
@@ -605,7 +612,7 @@
       w.category = v;
       var c = (draft.site.categories || []).filter(function (x) { return x.id === v; })[0];
       if (c && c.ratio) { w.ratio = c.ratio; $('#nwRatio', pane).value = c.ratio; }
-      w.type = v === 'social' || v === 'print' ? 'image' : 'video'; $('#nwType', pane).value = w.type;
+      w.type = v === 'social' || v === 'print' || v === 'cover' ? 'image' : 'video'; $('#nwType', pane).value = w.type;
     });
     bindVal('#nwRatio', function (v) { w.ratio = v; });
     bindVal('#nwType', function (v) { w.type = v; });
@@ -626,7 +633,7 @@
       else if (p.drive) p.poster = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(p.drive) + '&sz=w540';
       draft.newProjects.push(p);
       draft.site.fresh = draft.site.fresh || [];
-      draft.site.fresh.unshift({ id: id, date: today() });
+      draft.site.fresh.unshift({ id: id, date: today(), added: addedToday() });
       newWork = blankWork();
       markDirty(true); paint(); markDirty(true);
       toast('اتضاف. دوس «احفظ» عشان يتسجّل.');
@@ -666,13 +673,13 @@
   /* Work page showcase (owner, 2026-12-12): per industry, one piece per client, in order.
      Saved as site.showcase = { realestate: [project ids], corporate: [...], health, food, media }.
      Until it is saved the site shows a default (same rule as SC_DEFAULT below, mirrored from app.js IND_OF). */
-  var SC_KEYS = ['realestate', 'corporate', 'health', 'food', 'media'];
-  var SC_NAMES = { realestate: 'العقارات', corporate: 'الشركات و B2B', health: 'الصحة والطب', food: 'المطاعم والضيافة', media: 'الإعلانات والميديا' };
+  var SC_KEYS = ['realestate', 'corporate', 'health', 'food', 'auto', 'media'];
+  var SC_NAMES = { realestate: 'العقارات', corporate: 'الشركات و B2B', health: 'الصحة والطب', food: 'المطاعم والضيافة', auto: 'السيارات', media: 'الإعلانات والميديا' };
   var SC_DEFAULT = {
     'ag-developers': 'realestate', 'owl-properties': 'realestate', 'bany': 'realestate',
     'mb-engineering': 'corporate', 'essec-solar': 'corporate', 'rentex': 'corporate', 'planet-of-skills': 'corporate', 'fttc': 'corporate',
     'refit-clinic': 'health', 'maher-waleed': 'health', 'dea': 'health', 'jal': 'health', 'omouma': 'health',
-    'kosharista': 'food', 'lafah-w-lazah': 'food', 'sky-hub': 'food', 'whwm': 'food',
+    'kosharista': 'food', 'lafah-w-lazah': 'food', 'sky-hub': 'food', 'whwm': 'food', 'kaaka': 'food', 'alahmady-motors': 'auto',
     'an-marketing': 'media', 'triora': 'media', 'maghawry': 'media', 'glorivia': 'media', 'yora': 'media', 'overthinking': 'media'
   };
   var scInd = 'realestate', scQuery = '', scClient = '', scKind = 'yt';
@@ -715,7 +722,7 @@
     draft.site.showcaseTabs = out;
     return out;
   }
-  var SC_EN = { realestate: 'Real Estate', corporate: 'Corporate & B2B', health: 'Healthcare & Medical', food: 'F&B & Hospitality', media: 'Commercials & Media' };
+  var SC_EN = { realestate: 'Real Estate', corporate: 'Corporate & B2B', health: 'Healthcare & Medical', food: 'F&B & Hospitality', auto: 'Automotive', media: 'Commercials & Media' };
   RENDER.showcase = function () {
     var list = scList(), saved = !!(data.site && data.site.showcase);
     var bar = scTabs().map(function (t, i, all) {
