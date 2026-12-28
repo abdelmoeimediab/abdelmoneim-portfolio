@@ -85,8 +85,15 @@ function validate(S) {
     if (p.collection && p.client) errs.push('project ' + p.id + ': a collection piece must not belong to a client');
   });
   (S.fresh || []).forEach((f) => { if (!pid.has(f.id)) errs.push('fresh: unknown project ' + f.id); });
+  (S.fresh || []).forEach((f) => { if (f.added && !/^\d{4}-\d{2}-\d{2}$/.test(f.added)) errs.push('fresh: bad date on ' + f.id); });
+  (S.workLead || []).forEach((id) => { if (!pid.has(id)) errs.push('workLead: unknown project ' + id); });
+  (S.projects || []).filter((p) => p.type === 'campaign').forEach((p) => {
+    const c = p.campaign, all = c && Array.isArray(c.sets) ? c.sets.flatMap((s) => s.items) : [];
+    if (!all.length || !c.base || !c.names) errs.push('campaign ' + p.id + ': incomplete');
+    else (c.lead || []).forEach((n) => { if (!all.includes(n)) errs.push('campaign ' + p.id + ': lead poster ' + n + ' is in no set'); });
+  });
   (S.featured || []).forEach((id) => { if (!pid.has(id)) errs.push('featured: unknown project ' + id); });
-  (S.showcaseTabs || []).forEach((t) => { if (!['realestate', 'corporate', 'health', 'food', 'media'].includes(t.key)) errs.push('showcaseTabs: unknown key ' + t.key); });
+  (S.showcaseTabs || []).forEach((t) => { if (!['realestate', 'corporate', 'health', 'food', 'auto', 'media'].includes(t.key)) errs.push('showcaseTabs: unknown key ' + t.key); });
   (S.studio || []).forEach(function (p, i) {
     var n = 'studio[' + i + '] ' + (p.id || '');
     if (!p.id) errs.push(n + ': id missing');

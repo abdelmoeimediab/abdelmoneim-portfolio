@@ -112,7 +112,21 @@
   function projectsIn(id) { return S.projects.filter(function (p) { return p.category === id; }); }
   function companyById(id) { var c = S.companies || []; for (var i = 0; i < c.length; i++) if (c[i].id === id) return c[i]; return null; }
   function L(o, k) { return o[k + (lang === 'ar' ? 'Ar' : 'En')]; }   // bilingual field: L(company, 'about')
-  function projectById(id) { for (var i = 0; i < S.projects.length; i++) if (S.projects[i].id === id) return S.projects[i]; return null; }
+  function projectById(id) { for (var i = 0; i < S.projects.length; i++) if (S.projects[i].id === id) return S.projects[i]; return CAMP_PIECE[id] || null; }
+  // campaigns (type 'campaign'): every poster is also a piece the viewer can open, "<campaign id>/<poster>"
+  var CAMP_PIECE = {};
+  // a poster's name: one for both languages, or { en, ar }
+  function campName(p, n, l) { var x = p.campaign.names[n]; return !x ? '' : typeof x === 'string' ? x : x[l || lang] || x.en; }
+  S.projects.forEach(function (p) {
+    if (!p.campaign) return;
+    p.campaign.sets.forEach(function (s) {
+      s.items.forEach(function (n) {
+        CAMP_PIECE[p.id + '/' + n] = { id: p.id + '/' + n, type: 'image', ratio: (p.campaign.ratios || {})[n] || p.ratio, client: p.client, category: p.category,
+          src: p.campaign.base + n + '.webp', poster: p.campaign.base + n + '-s.webp',
+          en: { title: campName(p, n, 'en'), role: p.en.role || '' }, ar: { title: campName(p, n, 'ar'), role: p.ar.role } };
+      });
+    });
+  });
   function countLabel(n) {
     if (lang === 'ar') return n + ' ' + (n >= 3 && n <= 10 ? 'مشاريع' : 'مشروع');
     return n + (n === 1 ? ' project' : ' projects');
@@ -145,16 +159,18 @@
     // the CV page has its own address, /cv (index.html is served there too, see build.js)
     // (only with no hash at all: from /cv, Home / the logo go to /cv#/ and must open Home)
     if (!location.hash && /^\/cv(\.html)?\/?$/.test(location.pathname)) name = 'cv';
-    if (['home', 'work', 'studio', 'experience', 'contact', 'client', 'rig', 'identity', 'cv'].indexOf(name) === -1) name = 'home';
+    if (['home', 'work', 'studio', 'experience', 'contact', 'client', 'rig', 'identity', 'campaign', 'cv'].indexOf(name) === -1) name = 'home';
     if (name === 'client' && !(h[1] && companyById(h[1]))) name = 'home';
     if (name === 'identity' && !(h[1] && projectById(h[1]) && projectById(h[1]).identity)) name = 'home';
+    if (name === 'campaign' && !(h[1] && projectById(h[1]) && projectById(h[1]).campaign)) name = 'home';
     var wtab = name === 'work' && h[1] ? (collOf(h[1]) && collItems(h[1]).length ? h[1] : WORK_TABS.indexOf(h[1]) !== -1 ? h[1] : CAT_TO_TAB[h[1]] || null) : null;
-    var param = name === 'work' ? wtab : name === 'client' || name === 'identity' ? h[1] : name === 'experience' && h[1] === 'certs' ? 'certs' : null;
+    var param = name === 'work' ? wtab : name === 'client' || name === 'identity' || name === 'campaign' ? h[1] : name === 'experience' && h[1] === 'certs' ? 'certs' : null;
     // a company page's tab is its own step in history (#/client/<id>/<tab>), so Back / the phone's swipe returns to
     // the tab before instead of leaving the company
     var tab = name === 'client' && h[2] ? decodeURIComponent(h[2]) : null;
     // the Work page can be narrowed to one company (#/work/<type>/<company>)
     var co = name === 'work' && h[2] ? decodeURIComponent(h[2]) : '';
+    if (name === 'work' && h[1] === 'campaigns') returnTo = 'campaigns';   // the Work page, opened at its campaigns
     return { name: name, param: param, tab: tab, co: co };
   }
 
@@ -184,13 +200,14 @@
         at.tab = r.tab;
         if (current && current.name === 'client' && current.param === r.param && current._tab) current._tab(r.tab);
       }
+      if (r.name === 'work' && !busy) toCampaigns();
       return;
     }
     if (motion && current && current.name === 'rig' && rigExit && r.name !== 'rig') { rigExit = false; pendingMorph = cleanMorph(); rigMorphOut(r); return; }
     rigExit = false;
     // leaving a company page for Home (Back link or swipe): land on the clients list, where it was opened from
     if (current && current.name === 'client' && r.name === 'home') returnTo = 'clients';
-    if (!busy && current && r.name === 'work' && current.name === 'work') { current = r; updateWork(true); return; }
+    if (!busy && current && r.name === 'work' && current.name === 'work') { current = r; updateWork(true); toCampaigns(); return; }
     if (preOn) preCancel();
     if (motion && r.name === 'work' && !(current && current.name === 'work')) { pendingMorph = cleanMorph(); if (busy) stopNav(); workPreload(r); return; }
     if (!current || !motion) { pendingMorph = cleanMorph(); show(r); enter(r); return; }
@@ -201,9 +218,16 @@
     transition(r);
   }
 
+  // already on Work: glide to the campaigns
+  function toCampaigns() {
+    var el = returnTo === 'campaigns' && $('#campaigns', view); returnTo = null;
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el, { offset: -header.offsetHeight - 8, duration: M.hero, force: true }); else el.scrollIntoView();
+  }
+
   // How deep a page sits: the curtain rises going deeper and drops going back.
-  function depth(r) { return r ? ({ home: 0, work: 1, studio: 1, experience: 1, contact: 1, rig: 1, cv: 1, client: 2, identity: 3 })[r.name] + (r.param ? .5 : 0) : 0; }
-  function navLabel(r) { return r.name === 'cv' ? CV_NAV[lang === 'ar' ? 'ar' : 'en'].bar : r.name === 'identity' ? projectById(r.param)[lang].title : r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? ui().nav.home : ui().nav[r.name]; }
+  function depth(r) { return r ? ({ home: 0, work: 1, studio: 1, experience: 1, contact: 1, rig: 1, cv: 1, client: 2, identity: 3, campaign: 3 })[r.name] + (r.param ? .5 : 0) : 0; }
+  function navLabel(r) { return r.name === 'cv' ? CV_NAV[lang === 'ar' ? 'ar' : 'en'].bar : r.name === 'identity' || r.name === 'campaign' ? projectById(r.param)[lang].title : r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? ui().nav.home : ui().nav[r.name]; }
 
   /* One page change at a time. A second click while the curtain is still closing only changes where it is going
      (the curtain shows the newest page); a click after the new page is already shown starts a fresh change from
@@ -251,14 +275,14 @@
       else if (r.name !== 'cv' && onCvPath) history.replaceState(history.state, '', '/' + (location.hash || '#/'));
     } catch (e) {}
     var html = r.name === 'cv' ? cvView() : r.name === 'work' ? workView() : r.name === 'studio' ? studioView() : r.name === 'experience' ? experienceView() : r.name === 'contact' ? contactView() : r.name === 'rig' ? rigView()
-      : r.name === 'client' ? companyView(companyById(r.param)) : r.name === 'identity' ? identityView(projectById(r.param)) : homeView();
+      : r.name === 'client' ? companyView(companyById(r.param)) : r.name === 'identity' ? identityView(projectById(r.param)) : r.name === 'campaign' ? campaignView(projectById(r.param)) : homeView();
     view.innerHTML = html;
     window.scrollTo(0, 0);
     if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
     // #/experience/certs opens the Experience page at the certifications.
     if (r.name === 'experience' && r.param === 'certs') returnTo = 'certs';
     // Coming back from a company page: land on the clients list, not the top.
-    if ((r.name === 'home' || r.name === 'experience') && returnTo) {
+    if ((r.name === 'home' || r.name === 'experience' || r.name === 'work') && returnTo) {
       var anchor = $('#' + returnTo);
       returnTo = null;
       if (anchor) {
@@ -279,7 +303,7 @@
     bindView();
     placeBuddy(r);
     var t = ui();
-    var page = r.name === 'cv' ? CV_NAV[lang === 'ar' ? 'ar' : 'en'].bar : r.name === 'identity' ? projectById(r.param)[lang].title : r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? '' : t.nav[r.name];
+    var page = r.name === 'cv' ? CV_NAV[lang === 'ar' ? 'ar' : 'en'].bar : r.name === 'identity' || r.name === 'campaign' ? projectById(r.param)[lang].title : r.name === 'client' ? coName(companyById(r.param)) : r.name === 'home' ? '' : t.nav[r.name];
     document.title = page ? page + ' | ' + t.title : t.title;
     if (booted) view.focus({ preventScroll: true });
   }
@@ -493,11 +517,19 @@
   // Fresh off the timeline: the newest pieces in a horizontal, draggable strip.
   /* Fresh tabs: the strip mixes kinds of work, so a small row of tabs above it says what is in it and filters it.
      A tab shows only when the strip holds that kind. */
-  var FRESH_KINDS = { reels: 'video', cinematics: 'video', motion: 'video', ai: 'video', identity: 'identity', social: 'design', print: 'design' };
+  var FRESH_KINDS = { reels: 'video', cinematics: 'video', motion: 'video', ai: 'video', identity: 'identity', social: 'design', gif: 'design', cover: 'design', print: 'design' };
   function freshKind(p) { return FRESH_KINDS[p.category] || 'design'; }
+  /* Owner, 2026-12-28: a piece stays in Fresh for exactly 30 days from the day it was added (fresh[].added), then leaves
+     by itself, with nothing to publish. Nothing new for 30 days = no Fresh section at all. It stays in Work and on its
+     client's page. An entry without a date stays (the dashboard always writes one). */
+  var FRESH_DAYS = 30;
+  function isFresh(f) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(f.added || ''); if (!m) return true;
+    return Date.now() < Date.UTC(+m[1], +m[2] - 1, +m[3] + FRESH_DAYS) - 2 * 36e5;   // midnight in Cairo
+  }
   function freshSection() {
     var t = ui();
-    var list = (S.fresh || []).map(function (f) { var p = projectById(f.id); return p ? { p: p, f: f } : null; }).filter(Boolean);
+    var list = (S.fresh || []).filter(isFresh).map(function (f) { var p = projectById(f.id); return p ? { p: p, f: f } : null; }).filter(Boolean);
     if (!list.length) return '';
     var count = {};
     list.forEach(function (o) { var k = freshKind(o.p); count[k] = (count[k] || 0) + 1; });
@@ -513,7 +545,7 @@
           (isVideo ? '<span class="item__play" aria-hidden="true"></span>' : '') + '</span>' +
           '<span class="fresh__meta">' + (i < 3 ? '<span class="fresh__tag">' + esc(t.freshNew) + '</span>' : '') + '<span class="fresh__date">' + esc(o.f.date[lang]) + '</span></span>' +
           '<span class="fresh__name">' + esc(p[lang].title) + '</span>' +
-          '<span class="fresh__client">' + clientName(clientById(p.client)) + '</span>' +
+          '<span class="fresh__client">' + clientName(clientById(p.client)) + (p.campaign ? ', ' + campCount(p) : '') + '</span>' +
         '</button>';
     }).join('');
     return '' +
@@ -737,7 +769,7 @@
   // Clients: an auto-scrolling strip of logos (wordmarks until the logos arrive), each one opens its company page.
   /* Pause buttons for the strips and the Work showcase (WCAG 2.2.2), same icon and words as the Contact rows and the
      footer. The choice is kept while the visitor moves around the site. */
-  var motionOff = { clients: false, circle: false, work: false };
+  var motionOff = { ring: false, clients: false, circle: false, work: false };
   function pauseBtn(key) {
     var off = motionOff[key], T = FOOT_T[lang];
     return '<button type="button" class="mpause" data-mpause="' + key + '" aria-pressed="' + off + '" aria-label="' + esc(off ? T.play : T.pause) + '"><i aria-hidden="true"></i></button>';
@@ -757,6 +789,7 @@
     try { return !!(a && el && el.contains(a) && a.matches(':focus-visible')); } catch (e) { return false; }
   }
   function groupOf(id) { var g = S.groups || []; for (var i = 0; i < g.length; i++) if (g[i].members.indexOf(id) !== -1) return g[i]; return null; }
+  var CLIENTS_T = { en: 'Brands I have worked with. Open one to see what I made for it.', ar: 'براندات اشتغلت معاها. افتح أي واحد وشوف عملت له إيه.' };
   function clientsShowcase() {
     var t = ui();
     var chip = function (c, copy, extra) {
@@ -792,12 +825,14 @@
     }).join('');
     return '' +
       '<section class="clients-show" id="clients" aria-labelledby="clientsTitle">' +
-        '<div class="clients-show__head">' +
-          '<h2 class="clients-show__title" id="clientsTitle" data-reveal>' + esc(t.clientsTitle) + '</h2>' +
-          '<p class="clients-show__intro" data-reveal>' + esc(t.clientsIntro) + '</p>' +
-          pauseBtn('clients') +
+        '<div class="clients-row">' +
+          '<div class="clients-show__head">' +
+            '<h2 class="clients-show__title" id="clientsTitle" data-reveal>' + esc(t.clientsTitle) + '</h2>' +
+            '<p class="clients-show__intro" data-reveal>' + esc(CLIENTS_T[lang]) + '</p>' +
+            pauseBtn('clients') +
+          '</div>' +
+          '<div class="co-strip" id="coStrip"><ul class="co-track">' + items(false) + '</ul><ul class="co-track" aria-hidden="true">' + items(true) + '</ul></div>' +
         '</div>' +
-        '<div class="co-strip" id="coStrip"><ul class="co-track">' + items(false) + '</ul><ul class="co-track" aria-hidden="true">' + items(true) + '</ul></div>' +
         panels +
       '</section>';
   }
@@ -1343,6 +1378,8 @@
 
   function companyCategoryHtml(c, k) {
     var t = ui(), items = (k.items || []).map(projectById).filter(Boolean), intro = L(k, 'intro');
+    if (k.key === 'screens' && items.length) return '<div class="company__cat company__cat--camp">' + screensHtml(items) + '</div>';
+    if (items.length && items.every(function (p) { return p.campaign; })) return '<div class="company__cat company__cat--camp">' + items.map(campRow).join('') + '</div>';
     var ratio = items.length ? items[0].ratio : (k.key === 'videos' ? '9:16' : k.key === 'social' ? '4:5' : '16:9');
     var body = items.length ? items.map(function (p, i) { return i < SHOW ? itemHtml(p) : itemHtml(p).replace('<button type="button" class="item', '<button type="button" hidden class="item'); }).join('') +
       (items.length > SHOW ? '<button type="button" class="more" data-more>' + esc(t.showAll) + ' <sup>' + items.length + '</sup></button>' : '') : (function () {
@@ -1493,7 +1530,9 @@
       byType: 'Browse by type', byCompany: 'Or by company', allTitle: 'Every piece, by type', allLine: 'Pick a format, then narrow it to one brand.', allCo: 'All companies', openCo: 'Open the company page',
       none: 'No pieces of this type for this company yet.',
       tabs: {
-        social: ['Social Media Design', 'Campaign posts, carousels and motion posts built for the feed.'],
+        social: ['Social Media Design', 'Campaigns, case studies and still designs made for the feed.'],
+        gif: ['GIFs', 'Moving posts and animated carousels made for the feed.'],
+        cover: ['Reel Covers', 'Covers designed for reels, each with its own headline.'],
         reels: ['Reels', 'Vertical edits and motion graphics for Instagram and Facebook Reels.'],
         shorts: ['Shorts', 'Vertical videos published on YouTube Shorts; they play right here.'],
         videos: ['Videos', 'Horizontal brand films, commercials, logo animations and AI video.'],
@@ -1505,7 +1544,9 @@
       byType: 'اتفرّج حسب النوع', byCompany: 'أو حسب الشركة', allTitle: 'كل الشغل، حسب النوع', allLine: 'اختار الشكل، وبعدها ضيّقه على براند واحد.', allCo: 'كل الشركات', openCo: 'افتح صفحة الشركة',
       none: 'لسه مفيش شغل من النوع ده للشركة دي.',
       tabs: {
-        social: ['تصميم السوشيال ميديا', 'بوستات حملات وكاروسيل وبوستات متحركة معمولة للفيد.'],
+        social: ['تصميم السوشيال ميديا', 'حملات ودراسات حالة وتصميمات ثابتة معمولة للفيد.'],
+        gif: ['GIF', 'بوستات متحركة وكاروسيل متحرك معمولين للفيد.'],
+        cover: ['ريل كفر', 'كفرات متصممة للريلز، كل واحد بعنوانه.'],
         reels: ['ريلز', 'مونتاج طولي وموشن جرافيك لريلز إنستجرام وفيسبوك.'],
         shorts: ['شورتس', 'فيديوهات طولية منشورة على يوتيوب شورتس، وبتشتغل هنا على طول.'],
         videos: ['فيديوهات', 'أفلام للعلامات وإعلانات أفقية ولوجو أنيميشن وفيديو بالذكاء الاصطناعي.'],
@@ -1515,14 +1556,14 @@
     }
   };
   // Shorts first: the Work page opens on them, so a video is already playing (owner, 2026-12-12)
-  var WORK_TABS = ['shorts', 'reels', 'social', 'videos', 'identity', 'print'];
+  var WORK_TABS = ['shorts', 'reels', 'social', 'gif', 'cover', 'videos', 'identity', 'print'];
   // old #/work/<category> links still land on the right type
-  var CAT_TO_TAB = { social: 'social', reels: 'reels', cinematics: 'videos', motion: 'videos', ai: 'videos', identity: 'identity', print: 'print' };
+  var CAT_TO_TAB = { social: 'social', gif: 'gif', cover: 'cover', reels: 'reels', cinematics: 'videos', motion: 'videos', ai: 'videos', identity: 'identity', print: 'print' };
   function wt() { return WORK_T[lang] || WORK_T.en; }
   function tabOf(p) {
     if (p.category === 'identity' || p.type === 'identity') return 'identity';
     if (p.category === 'print') return 'print';
-    if (p.category === 'social') return 'social';
+    if (p.category === 'social' || p.category === 'gif' || p.category === 'cover') return p.category;
     if (p.ratio === '9:16') return p.youtube ? 'shorts' : 'reels';
     return 'videos';
   }
@@ -1544,7 +1585,12 @@
   function workCoById(id) { var l = workCompanies(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
   function workItems(tab, coId) {
     var co = coId ? workCoById(coId) : null;
-    return clientWork().filter(function (p) { return tabOf(p) === tab && (!co || co.members.indexOf(p.client) !== -1); });
+    var mine = function (p) { return !co || co.members.indexOf(p.client) !== -1; };
+    var list = clientWork().filter(function (p) { return tabOf(p) === tab && mine(p); });
+    // Social Media Design (owner, 2026-12-28): campaigns first, then the case studies, then single still designs
+    if (tab === 'social') list = list.filter(function (p) { return p.campaign; })
+      .concat(S.projects.filter(function (p) { return p.identity && mine(p); }), list.filter(function (p) { return !p.campaign; }));
+    return list;
   }
   function workTabs(coId) { return WORK_TABS.filter(function (k) { return workItems(k, null).length; }); }
 
@@ -1556,17 +1602,17 @@
   var IND = {
     en: { hero: 'Work', heroBig: 'Every frame had a job.', heroLine: 'Move the audience, then move the numbers.', heroLine2: 'Made with care, for the brands that trusted it.',
       client: 'Client', view: 'View Client Work', pieces: function (n) { return n + (n === 1 ? ' piece' : ' pieces'); }, play: 'Play',
-      names: { realestate: 'Real Estate', corporate: 'Corporate & B2B', health: 'Healthcare & Medical', food: 'F&B & Hospitality', media: 'Commercials & Media' } },
+      names: { selected: 'Selected', auto: 'Automotive', realestate: 'Real Estate', corporate: 'Corporate & B2B', health: 'Healthcare & Medical', food: 'F&B & Hospitality', media: 'Commercials & Media' } },
     ar: { hero: 'الأعمال', heroBig: 'كل كادر كان ليه شغلانة.', heroLine: 'يحرّك الجمهور، وبعدها يحرّك الأرقام.', heroLine2: 'معمول بعناية، للبراندات اللي وثقت فيه.',
       client: 'العميل', view: 'شوف شغل العميل', pieces: function (n) { return n + ' شغلانة'; }, play: 'تشغيل',
-      names: { realestate: 'العقارات', corporate: 'الشركات و B2B', health: 'الصحة والطب', food: 'المطاعم والضيافة', media: 'الإعلانات والميديا' } }
+      names: { selected: 'مختارات', auto: 'السيارات', realestate: 'العقارات', corporate: 'الشركات و B2B', health: 'الصحة والطب', food: 'المطاعم والضيافة', media: 'الإعلانات والميديا' } }
   };
-  var IND_KEYS = ['realestate', 'corporate', 'health', 'food', 'media'];
+  var IND_KEYS = ['realestate', 'corporate', 'health', 'food', 'auto', 'media'];
   var IND_OF = {
     'ag-developers': 'realestate', 'owl-properties': 'realestate', 'bany': 'realestate',
     'mb-engineering': 'corporate', 'essec-solar': 'corporate', 'rentex': 'corporate', 'planet-of-skills': 'corporate', 'fttc': 'corporate',
     'refit-clinic': 'health', 'maher-waleed': 'health', 'dea': 'health', 'jal': 'health', 'omouma': 'health',
-    'kosharista': 'food', 'lafah-w-lazah': 'food', 'sky-hub': 'food', 'whwm': 'food',
+    'kosharista': 'food', 'lafah-w-lazah': 'food', 'sky-hub': 'food', 'whwm': 'food', 'kaaka': 'food', 'alahmady-motors': 'auto',
     'an-marketing': 'media', 'triora': 'media', 'maghawry': 'media', 'glorivia': 'media', 'yora': 'media', 'overthinking': 'media'
   };
   var indPick = null;
@@ -1582,6 +1628,7 @@
       yt.filter(function (p) { return p.ratio === '16:9'; })[0] || yt[0] || null;
   }
   function indClients(key) {
+    if (key === 'selected') return workLead().map(function (p) { return { x: { co: clientById(p.client) || {} }, items: [p], lead: p }; });
     var picks = (S.showcase && S.showcase[key]) || [], out;
     if (picks.length) {
       var seen = {};
@@ -1601,10 +1648,13 @@
     return out.filter(function (c) { return c && c.lead; });
   }
   // tab order, visibility and names: the dashboard's site.showcaseTabs ([{ key, show, en, ar }]) when set
+  function workLead() { return (S.workLead || []).map(projectById).filter(autoPlays); }
   function indTabs() {
     var conf = S.showcaseTabs || [], seen = {}, out = [];
     conf.forEach(function (t) { if (IND_KEYS.indexOf(t.key) !== -1 && !seen[t.key]) { seen[t.key] = true; out.push(t); } });
     IND_KEYS.forEach(function (k) { if (!seen[k]) out.push({ key: k, show: true }); });
+    // the page opens on the owner's own picks (site.workLead), in his order; they stay until he changes them
+    if (workLead().length) out.unshift({ key: 'selected', show: true });
     return out;
   }
   function indName(k) {
@@ -1688,7 +1738,7 @@
     var play = function (v) { if (!v.src) { v.src = v.getAttribute('data-film'); } v.currentTime = 0; var q = v.play(); if (q && q.catch) q.catch(function () {}); };
     var io = new IntersectionObserver(function (en) {
       en.forEach(function (e) { var v = e.target; if (e.isIntersecting) { if (!v._on) { v._on = true; play(v); } } else { v._on = false; clearTimeout(v._again); v.pause(); } });
-    }, { threshold: .45 });
+    }, { threshold: list[0].hasAttribute('loop') ? .15 : .45 });
     list.forEach(function (v) {
       io.observe(v);
       v.addEventListener('ended', function () { if (v._on && v.hasAttribute('data-again')) v._again = setTimeout(function () { if (v._on) play(v); }, 2600); });
@@ -1897,6 +1947,7 @@
       '<section class="work">' +
         indHeroHtml() +
       '<div class="page wcoll" data-wmode="coll" hidden></div>' +
+      campSection() +
       '<div class="page work-body" data-wmode="client">' +
         '<div class="browse">' +
           '<h2 class="browse__title" data-rise>' + esc(w.allTitle) + '</h2>' +
@@ -1915,7 +1966,7 @@
   function tabHtml(tab, coId) {
     var t = ui(), w = wt(), items = workItems(tab, coId), x = coId ? workCoById(coId) : null;
     var name = w.tabs[tab][0], desc = w.tabs[tab][1];
-    var ratio = items.length ? items[0].ratio : (tab === 'videos' || tab === 'print' ? '16:9' : tab === 'social' || tab === 'identity' ? '4:5' : '9:16');
+    var ratio = items.length ? items[0].ratio : (tab === 'videos' || tab === 'print' ? '16:9' : tab === 'social' || tab === 'gif' || tab === 'identity' ? '4:5' : '9:16');
     var parts = ratio.split(':'), rw = +parts[0], rh = +parts[1], k = 16 / Math.max(rw, rh);
     var glyph = '<i aria-hidden="true" style="width:' + Math.round(rw * k) + 'px;height:' + Math.round(rh * k) + 'px"></i>';
     var body;
@@ -1925,12 +1976,13 @@
       // All companies (owner, 2026-12-12): no company headings; the pieces take turns brand by brand, so the first
       // few already show different clients (each card names its client)
       var grouped = false;
-      if (clients.length > 1) {
+      if (clients.length > 1 && tab !== 'social') {
         clients.sort(function (a, b) { var i = order.indexOf(a), j = order.indexOf(b); return (i === -1 ? 999 : i) - (j === -1 ? 999 : j); });
         var queues = clients.map(function (c) { return items.filter(function (p) { return p.client === c; }); }), mixed = [];
         while (mixed.length < items.length) queues.forEach(function (q) { if (q.length) mixed.push(q.shift()); });
         items = mixed;
       }
+      if (!coId) { var lead = S.workLead || [], at = function (p) { var i = lead.indexOf(p.id); return i === -1 ? 999 : i; }; items = items.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return at(a[0]) - at(b[0]) || a[1] - b[1]; }).map(function (x) { return x[0]; }); }
       var last = null;
       body = items.map(function (p, i) {
         var hide = i >= WORK_SHOW, head = '';
@@ -2022,15 +2074,217 @@
       '<button type="button" class="item' + (p.ratio === '16:9' ? ' item--wide' : '') + '" data-project="' + esc(p.id) + '" data-cursor="' + esc(isVideo ? t.play : t.view) + '">' +
         '<span class="item__media ' + rc(p.ratio) + '">' +
           '<img src="' + esc(posterFor(p)) + '" alt="" loading="lazy" decoding="async">' +
-          (isVideo ? '<span class="item__play" aria-hidden="true"></span>' : '') +
+          (isVideo && !p.loop ? '<span class="item__play" aria-hidden="true"></span>' : '') +
+          // a GIF moves on its own card: a light muted loop, loaded and played only while it is on screen (bindFilms)
+          (p.loop ? '<video class="item__loop" muted loop playsinline preload="none" data-film="' + esc(p.loop) + '" tabindex="-1" aria-hidden="true"></video>' : '') +
           (p.slides ? '<span class="item__slides" aria-label="' + esc(p.slides.length + ' ' + t.slides) + '"><i aria-hidden="true"></i><bdi dir="ltr">1/' + p.slides.length + '</bdi></span>' : '') +
         '</span>' +
         '<span>' +
           '<span class="item__title" style="display:block">' + esc(d.title) + '</span>' +
           '<span class="item__sub" style="display:block">' + clientName(clientById(p.client)) + '</span>' +
-          '<span class="item__sub" style="display:block">' + esc(d.role) + '</span>' +
+          '<span class="item__sub" style="display:block">' + (p.campaign ? campCount(p) : esc(d.role)) + '</span>' +
         '</span>' +
       '</button>';
+  }
+
+  /* ---------- campaigns (owner, 2026-12-28; layout idea from davidlineton.com) ----------
+     A campaign is one project (type 'campaign') that holds all its posters. Outside it is a row: words and one button on
+     one side, three posters on the other, the sides swapping row by row. Its page (#/campaign/<id>) opens on three
+     posters, tells why it was made that way, then shows every poster grouped by design direction. To add one: export
+     <n>.webp (1080px) and <n>-s.webp (640px) to its folder and copy the shape of 'gurlie-softness' in the content. */
+  var CAMP_T = {
+    en: { h: 'Campaigns', line: 'Whole campaigns, seen the way they were designed: together.', open: 'Open the campaign', posters: 'posters', client: 'See the client', all: 'More work', back: 'Back' },
+    ar: { h: 'الحملات', line: 'حملات كاملة، معروضة زي ما اتصممت: مع بعض.', open: 'افتح الحملة', posters: 'بوستر', client: 'شوف صفحة العميل', all: 'باقي الشغل', back: 'رجوع' }
+  };
+  /* Ads made for a street screen, playing on the charger they ran on. The charger is the owner's own design ("Turn
+     Screens Into Showrooms", poster 10 of the Sha7en campaign) turned to face the visitor; its screen is exactly 9:16. */
+  var SCREEN_T = {
+    en: { h: 'On the charger’s own screen', p: 'Sha7en’s public chargers carry an ad screen on the street. These motion ads were made for it, and ran on it.' },
+    ar: { h: 'على شاشة الشاحن نفسه', p: 'شواحن شاحن اللي في الشارع عليها شاشة إعلانات. الموشن ده اتعمل ليها واتعرض عليها.' }
+  };
+  function screensHtml(items) {
+    var T = SCREEN_T[lang];
+    return '<section class="screens"><div class="screens__body"><h2 class="camp__h">' + esc(T.h) + '</h2><p>' + esc(T.p) + '</p></div>' +
+      '<div class="screens__set">' + items.map(function (p) {
+        return '<button type="button" class="charger" data-screen="' + esc(p.id) + '" data-cursor="' + esc(ui().play) + '" aria-label="' + esc(ui().play + ' ' + p[lang].title) + '">' +
+          '<img class="charger__unit" src="assets/screens/charger.webp" alt="" width="888" height="2328" loading="lazy" decoding="async" draggable="false">' +
+          '<span class="charger__screen"><img src="' + esc(p.poster) + '" alt="" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-film="' + esc(p.loop) + '" tabindex="-1" aria-hidden="true"></video></span></button>';
+      }).join('') + '</div></section>';
+  }
+  function bindScreens(ctx) { $$('[data-screen]', ctx).forEach(function (b) { b.addEventListener('click', function () { openViewer(b.getAttribute('data-screen'), b); }); }); }
+  function campTotal(p) { return p.campaign.sets.reduce(function (n, s) { return n + s.items.length; }, 0); }
+  function campCount(p) { return p.campaign ? '<span><bdi dir="ltr">' + campTotal(p) + '</bdi> ' + esc(CAMP_T[lang].posters) + '</span>' : ''; }
+  function campaigns() { return S.projects.filter(function (p) { return p.campaign; }); }
+  function campArrow() { return '<span aria-hidden="true">' + (lang === 'ar' ? '&larr;' : '&rarr;') + '</span>'; }
+  function campImg(p, n, big) {
+    var c = p.campaign;
+    return '<img src="' + esc(c.base + n + '-s.webp') + '" srcset="' + esc(c.base + n + '-s.webp') + ' 640w, ' + esc(c.base + n + '.webp') + ' 1080w" sizes="' + (big ? '(max-width: 760px) 92vw, 46vw' : '(max-width: 760px) 46vw, 30vw') + '" alt="' + esc(campName(p, n)) + '" loading="' + (big ? 'eager' : 'lazy') + '" decoding="async" draggable="false">';
+  }
+  function campAr(p, n) { return ' style="aspect-ratio:' + campRatio(p, n).replace(':', ' / ') + '"'; }
+  function campRatio(p, n) { return (p.campaign.ratios || {})[n] || p.ratio; }
+  function campPoster(p, n, cls, big) {
+    return '<button type="button" class="camp__poster ' + (cls || '') + '"' + campAr(p, n) + ' data-project="' + esc(p.id + '/' + n) + '" data-cursor="' + esc(ui().view) + '" aria-label="' + esc(campName(p, n) || n) + '">' + campImg(p, n, big) + '</button>';
+  }
+  function campRow(p) {
+    var T = CAMP_T[lang], href = '#/campaign/' + esc(p.id);
+    return '<article class="crow">' +
+        '<div class="crow__body">' +
+          '<h3 class="crow__title">' + esc(p[lang].title) + '</h3>' +
+          '<p class="crow__client">' + clientName(clientById(p.client)) + '</p>' +
+          (p.campaign.sum ? '<p class="crow__sum">' + p.campaign.sum[lang] + '</p>' : '<p class="crow__sum"><bdi dir="ltr">' + campTotal(p) + '</bdi> ' + esc(T.posters) + '</p>') +
+          '<a class="btn crow__btn" href="' + href + '">' + esc(T.open) + ' ' + campArrow() + '</a>' +
+        '</div>' +
+        '<a class="crow__set" href="' + href + '" tabindex="-1" aria-hidden="true">' + p.campaign.lead.map(function (n) { return '<span class="crow__pic"' + campAr(p, n) + '>' + campImg(p, n) + '</span>'; }).join('') + '</a>' +
+      '</article>';
+  }
+  var CAMP_ROWS = 3;   // rows on Work before "Show all"
+  function campSection() {
+    var list = campaigns(), T = CAMP_T[lang]; if (!list.length) return '';
+    return '<section class="page camps" id="campaigns" data-wmode="client" aria-labelledby="campsTitle">' +
+        '<div class="camps__head"><h2 class="browse__title" id="campsTitle" data-rise>' + esc(T.h) + '</h2><p class="browse__line" data-rise>' + esc(T.line) + '</p></div>' +
+        ringHtml(campMix(list), true) +
+        '<div class="camps__rows">' + list.map(function (p, i) { var h = campRow(p); return i < CAMP_ROWS ? h : h.replace('<article class="crow"', '<article hidden class="crow"'); }).join('') +
+          (list.length > CAMP_ROWS ? '<button type="button" class="more" data-camp-more>' + esc(ui().showAll) + ' <sup>' + list.length + '</sup></button>' : '') + '</div></section>';
+  }
+  function campaignView(p) {
+    var T = CAMP_T[lang], c = p.campaign, s = c.story, co = clientById(p.client), t = ui();
+    return '<article class="page camp" data-camp="' + esc(p.id) + '">' +
+        '<a class="u company__back" href="#/client/' + esc(p.client) + '" id="campBack">' + esc(T.back) + '</a>' +
+        '<header class="camp__top">' +
+            '<h1 class="camp__title" data-rise>' + esc(p[lang].title) + '</h1>' +
+            '<p class="camp__client" data-rise>' + clientName(co) + '</p>' +
+            (c.sum ? '<p class="camp__sum" data-rise>' + c.sum[lang] + '</p>' : '') +
+        '</header>' +
+        ringHtml(campMix([p]), false) +
+        (!s ? '' : '<section class="camp__story">' +
+          '<h2 class="camp__h" data-cr>' + esc(s.head[lang]) + '</h2>' +
+          '<div class="camp__tell"><p class="camp__lead" data-cr>' + s.lead[lang] + '</p>' +
+            '<dl class="info">' + s.rows.map(function (r) { return '<div class="info__row" data-cr><dt>' + esc(r.k[lang]) + '</dt><dd>' + r.v[lang] + '</dd></div>'; }).join('') +
+              '<div class="info__row" data-cr><dt>' + esc(t.client) + '</dt><dd>' + clientName(co) + '</dd></div>' +
+              '<div class="info__row" data-cr><dt>' + esc(t.role) + '</dt><dd>' + esc(p[lang].role) + '</dd></div>' +
+            '</dl></div>' +
+        '</section>') +
+        (c.screens ? screensHtml(c.screens.map(projectById).filter(Boolean)) : '') +
+        '<div class="camp__sets">' + c.sets.map(function (set, i) {
+          return '<section class="camp__set' + (i % 2 ? ' is-flip' : '') + (set.items.length % 3 === 1 ? ' is-wide' : '') + (set.items.length % 2 ? ' is-odd' : '') + (set[lang] ? set[lang].text ? '' : ' is-line' : ' is-bare') + '">' +
+              (!set[lang] ? '' : '<div class="camp__head" data-cr><h2 class="camp__h">' + esc(set[lang].name) + '</h2>' + (set[lang].text ? '<p>' + set[lang].text + '</p>' : '') + '</div>') +
+              set.items.map(function (n) { return campPoster(p, n); }).join('') +
+            '</section>';
+        }).join('') + '</div>' +
+        '<nav class="camp__end"><a class="btn" href="#/client/' + esc(p.client) + '">' + esc(T.client) + ' ' + campArrow() + '</a><a class="u link-quiet" href="#/work/social">' + esc(T.all) + '</a></nav>' +
+      '</article>';
+  }
+  function bindCampaign() {
+    var art = $('.camp', view); if (!art) return;
+    $('#campBack').addEventListener('click', function (e) { e.preventDefault(); goBack(this.getAttribute('href')); });
+    bindFilms(art); bindScreens(art);
+    $$('.camp__poster', art).forEach(function (b) { b.addEventListener('click', function () { openViewer(b.getAttribute('data-project'), b); }); });
+    if (!motion) return;
+    $$('[data-cr]', art).forEach(function (el) { var a = wwIn(el, 'parent', el); cleanups.push(function () { if (a.scrollTrigger) a.scrollTrigger.kill(); a.kill(); }); });
+    var pics = $$('.camp__set .camp__poster', art);
+    G.set(pics, wwFrom('media'));
+    var made = ST.batch(pics, { start: 'top 94%', once: true, onEnter: function (b) { G.to(b, wwTo('media', { stagger: .07 })); } });
+    cleanups.push(function () { made.forEach(function (x) { x.kill(); }); });
+  }
+
+  /* ---------- the ring (owner, 2026-12-28: the opening move of davidlineton.com) ----------
+     The visitor stands inside a slowly turning cylinder of posters: the middle one is furthest, the sides come closer and
+     fade out. Every poster keeps its own shape (nothing is cropped); a short campaign repeats until the circle is full.
+     Drag or swipe to spin, the pointer slows it, a click opens the poster (or the campaign, on the Work page). */
+  var RING_MAX = 16;
+  // posters of several sets / campaigns, taking turns, so neighbours never look alike
+  function campMix(list) {
+    var queues = [], out = [], i = 0;
+    list.forEach(function (p) { p.campaign.sets.forEach(function (s) { queues.push(s.items.map(function (n) { return { p: p, n: n }; })); }); });
+    while (out.length < RING_MAX && queues.some(function (q) { return i < q.length; })) {
+      queues.forEach(function (q) { if (i < q.length && out.length < RING_MAX) out.push(q[i]); });
+      i++;
+    }
+    return out;
+  }
+  function ringHtml(items, toCampaign) {
+    var base = items.length, all = items.slice();
+    while (all.length < 13) all = all.concat(items);
+    return '<div class="ring" data-ring><div class="ring__stage"><div class="ring__scene">' + all.map(function (x, i) {
+      var c = x.p.campaign, r = campRatio(x.p, x.n).split(':'), copy = i >= base ? ' tabindex="-1" aria-hidden="true"' : '', name = campName(x.p, x.n) || x.p[lang].title;
+      var img = '<img src="' + esc(c.base + x.n + '-s.webp') + '" alt="" decoding="async" draggable="false">';
+      var at = ' class="ring__card" data-ar="' + (r[0] / r[1]) + '"' + copy;
+      return toCampaign ? '<a' + at + ' href="#/campaign/' + esc(x.p.id) + '" aria-label="' + esc(x.p[lang].title + ', ' + name) + '" draggable="false">' + img + '</a>'
+        : '<button type="button"' + at + ' data-ring-open="' + esc(x.p.id + '/' + x.n) + '" aria-label="' + esc(name) + '">' + img + '</button>';
+    }).join('') + '</div></div>' + pauseBtn('ring') + '</div>';
+  }
+  function bindRing() {
+    var box = $('[data-ring]', view); if (!box) return;
+    var stage = $('.ring__stage', box), scene = $('.ring__scene', box), cards = $$('.ring__card', box);
+    var way = root.dir === 'rtl' ? -1 : 1, BASE = 8 * way, a = 0, v = motion ? 70 * way : 0, R = 1, inView = true, hover = false, drag = null, dragged = false, held = null, angs = [];
+    var layout = function () {
+      var W = stage.clientWidth, H = W > 820 ? Math.max(260, Math.min(420, W * .27, window.innerHeight * .46)) : Math.max(200, Math.min(330, W * .6)), gap = H * .045, sum = 0;
+      var ws = cards.map(function (c) { return H * parseFloat(c.getAttribute('data-ar')); });
+      ws.forEach(function (w) { sum += w + gap; });
+      R = sum / (2 * Math.PI);
+      var at = 0;
+      angs = ws.map(function (w, i) {
+        var mid = (at + (w + gap) / 2) / sum * 360; at += w + gap;
+        cards[i].style.cssText = 'width:' + w.toFixed(1) + 'px;height:' + H.toFixed(1) + 'px;margin:' + (-H / 2).toFixed(1) + 'px 0 0 ' + (-w / 2).toFixed(1) + 'px;transform:rotateY(' + (-mid).toFixed(3) + 'deg) translateZ(' + (-R).toFixed(1) + 'px)';
+        cards[i]._on = null;
+        return -mid;
+      });
+      stage.style.height = Math.round(H * 1.16) + 'px';
+      stage.style.perspective = (1.88 * R).toFixed(1) + 'px';
+      draw();
+    };
+    var norm = function (d) { return ((d + 180) % 360 + 360) % 360 - 180; };
+    var draw = function () {
+      scene.style.transform = 'translateZ(' + (.64 * R).toFixed(1) + 'px) rotateY(' + a.toFixed(3) + 'deg)';
+      // what is behind the visitor is not drawn
+      cards.forEach(function (c, i) { var on = Math.abs(norm(angs[i] + a)) < 74; if (on !== c._on) { c._on = on; c.style.visibility = on ? 'visible' : 'hidden'; } });
+    };
+    var step = function (time, ms) {
+      if (!inView || document.hidden) return;
+      var dt = Math.min(ms, 50) / 1000;
+      if (drag && drag.on) return;
+      if (held !== null) { var d = norm(held - a); a += d * Math.min(1, dt * 7); if (Math.abs(d) > .02) draw(); return; }
+      var goal = motionOff.ring ? 0 : hover ? BASE * .2 : BASE;
+      v += (goal - v) * Math.min(1, dt * 1.9);
+      if (Math.abs(v) < .02) return;
+      a = norm(a + v * dt); draw();
+    };
+    layout();
+    window.addEventListener('resize', layout);
+    if (G) G.ticker.add(step);
+    var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (e) { inView = e[e.length - 1].isIntersecting; }) : null;
+    if (io) io.observe(stage);
+    bindPause('ring', function () { held = null; });
+    stage.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; });
+    stage.addEventListener('pointerleave', function () { hover = false; });
+    // one screen pixel at the middle of the ring, in degrees
+    var deg = function (px) { return px / (R * 1.88 / (1.88 + .36)) * 57.3; };
+    stage.addEventListener('pointerdown', function (e) { if (e.button) return; drag = { x: e.clientX, y: e.clientY, last: e.clientX, t: e.timeStamp, id: e.pointerId, on: false }; dragged = false; });
+    var move = function (e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      if (!drag.on) {
+        if (Math.abs(e.clientY - drag.y) > 10 && Math.abs(e.clientY - drag.y) > Math.abs(e.clientX - drag.x)) { drag = null; return; }   // the page scrolls
+        if (Math.abs(e.clientX - drag.x) < 6) return;
+        drag.on = dragged = true; held = null; stage.classList.add('is-drag');
+      }
+      var d = -deg(e.clientX - drag.last), dt = Math.max(8, e.timeStamp - drag.t) / 1000;
+      a = norm(a + d); v = v * .6 + Math.max(-220, Math.min(220, d / dt)) * .4;
+      drag.last = e.clientX; drag.t = e.timeStamp; draw();
+    };
+    var up = function (e) { if (!drag || drag.id !== e.pointerId) return; if (drag.on && e.timeStamp - drag.t > 90) v = 0; drag = null; stage.classList.remove('is-drag'); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    stage.addEventListener('click', function (e) {
+      if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; return; }
+      var b = e.target.closest('[data-ring-open]'); if (b) openViewer(b.getAttribute('data-ring-open'), b);
+    }, true);
+    // keyboard: the focused poster comes to the middle and the ring waits
+    stage.addEventListener('focusin', function (e) { var i = cards.indexOf(e.target); stage.scrollLeft = 0; if (i !== -1 && keyFocusIn(stage)) held = norm(-angs[i]); });
+    stage.addEventListener('focusout', function () { held = null; });
+    if (motion) G.fromTo(stage, { autoAlpha: 0 }, { autoAlpha: 1, duration: .9, ease: 'power2.out', delay: .1, clearProps: 'opacity,visibility' });
+    cleanups.push(function () {
+      if (G) G.ticker.remove(step); if (io) io.disconnect(); window.removeEventListener('resize', layout);
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+    });
   }
 
   // Experience header (owner, 2026-12-12): only the first phrase is big
@@ -2245,7 +2499,7 @@
       if (!co.logo || seenCo[id]) return false; seenCo[id] = true; return true;
     }).map(function (co) { return '<img class="logo-mono" src="' + esc(co.logoMono || co.logo) + '" alt="' + esc(lang === 'ar' ? coName(co) : co.nameEn) + '" loading="lazy" decoding="async">'; }).join('');
     // the same industries (and names) as the Work page tabs, repeated so one track is wider than any screen
-    var indOne = indKeys().map(function (key) { return '<span>' + esc(indName(key)) + '</span><i aria-hidden="true"></i>'; }).join('');
+    var indOne = indKeys().filter(function (k) { return k !== 'selected'; }).map(function (key) { return '<span>' + esc(indName(key)) + '</span><i aria-hidden="true"></i>'; }).join('');
     var inds = indOne + indOne + indOne;
     var row = function (cls, inner, label) {
       return '<div class="lrow ' + cls + '" role="group" aria-label="' + esc(label) + '"><div class="lrow__track">' + inner + '</div><div class="lrow__track" aria-hidden="true">' + inner + '</div></div>';
@@ -2644,6 +2898,15 @@
     }
     if (current.name === 'client') bindCompany();
     if (current.name === 'identity') bindIdentity();
+    if (current.name === 'campaign') bindCampaign();
+    if (current.name === 'campaign' || current.name === 'work') bindRing();
+    var campMore = $('[data-camp-more]', view);
+    if (campMore) campMore.addEventListener('click', function () {
+      var rest = $$('.crow[hidden]', campMore.parentNode); rest.forEach(function (r) { r.hidden = false; }); campMore.remove();
+      if (rest[0]) $('.crow__btn', rest[0]).focus({ preventScroll: true });
+      if (motion) wwIn(rest, 'parent', 0, G.timeline());
+      if (ST) ST.refresh(); if (lenis) lenis.resize();
+    });
     if (current.name === 'cv') bindCv();
     if (current.name === 'home') { bindFresh(); bindKit(); }
     bindPreviews(view);
@@ -2765,6 +3028,7 @@
   }
 
   function bindItems(ctx) {
+    bindFilms(ctx); bindScreens(ctx);
     bindPreviews(ctx);
     $$('.item[data-project]', ctx).forEach(function (el) {
       el.addEventListener('click', function () { openViewer(el.getAttribute('data-project'), el); });
@@ -3282,7 +3546,7 @@
           // Placeholder: a stone disc with the entry number, until the real photo arrives.
           var cv = getComputedStyle(root);
           g.fillStyle = cv.getPropertyValue('--stone-3').trim() || '#CBC7BA'; g.fillRect(0, 0, SIZE, SIZE);
-          g.fillStyle = cv.getPropertyValue('--ink-2').trim() || '#565C57'; g.font = '400 104px Gloock, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillStyle = cv.getPropertyValue('--ink-2').trim() || '#565C57'; g.font = '700 104px "Schibsted Grotesk", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
           g.fillText(String(idx + 1).padStart(2, '0'), SIZE / 2, SIZE / 2 + 6);
         }
         var photo = c.toDataURL('image/png');
@@ -3293,7 +3557,7 @@
         img.onload = function () { paint(img); };
         img.onerror = function () { paint(null); };
         img.src = p.image;
-      } else if (document.fonts) document.fonts.load('104px Gloock').then(function () { paint(null); }, function () { paint(null); });
+      } else if (document.fonts) document.fonts.load('700 104px "Schibsted Grotesk"').then(function () { paint(null); }, function () { paint(null); });
       else paint(null);
     });
   }
@@ -3592,8 +3856,10 @@
     if (!p) return;
     // an identity is a page of its own, not a viewer slide
     if (p.identity) { location.hash = '#/identity/' + id; return; }
+    if (p.campaign) { location.hash = '#/campaign/' + id; return; }
     lastFocus = from || document.activeElement;
-    var box = from && from.closest ? from.closest('.grid, .wcards, .fresh__track') : null;
+    var box = from && from.closest ? from.hasAttribute('data-screen') ? null : from.closest('.grid, .wcards, .fresh__track, .camp') : null;
+    if (box && box.classList.contains('camp')) box = $('.camp__sets', box);
     viewerList = box ? $$('[data-project]', box).map(function (el) { return el.getAttribute('data-project'); }) : [id];
     viewerIdx = Math.max(0, viewerList.indexOf(id));
     fillViewer(p);
@@ -3873,12 +4139,15 @@
         strip +
         (info ? '<div class="stu-info" data-rise>' + info + '</div>' : '') +
         '<div class="stu-cmp-wrap" data-rise>' + cmp + '</div>' +
+        // the loop above is silent: the published film, with its sound, opens in the viewer
+        (p.project && projectById(p.project) ? '<p class="stu-watch"><button type="button" class="btn" data-stu-watch="' + esc(p.project) + '">' + esc(lang === 'ar' ? 'اتفرّج على الفيلم كامل' : 'Watch the full film') + '</button></p>' : '') +
       '</article>';
     }).join('');
     return head + '<section class="page studio">' + arts + '</section>';
   }
 
   function bindStudio() {
+    $$('[data-stu-watch]', view).forEach(function (b) { b.addEventListener('click', function () { openViewer(b.getAttribute('data-stu-watch'), b); }); });
     // storyboard strips: the frames repeat until they fill twice the width, then slide one set to the side forever
     $$('.stu-strip', view).forEach(function (strip) {
       var track = $('.stu-strip__track', strip), set = $('.stu-strip__set', strip), btn = $('.stu-strip__toggle', strip);
@@ -4080,31 +4349,41 @@
   /* ---------- footer ---------- */
   // The name marquee can be paused (taste-skill marquee-row; WCAG 2.2.2). Labels live here, not in the DB ui strings.
   var FOOT_T = { en: { pause: 'Pause motion', play: 'Play motion' }, ar: { pause: 'وقّف الحركة', play: 'شغّل الحركة' } };
-  var footPaused = false;
+  /* Footer (owner, 2026-12-28; layout from davidlineton.com): the invitation and the ways to reach me on one side, the work
+     by type on the other, each line a door into /work with its count. No phone numbers here (2026-12-12). */
+  var FOOTER_T = {
+    en: { h: 'Let’s talk about your project.', line: 'Design, motion and video for brands.', cta: 'Start a project', email: 'Email', base: 'Based in', city: 'Cairo, Egypt', cv: 'CV', social: 'Accounts', work: 'Work by type' },
+    ar: { h: 'خلينا نتكلم عن مشروعك.', line: 'تصميم وموشن وفيديو للبراندات.', cta: 'ابدأ مشروعك', email: 'الإيميل', base: 'مقيم في', city: 'القاهرة، مصر', cv: 'السيرة الذاتية', social: 'الحسابات', work: 'الشغل حسب النوع' }
+  };
+  function footLinks() {
+    var w = wt(), out = [];
+    if (campaigns().length) out.push(['#/work/campaigns', CAMP_T[lang].h, campaigns().length]);
+    workTabs().forEach(function (k) { out.push(['#/work/' + k, w.tabs[k][0], workItems(k).length]); });
+    collsOn().forEach(function (c) { out.push(['#/work/' + c.key, c[lang][0], collItems(c.key).length]); });
+    return out;
+  }
   function renderFooter() {
-    var t = ui(), c = S.contact, p = S.person[lang];
-    var run = '';
-    for (var i = 0; i < 4; i++) run += '<span class="foot__name">' + sig(t.footName) + '</span>' + STAR;
+    var t = ui(), c = S.contact, p = S.person[lang], T = FOOTER_T[lang];
+    var fact = function (k, v) { return '<div><dt>' + esc(k) + '</dt><dd>' + v + '</dd></div>'; };
     $('#foot').innerHTML =
-      '<div class="foot__top"><span>' + esc(p.name.join(' ')) + '</span>' + STAR + '<span>' + esc(t.edition) + '</span></div>' +
-      // owner (2026-12-12): one small row across the site's width: the email and the accounts, no phone numbers
-      '<nav class="foot__links" aria-label="' + esc(t.elsewhere) + '">' +
-        '<a class="u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a>' +
-        socialLinks(c.socials) +
-        cvLink('u') +
-      '</nav>' +
-      '<div class="foot__marquee" aria-hidden="true"><div class="foot__track">' + run + '</div><div class="foot__track">' + run + '</div></div>' +
-      '<p class="foot__legal"><span>© 2026 ' + esc(p.name.join(' ')) + '</span>' +
-        '<button type="button" class="foot__pause u" id="footPause" aria-pressed="' + footPaused + '">' + esc(FOOT_T[lang][footPaused ? 'play' : 'pause']) + '</button>' +
-        '<span>' + esc(t.rights) + '</span></p>';
-    $('#foot').classList.toggle('is-paused', footPaused);
+      '<div class="foot__main">' +
+        '<div class="foot__talk">' +
+          '<h2 class="foot__h">' + esc(T.h) + '</h2>' +
+          '<p class="foot__line">' + esc(T.line) + '</p>' +
+          '<a class="btn foot__cta" href="#/contact">' + esc(T.cta) + ' ' + campArrow() + '</a>' +
+          '<dl class="foot__facts">' +
+            fact(T.email, '<a class="u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a>') +
+            fact(T.base, esc(T.city)) +
+            fact(T.cv, cvLink('u')) +
+            fact(T.social, socialLinks(c.socials)) +
+          '</dl>' +
+        '</div>' +
+        '<nav class="foot__nav" aria-label="' + esc(T.work) + '"><ul>' + footLinks().map(function (l) {
+          return '<li><a href="' + l[0] + '"><span>' + esc(l[1]) + '</span><small><bdi dir="ltr">' + l[2] + '</bdi></small></a></li>';
+        }).join('') + '</ul></nav>' +
+      '</div>' +
+      '<p class="foot__legal"><b>' + esc(p.name.join(' ')) + '</b><span>© 2026. ' + esc(t.rights) + '</span></p>';
     fitAll($('#foot'));
-    $('#footPause').addEventListener('click', function () {
-      footPaused = !footPaused;
-      $('#foot').classList.toggle('is-paused', footPaused);
-      this.setAttribute('aria-pressed', footPaused);
-      this.textContent = FOOT_T[lang][footPaused ? 'play' : 'pause'];
-    });
   }
 
   function applyChrome() {
@@ -4144,7 +4423,7 @@
   function theme() { return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function themeChrome() {
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', brandNow ? brandNow.identity.theme.bg : theme() === 'dark' ? '#0C1210' : '#F4F3EF');
+    if (meta) meta.setAttribute('content', brandNow ? brandNow.identity.theme.bg : theme() === 'dark' ? '#0C1210' : '#D3D3CB');
   }
 
   /* ---------- brand takeover (owner's permanent rule A, 2026-12-23) ----------

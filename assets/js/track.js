@@ -141,6 +141,7 @@
     }
     if (name === 'client' && find(S.companies, h[1])) return { page: 'client', company: slug(h[1], 80) };
     if (name === 'identity' && (p = find(S.projects, h[1]))) return { page: 'identity', company: slug(p.client, 80), project: pid(p.id), category: slug(p.category, 40) };
+    if (name === 'campaign' && (p = find(S.projects, h[1]))) return { page: 'project', company: slug(p.client, 80), project: pid(p.id), category: slug(p.category, 40) };
     if (name === 'work') return { page: 'work', category: find(S.categories, h[1]) ? slug(h[1], 40) : null };
     if (['experience', 'contact', 'rig', 'cv'].indexOf(name) !== -1) return { page: name };
     return { page: 'home' };
