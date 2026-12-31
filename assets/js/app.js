@@ -913,7 +913,7 @@
   // What a brand's page needs beyond its chapters. DÉA (2026-12-24): its two studio product photos (white ground, laid on the
   // brand's own grounds with multiply, as its guide says) and which product each product colour belongs to.
   var IDN_LOOK = {
-    'dea-identity': { hero: 'assets/identity/dea/pack-creme.webp', divider: 'assets/identity/dea/pack-serum.webp',
+    'dea-identity': { card: 'assets/identity/dea/card.webp', hero: 'assets/identity/dea/pack-creme.webp', divider: 'assets/identity/dea/pack-serum.webp',
       products: { '#FAACCD': ['assets/identity/dea/pack-creme.webp', 'soft'], '#6EA99E': ['assets/identity/dea/pack-serum.webp', 'calm'] } }
   };
   // the accent of the É as a flat shape (the polygon of mark_charcoal.svg)
@@ -1384,7 +1384,7 @@
     var t = ui(), items = (k.items || []).map(projectById).filter(Boolean), intro = L(k, 'intro');
     if (k.key === 'screens' && items.length) return '<div class="company__cat company__cat--camp">' + screensHtml(items) + '</div>';
     if (items.length && items.every(function (p) { return p.campaign; })) return '<div class="company__cat company__cat--camp">' + items.map(campRow).join('') + '</div>';
-    var ratio = items.length ? items[0].ratio : (k.key === 'videos' ? '9:16' : k.key === 'social' ? '4:5' : '16:9');
+    var ratio = items.length ? cardOf(items[0]).ratio : (k.key === 'videos' ? '9:16' : k.key === 'social' ? '4:5' : '16:9');
     var body = items.length ? items.map(function (p, i) { return i < SHOW ? itemHtml(p) : itemHtml(p).replace('<button type="button" class="item', '<button type="button" hidden class="item'); }).join('') +
       (items.length > SHOW ? '<button type="button" class="more" data-more>' + esc(t.showAll) + ' <sup>' + items.length + '</sup></button>' : '') : (function () {
       var g = '', n = ratio === '16:9' ? 2 : 3;
@@ -1970,7 +1970,7 @@
   function tabHtml(tab, coId) {
     var t = ui(), w = wt(), items = workItems(tab, coId), x = coId ? workCoById(coId) : null;
     var name = w.tabs[tab][0], desc = w.tabs[tab][1];
-    var ratio = items.length ? items[0].ratio : (tab === 'videos' || tab === 'print' ? '16:9' : tab === 'social' || tab === 'gif' || tab === 'identity' ? '4:5' : '9:16');
+    var ratio = items.length ? cardOf(items[0]).ratio : (tab === 'videos' || tab === 'print' ? '16:9' : tab === 'social' || tab === 'gif' || tab === 'identity' ? '4:5' : '9:16');
     var parts = ratio.split(':'), rw = +parts[0], rh = +parts[1], k = 16 / Math.max(rw, rh);
     var glyph = '<i aria-hidden="true" style="width:' + Math.round(rw * k) + 'px;height:' + Math.round(rh * k) + 'px"></i>';
     var body;
@@ -2012,7 +2012,7 @@
           '<p class="cat__meta">' + glyph + ratioHtml(ratio) + (items.length ? '<span>' + esc(countLabel(items.length)) + '</span>' : '') + '</p>' +
           coLink +
         '</header>' +
-        '<div class="grid grid--' + gridCls + '">' + body + '</div>' +
+        '<div class="grid grid--' + gridCls + (tab === 'identity' && items.length % 3 === 2 && items.length > 2 ? ' grid--lead' : '') + '">' + body + '</div>' +
       '</section>';
   }
 
@@ -2071,7 +2071,10 @@
       '</section>';
   }
 
+  // identities share one card shape (16:9) wherever they are listed, so a row never mixes tall and wide (owner, 2027-01-01)
+  function cardOf(p) { return p.type === 'identity' ? Object.assign({}, p, { ratio: '16:9', poster: (IDN_LOOK[p.id] || {}).card || p.poster }) : p; }
   function itemHtml(p) {
+    p = cardOf(p);
     var t = ui(), d = p[lang];
     var isVideo = p.type === 'video' || p.type === 'carousel';
     return '' +
@@ -4353,19 +4356,12 @@
   /* ---------- footer ---------- */
   // The name marquee can be paused (taste-skill marquee-row; WCAG 2.2.2). Labels live here, not in the DB ui strings.
   var FOOT_T = { en: { pause: 'Pause motion', play: 'Play motion' }, ar: { pause: 'وقّف الحركة', play: 'شغّل الحركة' } };
-  /* Footer (owner, 2026-12-28; layout from davidlineton.com): the invitation and the ways to reach me on one side, the work
-     by type on the other, each line a door into /work with its count. No phone numbers here (2026-12-12). */
+  /* Footer: the invitation on one side, the ways to reach me on the other. The list of work types was removed
+     (owner, 2027-01-01). No phone numbers here (2026-12-12). */
   var FOOTER_T = {
-    en: { h: 'Let’s talk about your project.', line: 'Design, motion and video for brands.', cta: 'Start a project', email: 'Email', base: 'Based in', city: 'Cairo, Egypt', cv: 'CV', social: 'Accounts', work: 'Work by type' },
-    ar: { h: 'خلينا نتكلم عن مشروعك.', line: 'تصميم وموشن وفيديو للبراندات.', cta: 'ابدأ مشروعك', email: 'الإيميل', base: 'مقيم في', city: 'القاهرة، مصر', cv: 'السيرة الذاتية', social: 'الحسابات', work: 'الشغل حسب النوع' }
+    en: { h: 'Let’s talk about your project.', line: 'Design, motion and video for brands.', cta: 'Start a project', email: 'Email', base: 'Based in', city: 'Cairo, Egypt', cv: 'CV', social: 'Accounts' },
+    ar: { h: 'خلينا نتكلم عن مشروعك.', line: 'تصميم وموشن وفيديو للبراندات.', cta: 'ابدأ مشروعك', email: 'الإيميل', base: 'مقيم في', city: 'القاهرة، مصر', cv: 'السيرة الذاتية', social: 'الحسابات' }
   };
-  function footLinks() {
-    var w = wt(), out = [];
-    if (campaigns().length) out.push(['#/work/campaigns', CAMP_T[lang].h, campaigns().length]);
-    workTabs().forEach(function (k) { out.push(['#/work/' + k, w.tabs[k][0], workItems(k).length]); });
-    collsOn().forEach(function (c) { out.push(['#/work/' + c.key, c[lang][0], collItems(c.key).length]); });
-    return out;
-  }
   function renderFooter() {
     var t = ui(), c = S.contact, p = S.person[lang], T = FOOTER_T[lang];
     var fact = function (k, v) { return '<div><dt>' + esc(k) + '</dt><dd>' + v + '</dd></div>'; };
@@ -4375,16 +4371,13 @@
           '<h2 class="foot__h">' + esc(T.h) + '</h2>' +
           '<p class="foot__line">' + esc(T.line) + '</p>' +
           '<a class="btn foot__cta" href="#/contact">' + esc(T.cta) + ' ' + campArrow() + '</a>' +
+        '</div>' +
           '<dl class="foot__facts">' +
             fact(T.email, '<a class="u" href="mailto:' + esc(c.email) + '"><bdi dir="ltr">' + esc(c.email) + '</bdi></a>') +
             fact(T.base, esc(T.city)) +
             fact(T.cv, cvLink('u')) +
             fact(T.social, socialLinks(c.socials)) +
           '</dl>' +
-        '</div>' +
-        '<nav class="foot__nav" aria-label="' + esc(T.work) + '"><ul>' + footLinks().map(function (l) {
-          return '<li><a href="' + l[0] + '"><span>' + esc(l[1]) + '</span><small><bdi dir="ltr">' + l[2] + '</bdi></small></a></li>';
-        }).join('') + '</ul></nav>' +
       '</div>' +
       '<p class="foot__legal"><b>' + esc(p.name.join(' ')) + '</b><span>© 2026. ' + esc(t.rights) + '</span></p>';
     fitAll($('#foot'));

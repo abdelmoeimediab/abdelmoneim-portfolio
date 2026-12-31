@@ -225,3 +225,5 @@ Do this before designing anything. Report results; do not change anything destru
 - Each office moves by its own meaning: flame / file and ribbon / gear / lens (`me.burn`, cover, and its own chapter in `SIG`). `Mark.draw(t)` is a pure function of time; t = 2.5 is the untouched logo.
 - Artwork: `mark.svg` files come from the owner's own SVG / .ai paths (scaled into one frame, parts named by `data-p`). Never redraw. Source folder is read only: `WORK AI/abdelmoneim-content/Project الهوية البصرية لمكاتب المستشار عوضه`. Its AI reference pictures with broken Arabic are not used.
 - Added by Claude, owner to confirm: clear space (X = a head), pixel sizes, patterns for three identities, misuse rules, the stationery (a proposal), English names, all copy.
+
+- **Footer and identity cards** (owner, 2027-01-01, live): the list of work types in the footer is gone, never bring it back; the footer is the invitation + the ways to reach him. Identity cards are always 16:9 (`cardOf` in app.js; a tall cover gets a wide `card` in `IDN_LOOK`, e.g. DÉA), and five of them sit as 2 + 3 (`.grid--lead`).
