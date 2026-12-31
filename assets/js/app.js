@@ -929,6 +929,8 @@
       ';--i-head:\'' + th.head + '\', Georgia, serif;--i-text:\'' + th.text + '\', \'Schibsted Grotesk\', sans-serif;' +
       (th.headAr ? '--i-head-ar:\'' + th.headAr + '\', \'Alexandria\', sans-serif;--i-text-ar:\'' + th.textAr + '\', \'Alexandria\', sans-serif;' : '') +
       Object.keys(th.extra || {}).map(function (k) { return '--i-' + k + ':' + th.extra[k] + ';'; }).join('');
+    // an identity with its own page code (assets/js/<engine>.js, e.g. Al-Qiyada) builds the whole article itself
+    if (I.engine && window[I.engine]) return window[I.engine].html(p, lang, vars, '<a class="q-back" href="' + esc(home) + '">' + esc(brandBack(p)) + '</a>');
     var html = '<article class="idn' + (I.cover ? ' idn--x' : ' idn--s') + '" style="' + esc(vars) + '" data-idn>' + (I.cover ? IDN_X.cover(I.cover, p, I) :
       '<header class="idn-hero' + (look.hero ? ' has-pack' : '') + '">' +
         '<h1 class="sr-only">' + esc(p[lang].title) + '</h1>' +
@@ -1268,6 +1270,7 @@
     var p = projectById(current.param), th = p.identity.theme;
     idnFonts(th);
     fitBoards(art);
+    if (p.identity.engine && window[p.identity.engine]) cleanups.push(window[p.identity.engine].bind(art, p, lang));
     bindFilms(art);
     bindIdnX(art);
     $$('[data-svg]', art).forEach(function (el) {
@@ -1331,6 +1334,7 @@
       '<section class="company" data-company-page="' + esc(c.id) + '">' +
         '<div class="company__bar">' +
           '<a class="u company__back" href="#/" id="companyBack">' + esc(t.back) + '</a>' +
+          (c.country ? '<span class="company__tag company__from">' + (c.country.flag ? '<img src="' + esc(c.country.flag) + '" alt="" width="48" height="32">' : '') + esc(c.country[lang]) + '</span>' : '') +
           (ind ? '<span class="company__tag">' + STAR + esc(ind) + '</span>' : '') +
         '</div>' +
         '<h1 class="company__head">' + companyMark(c, 'company__mark') + '</h1>' +
@@ -1610,7 +1614,7 @@
   var IND_KEYS = ['realestate', 'corporate', 'health', 'food', 'auto', 'media'];
   var IND_OF = {
     'ag-developers': 'realestate', 'owl-properties': 'realestate', 'bany': 'realestate',
-    'mb-engineering': 'corporate', 'essec-solar': 'corporate', 'rentex': 'corporate', 'planet-of-skills': 'corporate', 'fttc': 'corporate',
+    'al-qiyada': 'corporate', 'mb-engineering': 'corporate', 'essec-solar': 'corporate', 'rentex': 'corporate', 'planet-of-skills': 'corporate', 'fttc': 'corporate',
     'refit-clinic': 'health', 'maher-waleed': 'health', 'dea': 'health', 'jal': 'health', 'omouma': 'health',
     'kosharista': 'food', 'lafah-w-lazah': 'food', 'sky-hub': 'food', 'whwm': 'food', 'kaaka': 'food', 'alahmady-motors': 'auto',
     'an-marketing': 'media', 'triora': 'media', 'maghawry': 'media', 'glorivia': 'media', 'yora': 'media', 'overthinking': 'media'
@@ -4444,8 +4448,8 @@
     var text = lang === 'ar' ? fam(th.textAr, "'Alexandria', sans-serif") : fam(th.text, "'Schibsted Grotesk', sans-serif");
     var v = {
       '--stone': th.bg, '--stone-2': mix(8), '--stone-3': mix(18), '--stone-dock': th.bg, '--ink': th.ink, '--ink-2': mix(72), '--line': mix(22),
-      '--teal': th.accent || th.soft, '--teal-ink': th.ink, '--gold': th.accent || th.soft, '--on-gold': th.ink, '--gold-ink': th.ink, '--gold-ink-lg': th.ink,
-      '--gold-pill': th.soft, '--gold-pill-ink': th.ink, '--f-display': head, '--f-sans': text
+      '--teal': th.accent || th.soft, '--teal-ink': th.ink, '--gold': th.accent || th.soft, '--on-gold': th.on || th.ink, '--gold-ink': th.ink, '--gold-ink-lg': th.ink,
+      '--gold-pill': th.soft, '--gold-pill-ink': th.on || th.ink, '--f-display': head, '--f-sans': text
     };
     Object.keys(v).forEach(function (k) { root.style.setProperty(k, v[k]); BRAND_VARS.push(k); });
     root.setAttribute('data-brand', p.id);
@@ -4456,13 +4460,14 @@
     renderBrandBar();
   }
   var BRAND_T = { en: 'Back to the portfolio', ar: 'ارجع للبورتفوليو' };
+  function brandBack(p) { return p.identity.back ? p.identity.back[lang] : BRAND_T[lang]; }   // a guideline may word its own way back
   function brandHome(p) { return p.collection ? '#/work/' + p.collection : '#/client/' + p.client; }
   function renderBrandBar() {
     var b = $('#brandBack');
     b.hidden = !brandNow;
     if (!brandNow) return;
     b.href = brandHome(brandNow);
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(BRAND_T[lang]) + '</span>';
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(brandBack(brandNow)) + '</span>';
   }
   $('#brandBack').addEventListener('click', function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
