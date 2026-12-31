@@ -216,3 +216,12 @@ Do this before designing anything. Report results; do not change anything destru
 3. `rasas-portfolio-guide-ar.pdf` has not been provided yet.
 4. Where do project images/videos live (Behance, Google Drive, local), who writes each case-study line (client, role, visual decision), and how is NDA work shown?
 5. Should the brand teal `#00AA83` be the accent colour, or should the directions propose their own palette?
+
+## Al-Qiyada: a Saudi client with four live guidelines (2027-01-01, branch `feat/qiyada-identity`, approved 2027-01-01, DB rows added first)
+- **A client, not a case study** (owner): company `al-qiyada` (`country: SA`) holds `qiyada-identity` (parent), `amin-identity` (Secretary General), `udw-identity` (Managing Director), `khabeer-identity` (Certified Expert). The owner uses them to attract Saudi clients.
+- **Arabic on these pages is formal فصحى for Saudi readers**, not the site's Egyptian dialect. Say «الأنظمة واللوائح»; never «العائلات المالكة» for families who own companies (it means the royal family).
+- **Saudi flag**: only an exact official file (it carries the Shahada). Never draw, generate, crop, animate or cover it. `flag` / `country.flag` = `assets/flags/sa.svg`; without the file the pages show the country name alone.
+- Engine: `identity.engine: 'QIYADA'` + `identity.office` hand the page to `assets/js/qiyada.js` (`FAM` = tones, measured boxes, chapter order) and `assets/css/qiyada.css`; copy is in `assets/js/qiyada-copy.js` (not in the DB; `identity.copy` would win if set). Rules A and B apply (720px board). `identity.back` words the way back.
+- Each office moves by its own meaning: flame / file and ribbon / gear / lens (`me.burn`, cover, and its own chapter in `SIG`). `Mark.draw(t)` is a pure function of time; t = 2.5 is the untouched logo.
+- Artwork: `mark.svg` files come from the owner's own SVG / .ai paths (scaled into one frame, parts named by `data-p`). Never redraw. Source folder is read only: `WORK AI/abdelmoneim-content/Project الهوية البصرية لمكاتب المستشار عوضه`. Its AI reference pictures with broken Arabic are not used.
+- Added by Claude, owner to confirm: clear space (X = a head), pixel sizes, patterns for three identities, misuse rules, the stationery (a proposal), English names, all copy.

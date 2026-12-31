@@ -1123,6 +1123,42 @@ window.SITE = {
  ],
  "companies": [
   {
+   "id": "al-qiyada",
+   "logo": "assets/logos/al-qiyada.webp",
+   "logoMono": "assets/logos/al-qiyada-mono.webp",
+   "short": "Al-Qiyada",
+   "tall": true,
+   "nameAr": "القيادة المؤسسية العائلية",
+   "nameEn": "Al-Qiyada, Family Institutional Leadership",
+   "country": {
+    "code": "SA",
+    "flag": "assets/flags/sa.svg",
+    "en": "Saudi Arabia",
+    "ar": "المملكة العربية السعودية"
+   },
+   "roleAr": "تصميم الشعار الرئيسي والهوية البصرية، وثلاث هويات فرعية للمكاتب التابعة، مع دليل تفاعلي متحرك لكل هوية.",
+   "roleEn": "The parent logo and visual identity, three sub-identities for its offices, and a live, animated guideline for each.",
+   "aboutAr": "منظومة سعودية تُعنى بقيادة العائلات التي تدير شركات ومؤسسات، وتعمل من خلال مكاتب متخصصة: الأمين العام، والعضو المنتدب، والخبير المعتمد.",
+   "aboutEn": "A Saudi organisation for families who run companies and institutions. It works through specialist offices: the Secretary General, the Managing Director and the Certified Expert.",
+   "categories": [
+    {
+     "key": "identity",
+     "items": [
+      "qiyada-identity",
+      "amin-identity",
+      "udw-identity",
+      "khabeer-identity"
+     ],
+     "introAr": "هوية رئيسية وثلاثة مكاتب تحت مظلتها، يجمعها إطار واحد وتميّزها ألوانها ورموزها.",
+     "introEn": "One parent identity and the three offices under it: the same frame, each with its own colour and symbol.",
+     "labelAr": "الهوية البصرية",
+     "labelEn": "Brand identity"
+    }
+   ],
+   "industryAr": "حوكمة وقيادة المؤسسات العائلية",
+   "industryEn": "Family Business Governance"
+  },
+  {
    "id": "alahmady-motors",
    "logo": "assets/logos/alahmady-motors.webp",
    "short": "Alahmady Motors",
@@ -9293,6 +9329,270 @@ window.SITE = {
     "title": "ريل كفر: ليه بطنك بتوجعك وإنت بتجري؟",
     "role": "تصميم ريل كفر",
     "decision": null
+   }
+  },
+  {
+   "id": "qiyada-identity",
+   "type": "identity",
+   "ratio": "16:9",
+   "client": "al-qiyada",
+   "category": "identity",
+   "poster": "assets/identity/qiyada/poster.webp",
+   "en": {
+    "role": "Parent logo, visual identity and live guideline",
+    "title": "Al-Qiyada (القيادة المؤسسية العائلية)",
+    "summary": "The parent identity: one flame, the people around it, and roots that hold.",
+    "decision": null
+   },
+   "ar": {
+    "role": "الشعار الرئيسي والهوية البصرية والدليل التفاعلي",
+    "title": "القيادة المؤسسية العائلية",
+    "summary": "الهوية الأم: شعلة في المنتصف، وعائلة تحيط بها، وجذور تثبّتها.",
+    "decision": null
+   },
+   "identity": {
+    "engine": "QIYADA",
+    "office": "qiyada",
+    "year": "2025",
+    "flag": "assets/flags/sa.svg",
+    "back": {
+     "en": "Back to the client",
+     "ar": "العودة إلى صفحة العميل"
+    },
+    "brand": {
+     "en": "Al-Qiyada, the parent identity",
+     "ar": "القيادة المؤسسية العائلية"
+    },
+    "logo": "assets/identity/qiyada/mark.svg",
+    "theme": {
+     "bg": "#013A29",
+     "ink": "#FFE8CC",
+     "soft": "#B89C66",
+     "calm": "#B89C66",
+     "accent": "#B89C66",
+     "on": "#013A29",
+     "curtain": "#013A29",
+     "head": "Alexandria",
+     "text": "Alexandria",
+     "headAr": "Alexandria",
+     "textAr": "Alexandria",
+     "fonts": "family=Alexandria:wght@100..900&family=Aref+Ruqaa&family=Schibsted+Grotesk:wght@400..700"
+    },
+    "card": {
+     "bg": "#013A29",
+     "video": "assets/identity/qiyada/logo.mp4",
+     "poster": "assets/identity/qiyada/poster.webp"
+    },
+    "credits": [
+     {
+      "role": {
+       "en": "Logo, identity and motion by",
+       "ar": "تصميم الشعار والهوية والحركة:"
+      },
+      "name": {
+       "en": "Abdelmoneim Diab",
+       "ar": "عبد المنعم دياب"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "amin-identity",
+   "type": "identity",
+   "ratio": "16:9",
+   "client": "al-qiyada",
+   "category": "identity",
+   "poster": "assets/identity/amin/poster.webp",
+   "en": {
+    "role": "Office logo, visual identity and live guideline",
+    "title": "Office of the Secretary General (مكتب الأمين العام)",
+    "summary": "The office where decisions become files, reports and follow-up. An open folder inside a shield.",
+    "decision": null
+   },
+   "ar": {
+    "role": "شعار المكتب والهوية البصرية والدليل التفاعلي",
+    "title": "مكتب الأمين العام",
+    "summary": "حيث تتحوّل القرارات إلى ملفات وتقارير ومتابعة. ملف مفتوح في قلب درع.",
+    "decision": null
+   },
+   "identity": {
+    "engine": "QIYADA",
+    "office": "amin",
+    "year": "2025",
+    "flag": "assets/flags/sa.svg",
+    "back": {
+     "en": "Back to the client",
+     "ar": "العودة إلى صفحة العميل"
+    },
+    "brand": {
+     "en": "Office of the Secretary General",
+     "ar": "مكتب الأمين العام"
+    },
+    "logo": "assets/identity/amin/mark.svg",
+    "theme": {
+     "bg": "#1B1F3B",
+     "ink": "#DDE3E8",
+     "soft": "#B89C66",
+     "calm": "#B89C66",
+     "accent": "#B89C66",
+     "on": "#1B1F3B",
+     "curtain": "#1B1F3B",
+     "head": "Alexandria",
+     "text": "Alexandria",
+     "headAr": "Alexandria",
+     "textAr": "Alexandria",
+     "fonts": "family=Alexandria:wght@100..900&family=Aref+Ruqaa&family=Schibsted+Grotesk:wght@400..700"
+    },
+    "card": {
+     "bg": "#1B1F3B",
+     "video": "assets/identity/amin/logo.mp4",
+     "poster": "assets/identity/amin/poster.webp"
+    },
+    "credits": [
+     {
+      "role": {
+       "en": "Logo, identity and motion by",
+       "ar": "تصميم الشعار والهوية والحركة:"
+      },
+      "name": {
+       "en": "Abdelmoneim Diab",
+       "ar": "عبد المنعم دياب"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "udw-identity",
+   "type": "identity",
+   "ratio": "16:9",
+   "client": "al-qiyada",
+   "category": "identity",
+   "poster": "assets/identity/udw/poster.webp",
+   "en": {
+    "role": "Office logo, visual identity and live guideline",
+    "title": "Office of the Managing Director (مكتب العضو المنتدب)",
+    "summary": "The office that turns the board’s goals into daily work. A gear that lands on a tick.",
+    "decision": null
+   },
+   "ar": {
+    "role": "شعار المكتب والهوية البصرية والدليل التفاعلي",
+    "title": "مكتب العضو المنتدب",
+    "summary": "المكتب الذي يحوّل أهداف مجلس الإدارة إلى عمل يومي. ترسٌ تنتهي دورته بإنجاز.",
+    "decision": null
+   },
+   "identity": {
+    "engine": "QIYADA",
+    "office": "udw",
+    "year": "2025",
+    "flag": "assets/flags/sa.svg",
+    "back": {
+     "en": "Back to the client",
+     "ar": "العودة إلى صفحة العميل"
+    },
+    "brand": {
+     "en": "Office of the Managing Director",
+     "ar": "مكتب العضو المنتدب"
+    },
+    "logo": "assets/identity/udw/mark.svg",
+    "theme": {
+     "bg": "#556B2F",
+     "ink": "#F5F0E1",
+     "soft": "#B89C66",
+     "calm": "#B89C66",
+     "accent": "#B89C66",
+     "on": "#2C2C2C",
+     "curtain": "#556B2F",
+     "head": "Alexandria",
+     "text": "Alexandria",
+     "headAr": "Alexandria",
+     "textAr": "Alexandria",
+     "fonts": "family=Alexandria:wght@100..900&family=Aref+Ruqaa&family=Schibsted+Grotesk:wght@400..700"
+    },
+    "card": {
+     "bg": "#556B2F",
+     "video": "assets/identity/udw/logo.mp4",
+     "poster": "assets/identity/udw/poster.webp"
+    },
+    "credits": [
+     {
+      "role": {
+       "en": "Logo, identity and motion by",
+       "ar": "تصميم الشعار والهوية والحركة:"
+      },
+      "name": {
+       "en": "Abdelmoneim Diab",
+       "ar": "عبد المنعم دياب"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "khabeer-identity",
+   "type": "identity",
+   "ratio": "16:9",
+   "client": "al-qiyada",
+   "category": "identity",
+   "poster": "assets/identity/khabeer/poster.webp",
+   "en": {
+    "role": "Office logo, visual identity and live guideline",
+    "title": "Office of the Certified Expert (مكتب الخبير المعتمد)",
+    "summary": "Specialists who study before they advise. A lens that ends on a tick.",
+    "decision": null
+   },
+   "ar": {
+    "role": "شعار المكتب والهوية البصرية والدليل التفاعلي",
+    "title": "مكتب الخبير المعتمد",
+    "summary": "نخبة من المتخصصين، يدرسون قبل أن يشيروا. عدسة تنتهي إلى اليقين.",
+    "decision": null
+   },
+   "identity": {
+    "engine": "QIYADA",
+    "office": "khabeer",
+    "year": "2025",
+    "flag": "assets/flags/sa.svg",
+    "back": {
+     "en": "Back to the client",
+     "ar": "العودة إلى صفحة العميل"
+    },
+    "brand": {
+     "en": "Office of the Certified Expert",
+     "ar": "مكتب الخبير المعتمد"
+    },
+    "logo": "assets/identity/khabeer/mark.svg",
+    "theme": {
+     "bg": "#1E1E1E",
+     "ink": "#F4EDE8",
+     "soft": "#B27E5F",
+     "calm": "#B27E5F",
+     "accent": "#B27E5F",
+     "on": "#1E1E1E",
+     "curtain": "#1E1E1E",
+     "head": "Alexandria",
+     "text": "Alexandria",
+     "headAr": "Alexandria",
+     "textAr": "Alexandria",
+     "fonts": "family=Alexandria:wght@100..900&family=Aref+Ruqaa&family=Schibsted+Grotesk:wght@400..700"
+    },
+    "card": {
+     "bg": "#1E1E1E",
+     "video": "assets/identity/khabeer/logo.mp4",
+     "poster": "assets/identity/khabeer/poster.webp"
+    },
+    "credits": [
+     {
+      "role": {
+       "en": "Logo, identity and motion by",
+       "ar": "تصميم الشعار والهوية والحركة:"
+      },
+      "name": {
+       "en": "Abdelmoneim Diab",
+       "ar": "عبد المنعم دياب"
+      }
+     }
+    ]
    }
   },
   {
