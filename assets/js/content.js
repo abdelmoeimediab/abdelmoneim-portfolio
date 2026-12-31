@@ -1123,6 +1123,33 @@ window.SITE = {
  ],
  "companies": [
   {
+   "id": "louvre-parfums",
+   "logo": "assets/logos/louvre-parfums.webp",
+   "logoMono": "assets/logos/louvre-parfums-mono.webp",
+   "short": "LOUVRE PARFUMS",
+   "tall": true,
+   "nameEn": "LOUVRE PARFUMS",
+   "nameAr": "<bdi dir=\"ltr\">LOUVRE PARFUMS</bdi>",
+   "roleEn": "Logo, visual identity, bottle and cap labels, the card in the box, and a live, animated guideline.",
+   "roleAr": "لوجو وهوية بصرية وليبل الإزازة والغطا والكارت اللي جوه العلبة، ودليل هوية حي بيتحرك.",
+   "aboutEn": "A perfume brand inspired by the elegance of French art, with a line of seven fragrances.",
+   "aboutAr": "براند عطور مستوحى من أناقة الفن الفرنسي، وبيقدّم سبع عطور.",
+   "categories": [
+    {
+     "key": "identity",
+     "items": [
+      "louvre-identity"
+     ],
+     "introEn": "One mark, one pattern and seven scents.",
+     "introAr": "علامة واحدة، وباترن واحد، وسبع عطور.",
+     "labelEn": "Brand identity",
+     "labelAr": "الهوية البصرية"
+    }
+   ],
+   "industryEn": "Perfume",
+   "industryAr": "عطور"
+  },
+  {
    "id": "al-qiyada",
    "logo": "assets/logos/al-qiyada.webp",
    "logoMono": "assets/logos/al-qiyada-mono.webp",
@@ -9329,6 +9356,70 @@ window.SITE = {
     "title": "ريل كفر: ليه بطنك بتوجعك وإنت بتجري؟",
     "role": "تصميم ريل كفر",
     "decision": null
+   }
+  },
+  {
+   "id": "louvre-identity",
+   "type": "identity",
+   "ratio": "16:9",
+   "client": "louvre-parfums",
+   "category": "identity",
+   "poster": "assets/identity/louvre/poster.webp",
+   "en": {
+    "role": "Logo, visual identity and live guideline",
+    "title": "LOUVRE PARFUMS",
+    "summary": "A baroque crown around a bottle that doubles as the letter O. Press it and it sprays.",
+    "decision": null
+   },
+   "ar": {
+    "role": "اللوجو والهوية البصرية والدليل الحي",
+    "title": "LOUVRE PARFUMS",
+    "summary": "تاج باروك حوالين إزازة هي كمان حرف. دوس عليها وهترش.",
+    "decision": null
+   },
+   "identity": {
+    "engine": "LOUVRE",
+    "year": "2025",
+    "back": {
+     "en": "Back to the client",
+     "ar": "ارجع لصفحة العميل"
+    },
+    "brand": {
+     "en": "LOUVRE PARFUMS",
+     "ar": "LOUVRE PARFUMS"
+    },
+    "logo": "assets/identity/louvre/mark.svg",
+    "theme": {
+     "bg": "#010101",
+     "ink": "#CBC4AB",
+     "soft": "#C89630",
+     "calm": "#C89630",
+     "accent": "#C89630",
+     "on": "#010101",
+     "curtain": "#010101",
+     "head": "Playfair Display",
+     "text": "Montserrat",
+     "headAr": "Alexandria",
+     "textAr": "Alexandria",
+     "fonts": "family=Playfair+Display:wght@400..900&family=Montserrat:wght@100..900&family=Alexandria:wght@100..900"
+    },
+    "card": {
+     "bg": "#010101",
+     "video": "assets/identity/louvre/logo.mp4",
+     "poster": "assets/identity/louvre/poster.webp"
+    },
+    "credits": [
+     {
+      "role": {
+       "en": "Logo, identity and motion by",
+       "ar": "تصميم اللوجو والهوية والحركة:"
+      },
+      "name": {
+       "en": "Abdelmoneim Diab",
+       "ar": "عبد المنعم دياب"
+      }
+     }
+    ]
    }
   },
   {
