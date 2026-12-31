@@ -227,3 +227,11 @@ Do this before designing anything. Report results; do not change anything destru
 - Added by Claude, owner to confirm: clear space (X = a head), pixel sizes, patterns for three identities, misuse rules, the stationery (a proposal), English names, all copy.
 
 - **Footer and identity cards** (owner, 2027-01-01, live): the list of work types in the footer is gone, never bring it back; the footer is the invitation + the ways to reach him. Identity cards are always 16:9 (`cardOf` in app.js; a tall cover gets a wide `card` in `IDN_LOOK`, e.g. DÉA), and five of them sit as 2 + 3 (`.grid--lead`).
+
+## LOUVRE PARFUMS: live guideline (2027-01-01, branch `feat/louvre-identity`, approved the same day, DB rows added first)
+- **A client** (owner calls the project MAK): company `louvre-parfums` holds `louvre-identity`. Adding it to the DB = 1 partner + 1 project, inserted first, then the merge. `IND_OF` in app.js puts it under `media`.
+- Engine: `identity.engine: 'LOUVRE'` -> `assets/js/louvre.js` (copy in both languages is in it: `C`, `SCENTS`) and `assets/css/louvre.css`. Rules A and B apply (720px board).
+- The idea is the atomiser in the logo: pressing the bottle sprays gold mist (canvas) that lights Canova's sculpture. The damask is cloth (WebGL, plain tile without WebGL), the box turns by hand, each scent opens from the bottle of the one before.
+- `mark.svg` = the owner's own paths grouped by `data-p`; every movement ends on the exact logo. Gold is #C89630 everywhere; the colour chapter sits above the grain (z-index 7) so its codes stay exact.
+- On ivory, gold or white grounds the logo is all black (ivory on white fails contrast).
+- To confirm with the owner: the box is a proposal, page copy by Claude, which picture belongs to which scent, "Sweet Kiss" (label) vs "Bloom Kiss" (card). The sculpture photos are CC0 (Wikimedia Commons); the paintings, angel and couple come from the owner's folder, source unknown. "Louvre" is a museum trademark.
