@@ -265,6 +265,10 @@ html[lang="ar"] .cat__name { font-weight: 600; line-height: 1.3; }
 .grid--4x5, .grid--1x1 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid--16x9 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
+/* five or eight identities: two on the first row, three on each row after it, so no row is left short */
+@media (min-width: 901px) { .grid--lead { grid-template-columns: repeat(6, minmax(0, 1fr)); } .grid--lead > * { grid-column: span 2; } .grid--lead > :nth-child(-n + 2) { grid-column: span 3; } }
+@media (min-width: 641px) and (max-width: 900px) { .grid--lead > :first-child { grid-column: 1 / -1; } }
+
 .item { display: grid; gap: 14px; text-align: start; width: 100%; }
 .item__media { position: relative; overflow: hidden; background: var(--stone-3); clip-path: inset(0 0 0 0); }
 .item__media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.001); transition: transform var(--dur-slow) var(--ease-out); }
@@ -3240,37 +3244,30 @@ html[lang="ar"] .camp__lead { letter-spacing: 0; line-height: 1.65; }
   .crow__sum, .camp__head p { font-size: calc(1.12 * var(--u)); }
 }
 
-/* ---------- footer: the invitation on one side, the work by type on the other ---------- */
+/* ---------- footer: the invitation on one side, the ways to reach me on the other ---------- */
 .foot { --f-line: var(--line); background: linear-gradient(var(--stone), var(--stone-top)); color: var(--ink); padding-top: clamp(56px, 10vh, 120px); overflow: clip; }
-.foot__main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(36px, 8vw, 150px); }
+.foot__main { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: clamp(36px, 8vw, 150px); }
 .foot__talk { display: flex; flex-direction: column; align-items: flex-start; }
 .foot__h { font-weight: 700; font-size: clamp(32px, 3.4vw, 54px); line-height: 1.08; letter-spacing: -.03em; max-width: 13ch; text-wrap: balance; }
 html[lang="ar"] .foot__h { letter-spacing: 0; line-height: 1.4; font-size: clamp(28px, 2.9vw, 46px); }
 .foot__line { margin-top: 14px; color: var(--ink-2); max-width: 36ch; }
 .foot__cta { margin-top: 24px; }
-.foot__facts { display: grid; grid-template-columns: auto auto; gap: 22px clamp(28px, 4vw, 64px); margin: auto 0 0; padding-top: clamp(36px, 7vh, 72px); }
+.foot__facts { display: grid; grid-template-columns: auto auto; gap: 22px clamp(28px, 4vw, 64px); margin: 0; }
 .foot__facts dt { font-size: 14px; color: var(--ink-2); }
 .foot__facts dd { margin: 2px 0 0; font-weight: 500; }
 .foot__facts .soc { margin-inline-start: -11px; flex-wrap: nowrap; gap: 0; }
 .foot .soc__a svg { width: 19px; height: 19px; }
-.foot__nav ul { list-style: none; margin: 0; padding: 0; }
-.foot__nav li { border-bottom: 1px solid var(--f-line); }
-.foot__nav a { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding-block: clamp(12px, 1.7vh, 17px); font-weight: 600; font-size: clamp(20px, 1.75vw, 28px); line-height: 1.3; letter-spacing: -.015em; transition: color var(--dur-ui) ease, scale var(--dur-press) var(--ease-out); }
-html[lang="ar"] .foot__nav a { letter-spacing: 0; line-height: 1.5; font-size: clamp(18px, 1.55vw, 25px); }
-.foot__nav a > span { transition: translate var(--dur-ui) var(--ease-out); }
-.foot__nav small { font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-@media (hover: hover) and (pointer: fine) { .foot__nav a:hover { color: var(--teal-ink); } .foot__nav a:hover > span { translate: 8px 0; } html[dir="rtl"] .foot__nav a:hover > span { translate: -8px 0; } .foot .soc__a:hover { color: var(--teal-ink); } }
+@media (hover: hover) and (pointer: fine) { .foot .soc__a:hover { color: var(--teal-ink); } }
 .foot__legal { justify-content: flex-start; gap: 6px 28px; margin-top: clamp(40px, 7vh, 80px); font-size: 14px; color: var(--ink-2); }
 .foot__legal b { font-weight: 700; color: var(--ink); }
 @media (max-width: 820px) {
-  .foot__main { grid-template-columns: minmax(0, 1fr); }
-  .foot__facts { padding-top: 36px; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+  .foot__main { display: grid; }
+  .foot__facts { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
   .foot__facts > div:first-child, .foot__facts > div:last-child { grid-column: 1 / -1; }
 }
 @media (min-width: 1600px) {
   .foot__h { font-size: calc(3.4 * var(--u)); } html[lang="ar"] .foot__h { font-size: calc(2.9 * var(--u)); }
-  .foot__line, .foot__facts dd { font-size: calc(1.12 * var(--u)); } .foot__facts dt, .foot__legal, .foot__nav small { font-size: calc(.95 * var(--u)); }
-  .foot__nav a { font-size: calc(1.75 * var(--u)); } html[lang="ar"] .foot__nav a { font-size: calc(1.55 * var(--u)); }
+  .foot__line, .foot__facts dd { font-size: calc(1.12 * var(--u)); } .foot__facts dt, .foot__legal { font-size: calc(.95 * var(--u)); }
 }
 @media (max-width: 820px) { .foot__legal { flex-direction: column; align-items: flex-start; padding-inline-end: 76px; } }   /* clear of the robot */
 
