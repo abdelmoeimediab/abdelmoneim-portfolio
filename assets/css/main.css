@@ -2883,6 +2883,9 @@ html[data-theme="dark"] .hero { --ha: #6FE6C5; --hb: #FCD98A; }
   .buddy { bottom: 12px; } .buddy__bot { width: clamp(78px, 5.8vw, 98px); }   /* it stands in the snow, on the floor of the page */
 }
 /* out playing: no half-step aside while the page scrolls */
+/* it can be picked up: a finger on it carries it instead of scrolling the page */
+.buddy__bot { touch-action: none; } .buddy, .buddy * { -webkit-user-drag: none; -webkit-touch-callout: none; }
+.buddy.is-held { cursor: grabbing; } .buddy.is-held .buddy__bot { scale: 1; }
 .buddy.is-out.is-tucked:not(.is-host), html[dir="rtl"] .buddy.is-out.is-tucked:not(.is-host) { translate: 0 0; }
 
 /* ---------- /cv: the CV as a page of the site ----------

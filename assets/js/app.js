@@ -4552,8 +4552,10 @@
      while a dark stage opens from under its feet, its parts slide into a PC tower, and the tower lands where the 3D rig
      stands. On the rig page it is the host, perched on the stage; pressing it there plays the same thing backwards. */
   var BUDDY_T = {
-    en: { say: 'See my rig', label: 'See my rig: the workstation behind the work', host: 'Fold it back', hostLabel: 'Close the rig and go back' },
-    ar: { say: 'شوف جهازي', label: 'شوف جهازي: الجهاز اللي بيطلع عليه الشغل', host: 'اقفل ونرجع', hostLabel: 'اقفل صفحة الجهاز وارجع' }
+    en: { say: 'See my rig', label: 'See my rig: the workstation behind the work', host: 'Fold it back', hostLabel: 'Close the rig and go back',
+      play: { hint: 'Pick me up, I dare you', yell: 'Aaaaah!', hit: 'Ouch!', snow: 'My turn!', safe: 'Safe and sound' } },
+    ar: { say: 'شوف جهازي', label: 'شوف جهازي: الجهاز اللي بيطلع عليه الشغل', host: 'اقفل ونرجع', hostLabel: 'اقفل صفحة الجهاز وارجع',
+      play: { hint: 'جرّب تمسكني وتطيّرني', yell: 'آآآآآه!', hit: 'آه يا ضهري!', snow: 'طب خد بقى!', safe: 'وصلنا بالسلامة' } }
   };
   var buddy = null, rigFrom = null, rigExit = false, rigFly = null, rigMorphing = false;
   if (window.Buddy) buddy = window.Buddy.mount({ onClick: function (el) {
@@ -4576,6 +4578,9 @@
     if (!on) snow.heap(null);
     else if (way.phone) { var b = buddy.bot.getBoundingClientRect(); snow.heap({ x: b.left + b.width / 2 + way.x + way.dir * 26, y: way.line, w: 42, h: 17 }); }
   },
+  // what it says while it is played with (written only, no sound: owner, 2027-01-01), and the snow it throws at the screen
+  words: function () { return BUDDY_T[lang].play; },
+  onSplat: function (x, y) { if (snow) snow.splat(x, y); },
   onKick: function (x, dir, power) { if (snow) snow.kick(x, dir, power); },
   onToss: function (x, y) { if (snow) snow.toss(x, y); },
   onStep: function (x) { if (snow) snow.step(x); },
@@ -4771,6 +4776,7 @@
       snow = window.Snow.start({ dark: theme() === 'dark', until: SNOW_UNTIL, onStop: function () { snow = null; window.__snow = null; if (buddy) buddy.dress(''); } });
       window.__snow = snow;
       snow.show(!brandNow);
+      if (buddy) snow.aim({ box: buddy.box, hit: buddy.snowed });
       if (buddy) buddy.dress('<path d="M21 31C20 17 34 10 60 10S100 17 99 31C95 35 91 28 86 32 81 36 77 29 71 32 65 35 61 28 54 32 48 36 44 29 38 32 32 36 26 34 21 31Z" fill="#F6FAF8"/>');
     };
     document.head.appendChild(sc);

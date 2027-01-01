@@ -5,7 +5,7 @@
    ones in rig-3d.js (change them together).
    World units: the robot is about 5.3 tall and stands on y = GROUND; its drawing box (120 x 140 in buddy.js) is 4.8 x 5.6.
    Usage: var b = Bot3D.create(canvas) or null; b.draw(pose, view); Bot3D.pose() = a neutral pose;
-          Bot3D.corner(w, h) = the view of its corner canvas; Bot3D.flight(box, rel, t, W, H) = the view during the morph. */
+          Bot3D.corner(w, h, sky) = the view of its corner canvas (sky = the canvas reaches SKY higher, for the parachute); Bot3D.flight(box, rel, t, W, H) = the view during the morph. */
 (function () {
   'use strict';
   var GROUND = -2.68, CASE_TURN = .2;
@@ -85,9 +85,21 @@
     return { v: v, i: ix };
   }
 
+  /* one of the parachute's eight cloths: a slice of a dome of radius 1, round between its seams, its lower edge hanging */
+  function goreMesh() {
+    var A = 6, B = 9, v = [], ix = [], i, j;
+    for (i = 0; i <= A; i++) for (j = 0; j <= B; j++) {
+      var u = i / A, a = (u - .5) * Math.PI / 4, puff = Math.sin(Math.PI * u), b = j / B * 1.5, q = j / B, rad = Math.sin(b) * (1 + .07 * puff * q), na = a + (u - .5) * .75 * q;
+      v.push(Math.sin(a) * rad, Math.cos(b) - .13 * puff * Math.pow(q, 6), Math.cos(a) * rad);
+      var n = norm([Math.sin(na) * Math.sin(b), Math.cos(b) + .12, Math.cos(na) * Math.sin(b)]); v.push(n[0], n[1], n[2]);
+    }
+    for (i = 0; i < A; i++) for (j = 0; j < B; j++) { var p = i * (B + 1) + j, k = p + B + 1; ix.push(p, p + 1, k, k, p + 1, k + 1); }
+    return { v: v, i: ix };
+  }
+
   /* ---------- colours ---------- */
   function hex(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); }
-  var SHELL = hex('#0B8468'), DEEP = hex('#0E5A44'), DARK = hex('#0C1210'), JOINT = hex('#1B2A25'), GOLD = hex('#FCD26C'), LIGHT = hex('#3FD9B0'), SNOW = hex('#F3F8F6');
+  var SHELL = hex('#0B8468'), DEEP = hex('#0E5A44'), DARK = hex('#0C1210'), JOINT = hex('#1B2A25'), GOLD = hex('#FCD26C'), LIGHT = hex('#3FD9B0'), SNOW = hex('#F3F8F6'), LINE = hex('#8FA79D');
   // the case on the dark and on the light rig page (bindRig in app.js)
   var CASE = [
     { shell: hex('#1A2420'), inner: hex('#26322D'), board: hex('#0F1714'), part: hex('#3A4742'), metal: hex('#566660'), accent: hex('#3FD9B0') },
@@ -109,12 +121,16 @@
     return { yaw: 0, pitch: 0, roll: 0, bob: 0, air: 0, crouch: 0, headYaw: 0, headPitch: 0, headRoll: 0, blink: 0, fan: 0, happy: 0,
       armL: [.05, .16, .22], armR: [.05, .16, .22],              // swing forward, lift to the side, elbow
       footL: [0, 0, 0, 0], footR: [0, 0, 0, 0],                  // forward, up, toe pitch, out to the side
+      tilt: 0, hang: 0,                                          // leaning over in the plane of the screen: about its feet, or (hang 1) about its head
+      scream: 0, daze: 0, chute: 0, sway: 0,                     // open mouth and wide eyes; crossed eyes; the parachute out of its pack
       cap: 0, ball: 0, t: 0, light: 0, shadow: 1 };
   }
 
   /* ---------- the character: a list of parts for a pose ---------- */
   function parts(p) {
-    var out = [], root = chain(T(0, GROUND + p.air, 0), RY(p.yaw)), hip = 1.2 - p.crouch * .52 + p.bob;
+    // leaning over: whichever corner of it is lowest rests on the ground, and the feet slip the other way, so it lies where it stood
+    var out = [], sn = Math.sin(Math.abs(p.tilt)), cs0 = Math.cos(p.tilt), low = Math.max(0, .85 * sn, 1.35 * sn - 1.5 * cs0, 1.72 * sn - 3.15 * cs0) * (1 - p.hang), piv = 4.4 * p.hang;
+    var root = chain(T(Math.sin(p.tilt) * 1.5 * (1 - p.hang), GROUND + p.air + low + piv, 0), RZ(p.tilt), T(0, -piv, 0), RY(p.yaw)), hip = 1.2 - p.crouch * .52 + p.bob;
     function put(key, cyl, m, h, r, c, gloss, glow) { out.push({ key: key, cyl: cyl, m: m, h: h, r: r, c: c, g: gloss, e: glow || 0 }); }
     function limb(key, frame, a, b, rad, c) {   // a capsule between two points of a frame's y-z plane
       var dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dy, dz);
@@ -163,9 +179,15 @@
     [-1, 1].forEach(function (s) {
       put('ear' + (s < 0 ? 'L' : 'R'), 1, chain(head, T(s * 1.55, -.02, 0), RY(Math.PI / 2)), [.44, .44, .15], .08, DEEP, .4);
       put('', 1, chain(head, T(s * 1.7, -.02, 0), RY(Math.PI / 2)), [.2, .2, .05], .04, GOLD, .4, .35);
-      put('eye' + (s < 0 ? 'L' : 'R'), 0, chain(head, T(s * .46, .1 + p.happy * .05, 1.265), SC(1, (1 - .88 * p.blink) * (1 - p.happy * .45), .3)), [.165, .27, .165], .16, GOLD, 0, 1);
-      put('', 0, chain(head, T(s * .115, -.375 + p.happy * .012, 1.27), RZ(s * (.2 + p.happy * .16)), SC(1, 1, .4)), [.15 + p.happy * .04, .04, .04], .038, GOLD, 0, 1);
+      var open = 1 - p.daze, smile = 1 - p.scream;
+      if (open > .02) put('eye' + (s < 0 ? 'L' : 'R'), 0, chain(head, T(s * (.46 + .05 * p.scream), .1 + p.happy * .05 + p.scream * .09, 1.265), SC(open * (1 + .12 * p.scream), (1 - .88 * p.blink * (1 - p.scream)) * (1 - p.happy * .45) * (1 + .1 * p.scream) * open, .3)), [.165, .27, .165], .16, GOLD, 0, 1);
+      if (p.daze > .02) [-1, 1].forEach(function (d) { put('', 0, chain(head, T(s * .46, .1, 1.27), RZ(d * Math.PI / 4), SC(p.daze, p.daze, .4)), [.24, .05, .05], .045, GOLD, 0, 1); });
+      if (smile > .02) put('', 0, chain(head, T(s * .115, -.375 + p.happy * .012, 1.27), RZ(s * (.2 + p.happy * .16) * (1 - 2 * p.daze)), SC(smile, smile, .4)), [.15 + p.happy * .04, .04, .04], .038, GOLD, 0, 1);
     });
+    if (p.scream > .02) {
+      put('', 0, chain(head, T(0, -.37, 1.265), SC(.55 + .45 * p.scream, p.scream, .3)), [.24, .235, .2], .19, GOLD, 0, 1);
+      put('', 0, chain(head, T(0, -.385, 1.31), SC(.55 + .45 * p.scream, p.scream, .2)), [.16, .155, .15], .14, DARK, 0, 1);
+    }
     put('mast', 0, chain(head, T(0, 1.12, 0)), [.065, .24, .065], .06, JOINT, .3);
     put('tip', 0, chain(head, T(0, 1.42, 0)), [.17, .17, .17], .168, GOLD, .5, .55);
     if (p.cap > .01) {   // the season's snow on its head
@@ -180,6 +202,19 @@
     if (p.ball > .01) {   // a handful of snow, held between the hands
       var hl = chain(body, T(0, .86, 0), RX(-(p.armL[0] + p.armR[0]) / 2), T(0, -.52, 0), RX(-(p.armL[2] + p.armR[2]) / 2), T(0, -.74, .16));
       put('', 0, hl, [.42 * p.ball, .36 * p.ball, .38 * p.ball], .34 * p.ball, SNOW, .05, .14);
+    }
+    if (p.chute > .01) {   // it leaves the pack as a thin bundle, rises, and only then fills with air
+      var c = p.chute, rise = clamp(c * 1.7), fill = Math.max(.1, c < .35 ? .1 + c * .3 : .205 + (c - .35) * 1.223), R = 3.35 * fill, hi = 2.25 * (fill < 1 ? lerp(.55, 1, fill) : 2 - fill);
+      var dome = chain(root, T(0, lerp(hip + .8, 6.25, rise), lerp(-.9, -.35, rise)), RZ(p.sway), RY(.32)), small = Math.min(1, rise * 1.5);
+      for (var n = 0; n < 8; n++) put('', 2, chain(dome, RY(n * Math.PI / 4)), [R, hi * small, R], 0, n % 2 ? SNOW : n % 4 ? SHELL : GOLD, .05, .62);
+      for (n = 0; n < 8; n++) {   // the lines: from the seams to its shoulders
+        var an = (n + .5) * Math.PI / 4, e = mul(dome, T(Math.sin(an) * R * .995, Math.cos(1.5) * hi, Math.cos(an) * R * .995)), side = Math.sin(an + .32) < 0 ? -1 : 1, st = mul(body, T(side * 1.05, 1.02, -.72));
+        cord([e[12], e[13], e[14]], [st[12], st[13], st[14]]);
+      }
+    }
+    function cord(a, b) {
+      var d = sub(a, b), l = len(d), y = norm(d), x = norm(cross(y, [0, 0, 1])), z = cross(x, y);
+      put('', 0, [x[0], x[1], x[2], 0, y[0], y[1], y[2], 0, z[0], z[1], z[2], 0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 1], [.028, l / 2, .028], .02, LINE, 0, .6);
     }
     return out;
   }
@@ -210,7 +245,7 @@
       if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
       gl.useProgram(pr);
       ['uM', 'uVP', 'uH', 'uR', 'uC', 'uEye', 'uG', 'uE', 'uA', 'uFlat', 'uCase'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
-      M = [boxMesh(), cylMesh()].map(function (g) {
+      M = [boxMesh(), cylMesh(), goreMesh()].map(function (g) {
         var a = gl.createBuffer(), b = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, a); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(g.v), gl.STATIC_DRAW);
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(g.i), gl.STATIC_DRAW);
@@ -243,7 +278,7 @@
         gl.drawElements(gl.TRIANGLES, M[k].n, gl.UNSIGNED_SHORT, 0);
       }
       var sa = p.shadow * (1 - u) * .42 / (1 + p.air * 1.6);
-      if (sa > .01) { gl.depthMask(false); one(0, T(0, GROUND + .01, 0), [1.5 + p.air * .3, .001, 1.05 + p.air * .2], 0, [0, .03, .02], 0, 0, sa, 1); gl.depthMask(true); }
+      if (sa > .01) { gl.depthMask(false); one(0, T(-Math.sin(p.tilt) * 1.1, GROUND + .01, 0), [1.5 + p.air * .3 + Math.abs(Math.sin(p.tilt)) * 1.3, .001, 1.05 + p.air * .2], 0, [0, .03, .02], 0, 0, sa, 1); gl.depthMask(true); }
       parts(p).forEach(function (d, i) {
         var to = d.key && BECOMES[d.key];
         if (!u) { one(d.cyl, d.m, d.h, d.r, d.c, d.g, d.e, 1, 0); return; }
@@ -261,10 +296,14 @@
 
   /* ---------- views ----------
      The robot's box is 4.8 x 5.6 units. In its corner the canvas is WIN times that box, seen a little from above. */
-  var WIN = { l: -.62, r: 1.62, t: -.36, b: 1.08 }, TAN = Math.tan(12 * Math.PI / 180), TILT = .16;
+  var WIN = { l: -.62, r: 1.62, t: -.36, b: 1.08 }, TAN = Math.tan(12 * Math.PI / 180), TILT = .16, SKY = .46;
   var midY = 2.8 - (WIN.t + WIN.b) / 2 * 5.6;
   function cornerCam() { var D = (WIN.b - WIN.t) * 5.6 / 2 / TAN; return { eye: [0, midY + Math.sin(TILT) * D, Math.cos(TILT) * D], at: [0, midY, 0], D: D }; }
-  function corner(w, h) { var c = cornerCam(); return { eye: c.eye, at: c.at, tan: TAN, vp: [0, 0, w, h] }; }
+  // the taller canvas keeps the same camera: its view is opened evenly up and down, and the lower half of that falls outside
+  function corner(w, h, sky) {
+    var c = cornerCam(), H = WIN.b - WIN.t; if (!sky) return { eye: c.eye, at: c.at, tan: TAN, vp: [0, 0, w, h] };
+    var k = (H + 2 * SKY) / H; return { eye: c.eye, at: c.at, tan: TAN * k, vp: [0, 0, w, h * (H + 2 * SKY) / (H + SKY)] };
+  }
   // during the morph: box = where the robot's box is now (css px), rel = where the 3D case's view lies against that box
   // when it has landed ({ cx, cy, ppu, tan } in box widths / heights), t = 0 robot .. 1 case
   function flight(box, rel, t, dpr) {
@@ -279,5 +318,5 @@
     var tan = Math.tan((view.width / view.height < .9 ? 40 : 30) * Math.PI / 360);
     return { cx: (view.left + view.width / 2 - box.left) / box.width, cy: (view.top + view.height / 2 - box.top) / box.height, ppu: view.height / (2 * len(sub(RIG_CAM, RIG_AT)) * tan) / box.height, tan: tan };
   }
-  window.Bot3D = { create: create, pose: pose, corner: corner, flight: flight, landing: landing, WIN: WIN };
+  window.Bot3D = { create: create, pose: pose, corner: corner, flight: flight, landing: landing, WIN: WIN, SKY: SKY };
 })();
