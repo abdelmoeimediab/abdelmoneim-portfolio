@@ -235,3 +235,11 @@ Do this before designing anything. Report results; do not change anything destru
 - `mark.svg` = the owner's own paths grouped by `data-p`; every movement ends on the exact logo. Gold is #C89630 everywhere; the colour chapter sits above the grain (z-index 7) so its codes stay exact.
 - On ivory, gold or white grounds the logo is all black (ivory on white fails contrast).
 - To confirm with the owner: the box is a proposal, page copy by Claude, which picture belongs to which scent, "Sweet Kiss" (label) vs "Bloom Kiss" (card). The sculpture photos are CC0 (Wikimedia Commons); the paintings, angel and couple come from the owner's folder, source unknown. "Louvre" is a museum trademark.
+
+## The robot answers the mouse (2027-01-01, branch `feat/robot-play`; approved the same day, DB updated first)
+- `buddy.js`: a quick pass right through its chest knocks it over, under its feet trips it, a tap on the head makes it stagger (`feel`, `fall`, `bonk`). Only a pass across its centre line at speed counts, so a pointer that comes to click still opens the rig. Keep that.
+- Dragged (mouse or finger) it hangs from the pointer; let go high up it falls, opens the parachute, steers for its corner and walks home (`carry`, `letGo`, `fly`, `touchdown`). From low down it just lands or tumbles.
+- Snow thrown at it by the pointer (`snow.aim`) makes it throw a handful at the screen (`snow.splat`): along the bottom only, never above about a third of the page. This part ends with the snow on 10 Jan 2027: before deleting `snow.js`, know that `aim` / `splat` live there.
+- **No sound of any kind for the robot** (owner): the scream is its face and its bubble. Its words are in `BUDDY_T.*.play` (app.js), written by Claude.
+- `bot3d.js`: new pose values `tilt, hang, scream, daze, chute, sway`; the canvas grows upward (`SKY`) only while it is carried or flying.
+- KAAKA's two films were replaced (owner): `kaaka-reel-01` = 0VqbSHIS5mI, `kaaka-reel-02` = u3Ys0As6wo0. Same ids and places.

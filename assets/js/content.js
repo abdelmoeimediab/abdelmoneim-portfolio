@@ -3572,7 +3572,7 @@ window.SITE = {
    "type": "video",
    "ratio": "9:16",
    "client": "kaaka",
-   "youtube": "sYeTSj7I3Lw",
+   "youtube": "0VqbSHIS5mI",
    "category": "reels"
   },
   {
@@ -3590,7 +3590,7 @@ window.SITE = {
    "type": "video",
    "ratio": "9:16",
    "client": "kaaka",
-   "youtube": "jEMr-5CaFk0",
+   "youtube": "u3Ys0As6wo0",
    "category": "reels"
   },
   {
